@@ -1,4 +1,10 @@
-# Verification for 1.7.0-rc.9
+# Verification for 1.7.0-rc.10
+
+The configured suite passed 129/129 with zero skips. The [generator](references/generate-chain.md) produced 10 shared-state cases and 24 three-handler cases. All 34 matched isolated xahaud 2026.10.13-release+4119 receipts, including 18 rollbacks. The comparisons covered ordered results, state changes and final snapshots. The three-handler run reused only routing from the example suite. The node was stopped after testing.
+
+The shared-state suite was identical with automatic compilation and reused WASM. Holding the suite fixed while lowering the accepted maximum from 9 to 8 caught the changed result at 9. The XahauName source-only trial scanned ten entries and eight headers and retained 64 candidate inputs. These inputs have no execution or business-rule verification.
+
+## Verification for 1.7.0-rc.9
 
 The configured suite passed 123/123 with zero skips. The [generic framework](references/multi-hook-testing.md) exercised three standalone accounts on a local xahaud 2026.10.13-release+4119 ledger configured like rc.8. The node was stopped after testing. All eleven case traces matched mock execution, observed state changes and final snapshots. The generic suites use teaching modules. The ten-handler project adapter has separate evidence below.
 

@@ -30,7 +30,8 @@ export function delta(before,after){
   return changes;
 }
 
-export function loadSuite(file,build,{native=false}={}){
+export function loadSuite(file,build,{native=false,observe=false}={}){
+  if(observe&&native)throw new Error('Candidate observation is offline only');
   const suite=jsonFile(file);
   keys(suite,['version','hooks','cases','initialState','account','peer'],'suite');
   assert.equal(suite.version,1);
@@ -115,6 +116,10 @@ export function loadSuite(file,build,{native=false}={}){
     }
     integer(params.length,0,16,'parameter count');
     const active=modules.filter(m=>m.ids.includes(type));
+    if(observe){
+      assert.ok(!Object.hasOwn(c,'expect'),'Candidate already has expectations');
+      return {...c,active,typeId:type,params};
+    }
     keys(c.expect,['runs','changes'],'expect');
     assert.ok(Array.isArray(c.expect.runs)&&Array.isArray(c.expect.changes),'Require runs and changes arrays');
     let rejected=false;
@@ -148,10 +153,7 @@ export function checkStep(c,runs,prior,state){
     ...(mismatches.length?{expected:c.expected}:{})};
 }
 
-export async function mockSuite(suite){
-  let state=structuredClone(suite.initial);
-  const results=[];
-  for(const c of suite.cases){
+async function executeMock(suite,c,state){
     const pending=structuredClone(state),runs=[];
     const fields={...c.fixture?.fields,524289:c.route==='incoming'?suite.peer:suite.account};
     delete fields[524291];
@@ -169,6 +171,29 @@ export async function mockSuite(suite){
       }finally{await runner.close();}
     }
     const next=runs.at(-1)?.[1]==='rollback'?state:pending;
+    return {runs,next};
+}
+
+export async function recordCases(suite,inputs){
+  const cases=[];
+  let state=structuredClone(suite.initial);
+  for(const [i,c] of suite.cases.entries()){
+    const {runs,next}=await executeMock(suite,c,state);
+    const changes=Object.entries(delta(state,next)).map(([id,value])=>{
+      const [ns,key]=id.split(':');
+      return [suite.modules.find(m=>m.namespace===ns).name,key,value];
+    });
+    cases.push({...inputs[i],expect:{runs,changes}});
+    state=next;
+  }
+  return cases;
+}
+
+export async function mockSuite(suite){
+  let state=structuredClone(suite.initial);
+  const results=[];
+  for(const c of suite.cases){
+    const {runs,next}=await executeMock(suite,c,state);
     const step=checkStep(c,runs,state,next);
     results.push(step);
     if(step.result!=='PASS')break;

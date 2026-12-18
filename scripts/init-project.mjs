@@ -110,7 +110,13 @@ main(() => {
       'node .agents/skills/xahau-hooks-dev/scripts/build-handlers.mjs --source hook/src --manifest hook/config/handlers.json --policies hook/config/policies --wsl Ubuntu --out hook/build/suite',
       'node .agents/skills/xahau-hooks-dev/scripts/test-chain.mjs --suite tests/chain.json --build hook/build/suite --out hook/build/mock.json',
       '```', '',
-      'The offline runner checks execution order, return codes and exact state changes. For isolated node checks see references/multi-hook-testing.md in the installed skill.', ''
+      'The offline runner checks execution order, return codes and exact state changes. For isolated node checks see references/multi-hook-testing.md in the installed skill.', '',
+      '## Generate more regression cases', '',
+      'Use the previous build and copy only the routing from the example. This command keeps the handwritten suite intact.', '',
+      '```sh',
+      'node .agents/skills/xahau-hooks-dev/scripts/generate-chain.mjs --project . --routing tests/chain.json --build hook/build/suite --out hook/build/generated',
+      '```', '',
+      'Inspect report.json and compare chain.json with the intended contract. Keep the reviewed expectations fixed when testing a later build.', ''
     ].join('\n');
   }
   fs.mkdirSync(out);

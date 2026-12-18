@@ -98,6 +98,7 @@ references/environment-setup.md
 references/explorer-abi.md
 references/first-run-errors.md
 references/funding-and-fees.md
+references/generate-chain.md
 references/hookon.md
 references/issuer-examples.md
 references/multi-handler.md
@@ -117,6 +118,7 @@ scripts/build-diagnostics.mjs
 scripts/build-handlers.mjs
 scripts/build-hook.mjs
 scripts/build-hooks.mjs
+scripts/chain-inputs.mjs
 scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
@@ -127,6 +129,7 @@ scripts/doctor-lib.mjs
 scripts/doctor.mjs
 scripts/explorer-abi-lib.mjs
 scripts/export-explorer-abi.mjs
+scripts/generate-chain.mjs
 scripts/generate-client.mjs
 scripts/guard.mjs
 scripts/handler-inputs.mjs
@@ -165,6 +168,7 @@ tests/diagnostics.test.mjs
 tests/environment.test.mjs
 tests/explorer-abi.test.mjs
 tests/framework.test.mjs
+tests/generate-chain.test.mjs
 tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs

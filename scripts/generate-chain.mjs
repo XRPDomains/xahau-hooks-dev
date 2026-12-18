@@ -1,0 +1,110 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {args,required,integer,hex,jsonFile,main,print,writeJSON} from './lib.mjs';
+import {handlerNames,handlerInputs} from './handler-inputs.mjs';
+import {inspectC,parseSeeds,propose} from './chain-inputs.mjs';
+import {loadSuite,recordCases,mockSuite} from './multi-hook.mjs';
+import {typeIds,maskFor} from './hookon-lib.mjs';
+
+const scripts=path.dirname(fileURLToPath(import.meta.url));
+const sdk=new Set(['error.h','extern.h','hookapi.h','ls_flags.h','macro.h','sfcodes.h','tts.h','tx_flags.h']);
+main(async()=>{
+  const a=args(process.argv.slice(2),['--project','--source','--manifest','--policies','--build','--routing','--params','--out','--max-cases'],
+    ['--source-only','--inline-helpers','--help']);
+  if(a['--help'])return print({usage:'node scripts/generate-chain.mjs --project DIR --out NEW_DIR [--build DIR | --source-only] [--routing FILE] [--params key=hex,key2=hex] [--max-cases 64] [--source DIR --manifest FILE --policies DIR] [--inline-helpers]',
+    scope:'Offline. Default compiles into a fresh directory. Recorded outcomes require review before use as a regression baseline.'});
+  const project=path.resolve(a['--project']??'.');
+  const source=fs.realpathSync(a['--source']??path.join(project,'hook/src'));
+  const manifest=a['--manifest']??path.join(project,'hook/config/handlers.json');
+  const policies=a['--policies']??path.join(project,'hook/config/policies');
+  const out=path.resolve(required(a['--out'],'--out'));
+  const max=integer(Number(a['--max-cases']??64),1,100,'max cases');
+  const seeds=parseSeeds(a['--params']);
+  if(a['--source-only']&&a['--build'])throw new Error('Choose source-only or a build');
+  if(a['--inline-helpers']&&(a['--source-only']||a['--build']))throw new Error('Use --inline-helpers only for automatic compilation');
+  const names=handlerNames(jsonFile(manifest));
+  assert.ok(names.length>=2,'Expected at least two manifest entries');
+  const routes=a['--routing']?jsonFile(a['--routing']).hooks:null;
+  if(a['--routing'])assert.deepEqual(routes?.map(h=>h.name),names,'Routing order differs from manifest');
+  const warnings=[],files=new Map(),handlers=[];
+  const hooks=names.map((name,i)=>{
+    const snapshot=handlerInputs(source,name,sdk);
+    for(const [file,bytes] of snapshot.files){
+      const key=file==='handler.c'?'handlers/'+name+'.c':file;
+      if(!files.has(key))files.set(key,inspectC(bytes.toString('utf8'),key));
+    }
+    const entry=files.get('handlers/'+name+'.c');
+    const triggers=entry.triggers;
+    const types=routes?routes[i].types:['Invoke','Payment'].filter(t=>triggers.includes(t.toUpperCase()));
+    if(!routes&&!types.length)types.push('Invoke');
+    assert.ok(Array.isArray(types)&&types.length,'Missing types: '+name);
+    const ids=typeIds(types.join(','));
+    assert.equal(ids.length,types.length);
+    maskFor(ids);
+    const namespace=routes?hex(routes[i].namespace,32).toString('hex'):'71'.repeat(32);
+    handlers.push({name,inputs:snapshot.inputs});
+    return {name,types,namespace};
+  });
+  if(!routes)warnings.push('Assumed one shared namespace 71 repeated 32 times. Types are lexical hints from each entry with Invoke as fallback. Confirm installation settings.');
+  const sources=[...files.values()];
+  if(sources.some(s=>s.unresolved.length))warnings.push('Some parameter names are dynamic. Review unresolved line numbers and supply --params where appropriate.');
+  if(sources.some(s=>s.emits||s.callback))warnings.push('Emissions and callback settlement are outside this runner.');
+  const proposed=propose(hooks,sources,seeds,max);
+  warnings.push(...proposed.warnings);
+  assert.ok(proposed.cases.length,'No active Invoke or Payment cases. Supply supported routing.');
+  const candidates={version:1,hooks,cases:proposed.cases};
+  fs.mkdirSync(path.dirname(out),{recursive:true});
+  if(fs.existsSync(out))throw new Error('Output exists. Choose a fresh --out directory.');
+  fs.mkdirSync(out);
+  const save=(file,data)=>writeJSON(path.join(out,file),data);
+  save('candidates.json',candidates);
+  save('analysis.json',{handlers,sources,routing:routes?'PROVIDED':'ASSUMED',warnings});
+  const summary={out,candidates:candidates.cases.length,warnings,scope:'OFFLINE',businessRules:'REVIEW_REQUIRED',deployment:'NOT_RUN'};
+  if(a['--source-only'])return print({...summary,result:'INPUTS_ONLY',execution:'NOT_RUN'});
+  const build=path.resolve(a['--build']??path.join(out,'build'));
+  if(!a['--build']){
+    const r=spawnSync(process.execPath,[path.join(scripts,'build-handlers.mjs'),'--source',source,'--manifest',manifest,
+      '--policies',policies,'--compile-only','--out',build,...(a['--inline-helpers']?['--inline-helpers']:[])],
+      {encoding:'utf8',shell:false,windowsHide:true});
+    if(r.error||r.status!==0)throw new Error('Build failed. Kept candidates and build logs in '+out+'. '+(r.error?.message??r.stderr).slice(0,900));
+  }
+  const batch=jsonFile(path.join(build,'handlers.json'));
+  assert.deepEqual(batch.items.map(m=>m.name),names,'Manifest and build order differ');
+  for(const [i,row] of batch.items.entries())
+    assert.deepEqual(row.inputs,handlers[i].inputs,'Stale source or headers for '+row.name+'. Rebuild before recording and choose a fresh --out directory.');
+  const prepared=loadSuite(path.join(out,'candidates.json'),build,{observe:true});
+  let cases;
+  try{
+    cases=await recordCases(prepared,candidates.cases);
+  }catch(error){
+    save('report.json',{...summary,result:'INCOMPLETE',error:error.message});
+    throw new Error(error.message+'. Review candidates and unsupported paths in '+out+' before retrying in a new directory.');
+  }
+  const suite={version:1,hooks,cases};
+  const draft=path.join(out,'recorded.json');
+  save('recorded.json',suite);
+  const checked=loadSuite(draft,build);
+  const verification=await mockSuite(checked);
+  save('verification.json',verification);
+  assert.equal(verification.result,'PASS','Recorded run did not reproduce');
+  const reached=new Set(cases.flatMap(c=>c.expect.runs.map(r=>r[0])));
+  const untested=names.filter(n=>!reached.has(n));
+  if(untested.length)warnings.push('Handlers never reached: '+untested.join(', '));
+  const writes=cases.filter(c=>c.expect.changes.length).length;
+  const rollbacks=cases.filter(c=>c.expect.runs.at(-1)?.[1]==='rollback').length;
+  if(!writes)warnings.push('No committed state changes observed. Review parameters, routing and initial state.');
+  if(!rollbacks)warnings.push('No rollback observed. Add negative contract cases.');
+  const coverage=names.map(name=>{
+    const runs=cases.flatMap(c=>c.expect.runs.filter(r=>r[0]===name));
+    return {name,executions:runs.length,accepts:runs.filter(r=>r[1]==='accept').length,
+      rollbackCodes:[...new Set(runs.filter(r=>r[1]==='rollback').map(r=>r[2]))]};
+  });
+  const report={...summary,coverage,result:'OBSERVED_BASELINE',build,buildResult:batch.result,untested,writes,rollbacks,
+    cases:cases.length,suite:path.join(out,'chain.json'),replay:verification.result};
+  save('report.json',report);
+  fs.copyFileSync(draft,report.suite,fs.constants.COPYFILE_EXCL);
+  print(report);
+});

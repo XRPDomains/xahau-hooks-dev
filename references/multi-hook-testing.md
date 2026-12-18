@@ -2,6 +2,8 @@
 
 Use one ordered JSON suite per account. The default runner is offline. It executes compiled C/WASM handlers against the mock host. A separate runner can sign disposable transactions on a local standalone ledger. A third path replays those saved receipts without connecting to a node.
 
+To skip hand-writing JSON, [generate and review a suite](generate-chain.md) before running the steps below.
+
 ## First project
 
 From the skill checkout use Node 20.12+ and the [compiler prerequisites](agent-build.md). Windows Node uses the explicit Ubuntu distribution below. Remove --wsl Ubuntu inside Linux. First setup downloads compiler dependencies and checker sources. Skip setup when reusing the verified toolchain.
