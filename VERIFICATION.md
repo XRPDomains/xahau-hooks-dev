@@ -1,3 +1,11 @@
+# Verification for 1.7.0-rc.20
+
+The configured regression run passed 176 tests without skips. After refining amount selection, restricting idempotence checks to self Invoke and adding a payment reduction test, all five [property tests](references/property-testing.md) passed. A separate mock run with seed 2026 added 36 transactions and completed 68 checks across the extended sequence.
+
+A temporary setting writer stored the wrong prefix for one generated input. Seed 42 exposed it, the reducer took a 22-operation input down to one operation, seed 53 replayed the saved failure, and restoring the correct source passed the regression. A separate payment cap example reduced the root amount to one drop in the mock.
+
+A fresh ZIP trial on Windows with Ubuntu WSL installed the tools and ran shared-state with 27 application transactions including seven expected rollbacks. All 61 ledger assertions passed. The relay example tried four amounts and both sibling orders in the mock, then checked four payments and three callbacks on each of two disposable nodes. Each ledger passed 24 assertions. The forwarding example settled 49999 drops from 999999 on the additional node. A prior second startup had encountered a busy WSL port. The runner now waits briefly for port release after confirmed shutdown. Both sequential node trials reported STOPPED.
+
 # Verification for 1.7.0-rc.19
 
 The configured suite passed 171 tests with zero skips. Seven focused checks passed on the extracted package after the emission-count checks and an additional contract mismatch test were added. [Business invariant tests](references/business-invariants.md) include incorrect fees, changed recipients, invalid input, peer state changes, rollback, record layout and sibling totals.

@@ -115,6 +115,7 @@ references/network-discovery.md
 references/offline-framework.md
 references/payment-network.md
 references/prerequisites.md
+references/property-testing.md
 references/read-write.md
 references/runtime.md
 references/sequences.md
@@ -168,6 +169,7 @@ scripts/prerequisites.mjs
 scripts/profile-guards.mjs
 scripts/project-cases.mjs
 scripts/project-ledger.mjs
+scripts/property-tests.mjs
 scripts/read-state.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
@@ -209,6 +211,7 @@ tests/payment-compat.test.mjs
 tests/payment-network.test.mjs
 tests/prebuilt.test.mjs
 tests/prerequisites.test.mjs
+tests/property-tests.test.mjs
 tests/regressions.test.mjs
 tests/sequence.test.mjs
 tests/test-project.test.mjs

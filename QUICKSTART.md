@@ -8,6 +8,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Explore sequences with one command
+
+```sh
+node scripts/test-project.mjs --new shared-state --project ../property-demo --ledger
+```
+
+Check properties.json for the seed and inputs. [Reproduce a sequence or replay a reduced failure](references/property-testing.md).
+
 ## Check limits, account permissions and rollback
 
 ```sh

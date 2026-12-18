@@ -44,6 +44,8 @@ For a declared tree of native payments across accounts, use [multi-account and m
 
 For an automatically generated single-emitter timeline the native stage exercises its first success scenario. It supports one child native Payment settling within eight ledger closes. It binds inferred 20-byte installation parameters to the disposable peer. Explicit --hook-params values remain unchanged. Check these assumptions before interpreting the results. The runner matches the child's parent ID, emitting hash, generation, result and callback executions. It reruns the timeline with the observed account IDs, transaction hashes and ledger indices, then compares pending and settled namespace bytes. Other [timeline scenarios](async-testing.md) stay in the mock. Custom timeline recipes, arbitrary child types and delayed recovery beyond that window need separate native adapters.
 
+[Scenario exploration](property-testing.md) extends synchronous suites. Payment networks can launch a second disposable node after confirmed shutdown to check one additional amount. Keep the two ledgers and their transaction counts separate.
+
 ## Read the result
 
 Read [business invariant evidence](business-invariants.md) separately from deployment. Synchronous invariant probes can append cases to the run's suite. AccountRoot deltas are verified after receipt replay.

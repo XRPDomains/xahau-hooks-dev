@@ -14,7 +14,7 @@ payer ── 1000000 drops ──> splitter
                             └──  50 ─────────────────> recipient
 ```
 
-The two siblings can settle in either order. Each emitting installation stores 01 against the child ID, then its callback writes 02. Three final-state assertions check the settled values. Expect four payment cases, three emitted children, two generations and three callbacks. Funding and SetHook bring the transaction count to ten.
+The two siblings can settle in either order. Each emitting installation stores 01 against the child ID, then its callback writes 02. Three final-state assertions check the settled values. Expect four payment cases, three emitted children, two generations and three callbacks. Funding and SetHook bring the original transaction count to ten. [Seeded exploration](property-testing.md) checks a second amount on another disposable ledger by default.
 
 ## Existing projects
 
@@ -49,4 +49,4 @@ The simulator runs before deployment and again against the fresh account IDs. Th
 
 Read ledger/network.json for inputs, ledger/receipts.json for the signed transaction journal, validated payments and final snapshots, and ledger/comparison.json for the replay and installation hashes. These files contain project data. No private keys are required to review them.
 
-This mode covers one successful native Payment tree per run, up to 32 children, eight generations and 16 ledger closes. It models Payment handlers on the sender and destination and the emitting module's callback. It does not model arbitrary host APIs, fee calculation, expiry, retries, issued assets or rejected children. Unsupported behavior or missing receipts fail the run. Use [timeline tests](async-testing.md) for synthetic failure cases.
+This mode covers one successful native Payment tree per disposable ledger, up to 32 children, eight generations and 16 ledger closes. It models Payment handlers on the sender and destination and the emitting module's callback. It does not model arbitrary host APIs, fee calculation, expiry, retries, issued assets or rejected children. Unsupported behavior or missing receipts fail the run. Use [timeline tests](async-testing.md) for synthetic failure cases.

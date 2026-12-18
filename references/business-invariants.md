@@ -6,7 +6,7 @@ From the skill directory, run one command with the [standalone prerequisites](is
 node scripts/test-project.mjs --new shared-state --project ../first-rules --ledger
 ```
 
-The starter includes a contract, two handlers and four original cases. The writer stores a versioned record and the next handler limits its final byte to nine. The pipeline adds eleven probes. In particular, setting nine succeeds, setting ten rolls back and the previous value must survive. A different account attempts a directed Invoke. Both directed routes must leave state unchanged.
+The starter includes a contract, two handlers and four original cases. The writer stores a versioned record and the next handler limits its final byte to nine. The pipeline adds eleven boundary probes. [Seeded exploration](property-testing.md) adds twelve more transactions by default in ledger mode. In particular, setting nine succeeds, setting ten rolls back and the previous value must survive. A different account attempts a directed Invoke. Both directed routes must leave state unchanged.
 
 For an existing project use `node scripts/test-project.mjs --project ../my-project --ledger`. From its root with the Codex skill installed, use `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger`. Omit --ledger for project tests and declared mock checks. No wallet is needed.
 

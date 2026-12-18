@@ -21,12 +21,14 @@ function invoke(command,argv,log){
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
 
 main(async()=>{
-  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud'],
+  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs'],
     ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
   if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
+  const seed=integer(Number(a['--seed']??42),0,4294967295,'property seed');
+  const runs=a['--runs']===undefined?undefined:integer(Number(a['--runs']),0,64,'property runs');
   const project=path.resolve(a['--project']??'.');
   const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
   if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
@@ -196,7 +198,9 @@ main(async()=>{
     const rules=exists(ruleFile)?jsonFile(ruleFile):undefined;
     let supplementalTimeline=false;
     const explicit=a['--discover-network'];
-    const auto=(!!a['--ledger']||!!rules?.payments)&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
+    const {explore,hasRegressions}=await import('./property-tests.mjs');
+    const properties=!!a['--ledger']||runs!==undefined||a['--seed']!==undefined||hasRegressions(project);
+    const auto=(properties||!!rules?.payments)&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
       (!m.hints.triggers.length&&m.imports.includes('prepare')))&&
       !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!a['--retry-params'];
     const discover=!networkFile&&(explicit||auto);
@@ -301,9 +305,24 @@ main(async()=>{
           (phase==='mock'&&a['--ledger']?'MOCK_ONLY':'DECLARED_CHECKS_PASS'):evidence.result;
       }
     }
-    if(!failed&&!partial&&(a['--ledger']||rules!==undefined)){
+    if(!failed&&!partial&&(properties||rules!==undefined)){
       const {prepareBusiness}=await import('./business-invariants.mjs');
       await invariants('mock',e=>prepareBusiness({project,out,build,modules,rules,report:e}));
+    }
+    if(properties&&!failed&&!partial){
+      current='properties';
+      const p=report.properties={result:'FAIL',seed};
+      try{
+        await explore({project,out,build,modules,rules,seed,runs,native:!!a['--ledger'],report:p});
+        p.result=p.cases||p.regressions?(p.checks?'PASS':'OBSERVED'):'SKIPPED';
+        report.generatedCases+=p.cases??0;
+        if(p.requested>p.cases)report.warnings.push('Explored '+p.cases+' of '+p.requested+' requested inputs. See properties.json for coverage limits.');
+        stage(current,p.result,{cases:p.cases,checks:p.checks,reason:p.reason});
+      }catch(error){
+        p.error=error.message;
+        if(p.failure)report.businessRules='FAIL';
+        throw error;
+      }finally{writeJSON(dest('properties.json'),p);}
     }
     if(a['--ledger']){
       current='ledger';
@@ -319,6 +338,22 @@ main(async()=>{
           stage('ledger','PASS',{cases:report.ledger.cases});
           const {verifyBusiness}=await import('./business-invariants.mjs');
           await invariants('ledger',e=>verifyBusiness(out,e,rules));
+          if(report.properties?.selected){
+            current='property-ledger';
+            const folder=dest('property-network');
+            const status=report.propertyLedger={node:'NOT_STARTED',networkId:2133900};
+            await projectLedger({project,out:folder,build,modules,flags:a,wsl:wsl[1],invoke,status,
+              afterShutdown:report.ledger.node==='STOPPED'});
+            const evidence={checks:[],observations:[]};
+            try{verifyBusiness(folder,evidence,rules);evidence.result='PASS';}
+            catch(error){
+              evidence.result='FAIL';
+              evidence.error=error.message;
+              if(rules)report.businessRules='FAIL';
+              throw error;
+            }finally{writeJSON(path.join(folder,'invariants-ledger.json'),evidence);}
+            stage(current,'PASS',{cases:status.cases,checks:evidence.checks.length});
+          }
         }finally{
           if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
         }
@@ -335,6 +370,8 @@ main(async()=>{
   writeJSON(dest('report.json'),report);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
     ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.checks&&s.checks+' checks',s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+  if(report.properties)lines.push('Property seed  '+seed+'  Regression replays  '+(report.properties.regressions??0));
+  if(report.propertyLedger)lines.push('Additional network node  '+report.propertyLedger.node);
   if(report.invariants)lines.push('Business rules  '+report.businessRules);
   if(report.ledger)lines.push('Isolated node  '+report.ledger.node+'  Deployment  '+report.deployment);
   if(report.ledger?.scope==='LOCAL_NETWORK')lines.push('Accounts  '+report.ledger.accounts+'  Installations  '+report.ledger.installations+'  Emissions  '+report.ledger.emissions+'  Generations  '+report.ledger.generations+'  Callbacks  '+report.ledger.callbacks);

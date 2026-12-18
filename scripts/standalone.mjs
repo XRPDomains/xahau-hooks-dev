@@ -60,8 +60,18 @@ async function waitForForwarding(){
   throw new Error('WSL loopback port 18275 did not become reachable from Windows');
 }
 
-export async function withStandalone(binary,wsl,status,work){
-  for(const port of [18274,18275])await checkPort(port);
+export async function withStandalone(binary,wsl,status,work,afterShutdown=false){
+  // WSL can keep forwarding briefly after a previous disposable node has exited.
+  const deadline=Date.now()+10000;
+  for(const port of [18274,18275]){
+    while(true){
+      try{await checkPort(port);break;}
+      catch(error){
+        if(!afterShutdown||Date.now()>=deadline)throw error;
+        await new Promise(resolve=>setTimeout(resolve,250));
+      }
+    }
+  }
   const linux=process.platform==='linux',windows=process.platform==='win32';
   if(!linux&&!windows)throw new Error('Standalone needs Linux x86_64 or Windows with WSL');
   const file=path.join(root,'scripts/standalone.py');

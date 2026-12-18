@@ -89,7 +89,7 @@ export function network(plan,build,names,native,addresses){
 }
 
 // Bind declared emissions to mock child IDs in emit order. Replay with ledger IDs and execution order after settlement.
-export async function simulate(net,receipts,explore){
+export async function simulate(net,receipts,explore,reversePeers=false){
   assert.ok(!explore||!receipts,'Discovery cannot modify a receipt replay');
   const {accounts,ids,rows,names}=net;
   const state=Object.fromEntries([...accounts].map(([a,list])=>[a,blankState(list)]));
@@ -97,7 +97,7 @@ export async function simulate(net,receipts,explore){
   const order=receipts?[...rows].sort((a,b)=>{
     const x=receipts[a.index],y=receipts[b.index];
     return x.ledger_index-y.ledger_index||x.meta.TransactionIndex-y.meta.TransactionIndex;
-  }):[...rows].sort((a,b)=>a.generation-b.generation);
+  }):[...rows].sort((a,b)=>a.generation-b.generation||(reversePeers?b.index-a.index:a.index-b.index));
   const trace=[],seen=new Set();
   for(const p of order){
     const runs=[];

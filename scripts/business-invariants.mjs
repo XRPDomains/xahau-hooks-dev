@@ -143,7 +143,7 @@ export function checkBalance(report,t){
     {fee:t.Fee,expected:show(expected),actual:show(actual)});
 }
 
-function mockSteps(suite){
+export function mockSteps(suite){
   const state=blankState(suite.hooks);
   return suite.cases.map(c=>{
     for(const [name,key,v] of c.expect.changes){
@@ -168,6 +168,13 @@ export function inferWrite(suite,modules){
     if(limits.length===1)write.maxLastByte=limits[0];
     return write;
   }
+}
+
+export function synchronousInputs(project,out,modules){
+  const explicit=path.join(project,'tests/ledger.json'),chain=path.join(project,'tests/chain.json');
+  return fs.existsSync(explicit)?jsonFile(explicit):modules.length===1?
+    singleSuite(jsonFile(path.join(out,'generated.json')),modules[0].name):
+    jsonFile(fs.existsSync(chain)?chain:path.join(out,'generation/chain.json'));
 }
 
 export async function prepareBusiness({project,out,build,modules,rules,report}){
@@ -198,10 +205,8 @@ export async function prepareBusiness({project,out,build,modules,rules,report}){
     assert.ok(!rules,'Write contract needs synchronous Invoke cases');
     return;
   }
-  const explicit=path.join(project,'tests/ledger.json'),chain=path.join(project,'tests/chain.json');
-  const suite=fs.existsSync(explicit)?jsonFile(explicit):modules.length===1?
-    singleSuite(jsonFile(file('generated.json')),modules[0].name):
-    jsonFile(fs.existsSync(chain)?chain:file('generation/chain.json'));
+  const explicit=path.join(project,'tests/ledger.json');
+  const suite=synchronousInputs(project,out,modules);
   const inferred=!rules&&!fs.existsSync(explicit)?inferWrite(suite,modules):undefined;
   const w=rules?.write??inferred;
   const inputs=w?writeCases(w):[];

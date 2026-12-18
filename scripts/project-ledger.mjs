@@ -29,7 +29,7 @@ export function singleSuite(generated,name){
   return {version:1,hooks:[{name,namespace,...(hookParameters.length?{hookParameters}:{}),types:[...new Set(cases.map(c=>c.type))]}],cases};
 }
 
-export async function projectLedger({project,out,build,modules,flags,wsl,invoke,status}){
+export async function projectLedger({project,out,build,modules,flags,wsl,invoke,status,afterShutdown=false}){
   const folder=path.join(out,'ledger');
   fs.mkdirSync(folder);
   const file=name=>path.join(folder,name);
@@ -41,7 +41,8 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
   const networkFile=path.join(out,'network.json');
   const multiAccount=fs.existsSync(networkFile);
   if(multiAccount){
-    status.source=jsonFile(networkFile).origin==='DISCOVERED'?'network.candidate.json':'tests/network.json';
+    const origin=jsonFile(networkFile).origin;
+    status.source=origin==='PROPERTY'?'property-network/network.json':origin==='DISCOVERED'?'network.candidate.json':'tests/network.json';
     fs.copyFileSync(networkFile,file('network.json'));
   }else if(emitters.length){
     assert.ok(!fs.existsSync(explicit),'Explicit synchronous ledger cases cannot settle emissions');
@@ -76,7 +77,8 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
     suite=jsonFile(fs.existsSync(existing)?existing:path.join(out,status.source));
   }
   if(!multiAccount){
-    if(!plan&&fs.existsSync(path.join(out,'invariant-suite.json')))suite=jsonFile(path.join(out,'invariant-suite.json'));
+    for(const name of ['invariant-suite.json','property-suite.json'])
+      if(!plan&&fs.existsSync(path.join(out,name)))suite=jsonFile(path.join(out,name));
     writeJSON(suiteFile,suite);
     const checked=loadSuite(suiteFile,build,{native:true,allowSingle:true});
     assert.deepEqual(checked.modules.map(m=>m.name),modules.map(m=>m.name),'Ledger suite differs from project handlers');
@@ -103,7 +105,7 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
     await withStandalone(binary,wsl,status,key=>{
       invoke(process.execPath,[path.join(root,deploy,'probe-auto-forward-local.mjs'),'--node-key',key,
         ...(multiAccount?['--network',file('network.json')]:['--suite',suiteFile]),'--build',build,'--out',receipts,...(plan?['--event',file('event.json')]:[])],file('submit.log'));
-    });
+    },afterShutdown);
   }finally{
     if(fs.existsSync(receipts)){
       const data=jsonFile(receipts);
