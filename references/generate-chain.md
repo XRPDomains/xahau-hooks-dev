@@ -10,6 +10,8 @@ node scripts/generate-chain.mjs --project ../levels --out ../trial
 
 Skip initialization for an existing project. Install the compiler once. Generation itself runs offline and uses a fresh output directory. Automatic compilation runs policy checks and skips guard validation. No wallet, deployment or existing test suite is needed.
 
+For a specific target handler or multiple independent conditions, use [automatic prerequisite preparation](prerequisites.md).
+
 Use [sequence discovery](sequences.md) when one transaction must set up the next.
 
 ## Choose the inputs

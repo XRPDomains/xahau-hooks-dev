@@ -105,6 +105,7 @@ references/multi-handler.md
 references/multi-hook-testing.md
 references/names-chain.md
 references/offline-framework.md
+references/prerequisites.md
 references/read-write.md
 references/runtime.md
 references/sequences.md
@@ -148,6 +149,7 @@ scripts/multi-hook.mjs
 scripts/payment-header.mjs
 scripts/prepare-sethook.mjs
 scripts/prepare-setting.mjs
+scripts/prerequisites.mjs
 scripts/profile-guards.mjs
 scripts/read-state.mjs
 scripts/review-handlers.mjs
@@ -180,6 +182,7 @@ tests/names-sequence.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs
 tests/prebuilt.test.mjs
+tests/prerequisites.test.mjs
 tests/regressions.test.mjs
 tests/sequence.test.mjs
 tests/tools.test.mjs

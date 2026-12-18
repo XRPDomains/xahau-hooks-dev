@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {executeMock,delta} from './multi-hook.mjs';
 
-const fingerprint=state=>JSON.stringify(Object.entries(state).sort().map(([ns,records])=>[ns,Object.entries(records).sort()]));
+export const fingerprint=state=>JSON.stringify(Object.entries(state).sort().map(([ns,records])=>[ns,Object.entries(records).sort()]));
 
 function links(producer,consumer){
   const writers=new Map(),overwritten=new Set(),found=new Map();

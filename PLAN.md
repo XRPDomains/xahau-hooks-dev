@@ -77,6 +77,10 @@ The [case generator](references/generate-chain.md) scans C and the ordered manif
 
 [Sequence discovery](references/sequences.md) traces committed state across transactions, searches bounded paths and checks each transition against a missing-step control. The order example and two XahauName handlers exercise different domains. Future work can cover prerequisites from multiple earlier transactions and asynchronous events with separate settlement evidence.
 
+## Ninth iteration after issue 1
+
+[Automatic preparation](references/prerequisites.md) explores independent setup transactions, records missing reads and tests the goal from a reusable snapshot. Omission controls check each prerequisite. Incoming goals also run with an alternate sender. Future work can cover settlement over multiple ledgers and callbacks with explicit native evidence.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

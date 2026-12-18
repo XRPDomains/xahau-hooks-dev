@@ -1,4 +1,12 @@
-# Verification for 1.7.0-rc.11
+# Verification for 1.7.0-rc.12
+
+The configured suite passed 145/145 with no skips, including the project-specific replay tests. Automatic selection and explicit targeting of collect generated identical chain files.
+
+The [pickup example](references/prerequisites.md) passed build and guard for all three handlers. The planner found two independent prerequisites in 25 offline probes. Stock and assignment both contributed a key to the incoming collect transaction. Removing stock or assignment produced rollback 3004 or 3005. An alternate sender on the identical prepared snapshot produced 3007. None of these rejected transactions committed changes.
+
+The order workflow also reached dispatch. A one-probe limit returned NO_SETUP_FOUND without publishing a suite. The XahauName text pair reported the same missing root key from empty state. With the saved snapshot after set-address, setup and goal matched the previously recorded standalone text operations. Registration and token ownership setup remained external. No new ledger submission, emission settlement or callback was performed.
+
+## Verification for 1.7.0-rc.11
 
 The configured suite passed 137/137 with zero skips. The additional project-specific sequence test passed separately.
 

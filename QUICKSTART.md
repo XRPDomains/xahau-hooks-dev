@@ -1,5 +1,7 @@
 # First Hook: build, install, write and read back
 
+To prepare multiple prerequisites and test a different sender automatically, start with the [pickup example](references/prerequisites.md).
+
 For transactions that need state written by earlier transactions, try the [three-step workflow](references/sequences.md). The generator builds a sequence and reruns each dependent transaction without the preceding step.
 
 For two or more handlers on one account, [generate tests directly from C and the manifest](references/generate-chain.md) or start with the [shared-state template and test-chain runner](references/multi-hook-testing.md). The default multi-Hook workflow runs offline without a wallet.

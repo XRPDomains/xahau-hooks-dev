@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state|workflow]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state|workflow|pickup]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,8 +16,8 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state','workflow'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler, shared-state or workflow template');
-  const examples=['shared-state','workflow'].includes(template)?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
+  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state','workflow','pickup'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler, shared-state, workflow or pickup template');
+  const examples=['shared-state','workflow','pickup'].includes(template)?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
     '.gitignore':'hook/build/\nnode_modules/\n.env\n.env.*\n*.seed\n*.pem\n',
@@ -41,6 +41,44 @@ main(() => {
       files['hook/src/hook.c']=source;
       files['protocol/policy.json']=policy;
     }
+  }
+  if(template==='pickup'){
+    const names=['stock','assign','collect'];
+    files['hook/config/handlers.json']=JSON.stringify(names)+'\n';
+    for(const [i,name] of names.entries()){
+      const policy=JSON.parse(fs.readFileSync(path.join(root,'assets/setting-limit-policy.json'),'utf8'));
+      policy.allowedImports.push('env.otxn_param:function','env.state_set:function');
+      if(i!==2)policy.allowedImports=policy.allowedImports.filter(x=>x!=='env.state:function');
+      policy.requiredImports=[...policy.allowedImports];
+      files['hook/config/policies/'+name+'.json']=JSON.stringify(policy,null,2)+'\n';
+      const body=[
+        ['uint8_t count[1]={1};','if(state_set((uint32_t)count,1,(uint32_t)stock,32)!=1) return rollback(0,0,3001);'],
+        ['if(otxn_param((uint32_t)owner,20,(uint32_t)"recipient",9)!=20) return rollback(0,0,3002);',
+         'if(state_set((uint32_t)owner,20,(uint32_t)permit,32)!=20) return rollback(0,0,3003);'],
+        ['uint8_t count[1], sender[20];',
+         'if(state((uint32_t)count,1,(uint32_t)stock,32)!=1 || count[0]!=1) return rollback(0,0,3004);',
+         'if(state((uint32_t)owner,20,(uint32_t)permit,32)!=20) return rollback(0,0,3005);',
+         'if(otxn_field((uint32_t)sender,20,sfAccount)!=20) return rollback(0,0,3006);',
+         'for(uint32_t j=0; _g(2,21), j<20; ++j) if(sender[j]!=owner[j]) return rollback(0,0,3007);',
+         'count[0]=0;',
+         'if(state_set((uint32_t)count,1,(uint32_t)stock,32)!=1) return rollback(0,0,3008);']
+      ][i];
+      files['hook/src/handlers/'+name+'.c']=[
+        '#include "hookapi.h"',
+        '/* Offline exercise for one pickup. */',
+        'int64_t hook(uint32_t ctx)',
+        '{',
+        '    _g(1,1);',
+        '    if(ctx || otxn_type()!=ttINVOKE) return accept(0,0,0);',
+        '    uint8_t dest[20], action[1], stock[32]={1}, permit[32]={2}, owner[20];',
+        '    if(otxn_param((uint32_t)action,1,(uint32_t)"task",4)!=1 || action[0]!='+(i+1)+') return accept(0,0,0);',
+        '    if(otxn_field((uint32_t)dest,20,sfDestination)!='+(i===2?'20':'DOESNT_EXIST')+') return rollback(0,0,3000);',
+        ...body.map(line=>'    '+line),
+        '    return accept(0,0,0);',
+        '}',''
+      ].join('\n');
+    }
+    files['README.md']+='\nAfter compiler setup run `node .agents/skills/xahau-hooks-dev/scripts/generate-chain.mjs --project . --prepare --target collect --out hook/build/trial`. Inspect prerequisites.json, each omitted step and the alternate peer.\n';
   }
   if(template==='workflow'){
     const names=['request','approve','dispatch'];

@@ -88,13 +88,14 @@ export function parseSeeds(s){
   assert.ok(data.size<=16,'At most 16 seed parameters');
   return data;
 }
-export function propose(hooks,sources,seeds,maxCases,sequence=false){
+export function propose(hooks,sources,seeds,maxCases,sequence=false,peer){
   const params=new Map(seeds),limits=new Set(),sizes=new Map(),warnings=[];
   const values=new Map(),selectors=new Map();
   const entries=sources.filter(s=>s.file.startsWith('handlers/'));
   const example=({name,capacity,hint,helper})=>{
     if(seeds.has(name))return seeds.get(name);
     if(hint)return hint;
+    if(peer&&capacity===20&&!helper)return peer;
     if(helper==='uint')return '00000090';
     if(helper==='hex20')return '61'.repeat(40);
     if(helper==='lower'||helper==='str'||name==='label'||name==='tld'||name==='name'){
@@ -189,7 +190,8 @@ export function propose(hooks,sources,seeds,maxCases,sequence=false){
       }
     }
     const mutate=(name,values)=>add(name,paymentOnly?'Payment':'Invoke',paymentOnly?'incoming':'self',values);
-    for(const [name,value] of params){
+    // Setup searches use valid-shape inputs. Boundary mutations belong to regression generation.
+    if(!peer)for(const [name,value] of params){
       const omit=new Map(params);omit.delete(name);
       mutate('omit '+name,omit);
       const replace=(label,hex)=>mutate(name+' '+label,new Map(params).set(name,hex));

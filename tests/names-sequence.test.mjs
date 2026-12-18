@@ -12,7 +12,8 @@ const read=file=>JSON.parse(fs.readFileSync(file));
 const write=(file,value)=>fs.writeFileSync(file,JSON.stringify(value));
 const normalized=obj=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k.toLowerCase(),v.toLowerCase()]));
 
-test('discover text lifecycle from project C and compare both steps with saved standalone snapshots',
+for(const mode of ['--sequence','--prepare'])
+test(mode+' discovers text lifecycle from project C and matches both standalone snapshots',
   {skip:!process.env.XAHAU_NAMES_REPLAY||!process.env.XAHAU_NAMES_SOURCE},t=>{
     const {handlers,evidence}=read(process.env.XAHAU_NAMES_REPLAY);
     const data=read(evidence),dir=fs.mkdtempSync(path.join(os.tmpdir(),'text sequence '));
@@ -40,7 +41,7 @@ test('discover text lifecycle from project C and compare both steps with saved s
       initialState:{[ns]:data.steps[start].records}
     });
     const script=fileURLToPath(new URL('../scripts/generate-chain.mjs',import.meta.url));
-    const result=spawnSync(process.execPath,[script,'--sequence','--depth','2','--build','.',
+    const result=spawnSync(process.execPath,[script,mode,...(mode==='--prepare'?['--target','clear-text']:[]),'--depth','2','--build','.',
       '--source',path.resolve(process.env.XAHAU_NAMES_SOURCE),'--manifest','manifest.json',
       '--routing','context.json','--context','context.json','--out','trial'],{cwd:dir,encoding:'utf8',timeout:120000});
     assert.equal(result.status,0,result.stderr||result.stdout);
@@ -48,7 +49,11 @@ test('discover text lifecycle from project C and compare both steps with saved s
     const state=normalized(data.steps[start].records);
     const suite=load('chain'),report=load('verification');
     assert.equal(suite.cases.length,2);
-    assert.deepEqual(load('sequence').edges[0].withoutPrevious.changes,{});
+    if(mode==='--prepare'){
+      assert.deepEqual(load('prerequisites').controls[0].goal.changes,{});
+      assert.deepEqual(load('alternate-peer-verification').results[0].runs.at(-1),['clear-text','rollback','c']);
+      assert.deepEqual(load('goal').initialState,load('alternate-peer').initialState);
+    }else assert.deepEqual(load('sequence').edges[0].withoutPrevious.changes,{});
     for(const [i,c] of suite.cases.entries()){
       const s=data.steps[start+1+i];
       assert.equal(s.name,names[i]);

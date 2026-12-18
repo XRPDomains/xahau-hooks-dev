@@ -9,6 +9,8 @@ node scripts/generate-chain.mjs --sequence --project ../orders --out ../trial
 
 The generator reads C and the manifest, tries candidate transactions against compiled WASM and saves one observed sequence. It runs offline. A previous batch build can be supplied with `--build DIR`. No handwritten scenario file is needed.
 
+For a consumer that needs multiple independent writes, use [automatic prerequisites](prerequisites.md).
+
 ## Review the evidence
 
 - Inspect `analysis.json` for assumed routing. Supply `--routing FILE` with a reviewed hooks array for different namespaces or masks. The default assumes one shared namespace.

@@ -78,7 +78,7 @@ parentPort.on('message',async({fixture:f})=>{
       otxn_id:(p,n,flags)=>{if(flags!==0)throw new Error('Mock supports otxn_id flags 0 only');return write(p,n,f.txId===undefined?undefined:bytes(f.txId,32));},
       state:(p,n,k,l)=>{
         const id=key(k,l),result=write(p,n,overlay.has(id)?bytes(overlay.get(id)):undefined);
-        if(result>=0n||!overlay.has(id))accesses.push(['read',id]);
+        if(result>=0n||!overlay.has(id))accesses.push(['read',id,!overlay.has(id)]);
         return result;
       },
       state_set:(p,n,k,l)=>{if(n>256)return -7n;const id=key(k,l);accesses.push([n===0?'delete':'write',id]);if(n===0){overlay.delete(id);return 0n;}overlay.set(id,read(p,n).toString('hex'));return BigInt(n);},

@@ -166,7 +166,7 @@ export async function executeMock(suite,c,state){
         const r=await runner.run({...c.fixture,type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
         if(!['accept','rollback'].includes(r.outcome))throw new Error(c.name+' / '+mod.name+': '+(r.message??'trap'));
         if(r.emitted.length||r.discardedEmissions)throw new Error(c.name+': emission settlement unsupported');
-        for(const [kind,key] of r.accesses)accesses.push({kind,handler:mod.name,id:mod.namespace+':'+key});
+        for(const [kind,key,missing] of r.accesses)accesses.push({kind,handler:mod.name,id:mod.namespace+':'+key,...(missing?{missing}: {})});
         runs.push([mod.name,r.outcome,codeOf(r.code)]);
         if(r.outcome==='rollback')break;
         pending[mod.namespace]=r.state;

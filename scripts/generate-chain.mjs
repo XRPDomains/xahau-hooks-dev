@@ -1,3 +1,4 @@
+import {prepare,verifySetup} from './prerequisites.mjs';
 import {discover} from './sequence.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,13 +14,16 @@ import {typeIds,maskFor} from './hookon-lib.mjs';
 const scripts=path.dirname(fileURLToPath(import.meta.url));
 const sdk=new Set(['error.h','extern.h','hookapi.h','ls_flags.h','macro.h','sfcodes.h','tts.h','tx_flags.h']);
 main(async()=>{
-  const a=args(process.argv.slice(2),['--project','--source','--manifest','--policies','--build','--routing','--params','--out','--max-cases','--depth','--budget','--context'],
-    ['--source-only','--inline-helpers','--sequence','--help']);
-  if(a['--help'])return print({usage:'node scripts/generate-chain.mjs --project DIR --out NEW_DIR [--build DIR | --source-only] [--routing FILE] [--params key=hex,key2=hex] [--max-cases 64] [--source DIR --manifest FILE --policies DIR] [--inline-helpers] [--sequence [--depth 3] [--budget 64] [--context FILE]]',
+  const a=args(process.argv.slice(2),['--project','--source','--manifest','--policies','--build','--routing','--params','--out','--max-cases','--depth','--budget','--context','--target'],
+    ['--source-only','--inline-helpers','--sequence','--prepare','--help']);
+  if(a['--help'])return print({usage:'node scripts/generate-chain.mjs --project DIR --out NEW_DIR [--build DIR | --source-only] [--routing FILE] [--params key=hex,key2=hex] [--max-cases 64] [--source DIR --manifest FILE --policies DIR] [--inline-helpers] [--sequence | --prepare [--target HANDLER]] [--depth 3] [--budget 64] [--context FILE]',
     scope:'Offline. Default compiles into a fresh directory. Recorded outcomes require review before use as a regression baseline.'});
-  const sequence=a['--sequence'];
+  const setup=a['--prepare'],target=a['--target'];
+  if(setup&&a['--sequence'])throw new Error('Choose --prepare or --sequence');
+  if(target&&!setup)throw new Error('Use --target with --prepare');
+  const sequence=a['--sequence']||setup;
   if(sequence&&a['--source-only'])throw new Error('Sequence discovery requires execution');
-  if(!sequence&&['--depth','--budget','--context'].some(k=>a[k]!==undefined))throw new Error('Use --sequence for discovery options');
+  if(!sequence&&['--depth','--budget','--context','--target'].some(k=>a[k]!==undefined))throw new Error('Use --prepare or --sequence for discovery options');
   const depth=integer(Number(a['--depth']??3),2,8,'depth');
   const budget=integer(Number(a['--budget']??64),1,512,'budget');
   const context={};
@@ -40,6 +44,7 @@ main(async()=>{
   if(a['--inline-helpers']&&(a['--source-only']||a['--build']))throw new Error('Use --inline-helpers only for automatic compilation');
   const names=handlerNames(jsonFile(manifest));
   assert.ok(names.length>=2,'Expected at least two manifest entries');
+  if(target&&!names.includes(target))throw new Error('Unknown target handler '+target);
   const routes=a['--routing']?jsonFile(a['--routing']).hooks:null;
   if(a['--routing'])assert.deepEqual(routes?.map(h=>h.name),names,'Routing order differs from manifest');
   const warnings=[],files=new Map(),handlers=[];
@@ -65,7 +70,12 @@ main(async()=>{
   const sources=[...files.values()];
   if(sources.some(s=>s.unresolved.length))warnings.push('Some parameter names are dynamic. Review unresolved line numbers and supply --params where appropriate.');
   if(sources.some(s=>s.emits||s.callback))warnings.push('Emissions and callback settlement are outside this runner.');
-  const proposed=propose(hooks,sources,seeds,max,sequence);
+  if(setup){
+    context.account??='11'.repeat(20);
+    context.peer??='22'.repeat(20);
+    warnings.push('Offline identities only. Unseeded 20-byte parameters may use the peer ID. Review account roles.');
+  }
+  const proposed=propose(hooks,sources,seeds,max,sequence,setup?context.peer:undefined);
   warnings.push(...proposed.warnings);
   assert.ok(proposed.cases.length,'No active Invoke or Payment cases. Supply supported routing.');
   const candidates={version:1,hooks,...context,cases:proposed.cases};
@@ -76,6 +86,11 @@ main(async()=>{
   save('candidates.json',candidates);
   save('analysis.json',{handlers,sources,routing:routes?'PROVIDED':'ASSUMED',warnings});
   const summary={out,candidates:candidates.cases.length,warnings,scope:'OFFLINE',businessRules:'REVIEW_REQUIRED',deployment:'NOT_RUN'};
+  if(setup)summary.phases={
+    synchronous:'MOCK_ONLY',
+    emissions:{status:'NOT_RUN',sourceHints:sources.filter(s=>s.emits).map(s=>s.file)},
+    callbacks:{status:'NOT_RUN',sourceHints:sources.filter(s=>s.callback).map(s=>s.file)}
+  };
   if(a['--source-only'])return print({...summary,result:'INPUTS_ONLY',execution:'NOT_RUN'});
   const build=path.resolve(a['--build']??path.join(out,'build'));
   if(!a['--build']){
@@ -89,13 +104,14 @@ main(async()=>{
   for(const [i,row] of batch.items.entries())
     assert.deepEqual(row.inputs,handlers[i].inputs,'Stale source or headers for '+row.name+'. Rebuild before recording and choose a fresh --out directory.');
   let prepared=loadSuite(path.join(out,'candidates.json'),build,{observe:true});
-  let cases,sequencePlan;
+  let cases,sequencePlan,setupPlan;
   try{
     let inputs=candidates.cases;
     if(sequence){
-      const plan=await discover(prepared,{depth,budget});
-      sequencePlan=plan;
-      save('sequence.json',plan);
+      const plan=setup?await prepare(prepared,{depth,budget,target}):await discover(prepared,{depth,budget});
+      if(setup)setupPlan=plan;
+      else sequencePlan=plan;
+      save(setup?'prerequisites.json':'sequence.json',plan);
       summary.discovery={result:plan.result,steps:plan.steps,probes:plan.probes,exhausted:plan.exhausted};
       if(!plan.indices.length){
         save('report.json',{...summary,result:plan.result});
@@ -104,7 +120,7 @@ main(async()=>{
       }
       inputs=plan.indices.map((idx,i)=>({...inputs[idx],name:(i+1)+' '+inputs[idx].name}));
       prepared={...prepared,cases:plan.indices.map(idx=>prepared.cases[idx])};
-      if(inputs.length<depth)warnings.push('Shorter than requested depth. Review sequence.json and search budget.');
+      if(!setup&&inputs.length<depth)warnings.push('Shorter than requested depth. Review sequence.json and search budget.');
     }
     cases=await recordCases(prepared,inputs);
   }catch(error){
@@ -118,6 +134,7 @@ main(async()=>{
   const verification=await mockSuite(checked);
   save('verification.json',verification);
   assert.equal(verification.result,'PASS','Recorded run did not reproduce');
+  if(setupPlan)Object.assign(summary,await verifySetup({suite,checked,build,out,save,plan:setupPlan,verification}));
   if(sequencePlan){
     for(const edge of sequencePlan.edges){
       const last=cases[edge.to-1],control=edge.withoutPrevious;
@@ -141,7 +158,7 @@ main(async()=>{
   const writes=cases.filter(c=>c.expect.changes.length).length;
   const rollbacks=cases.filter(c=>c.expect.runs.at(-1)?.[1]==='rollback').length;
   if(!writes)warnings.push('No committed state changes observed. Review parameters, routing and initial state.');
-  if(!rollbacks&&!sequencePlan?.edges.some(e=>e.withoutPrevious.runs.at(-1)?.[1]==='rollback'))warnings.push('No rollback observed. Add negative contract cases.');
+  if(!rollbacks&&!setupPlan?.controls.some(c=>c.goal.runs.at(-1)?.[1]==='rollback')&&!sequencePlan?.edges.some(e=>e.withoutPrevious.runs.at(-1)?.[1]==='rollback'))warnings.push('No rollback observed. Add negative contract cases.');
   const coverage=names.map(name=>{
     const runs=cases.flatMap(c=>c.expect.runs.filter(r=>r[0]===name));
     return {name,executions:runs.length,accepts:runs.filter(r=>r[1]==='accept').length,

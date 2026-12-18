@@ -1,6 +1,15 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.11** discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.12** [prepares state and account roles](references/prerequisites.md), discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+
+After compiler setup, try preparing data for a pickup that requires both stock and an assigned recipient.
+
+```sh
+node scripts/init-project.mjs --template pickup --name pickup --out ../pickup
+node scripts/generate-chain.mjs --prepare --target collect --project ../pickup --out ../trial-pickup
+```
+
+Inspect the two missing-step controls and the alternate sender. See [automatic prerequisites](references/prerequisites.md) for configuration and limits.
 
 Try the three-Hook order workflow after installing the compiler.
 
