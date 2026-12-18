@@ -27,6 +27,23 @@ Refresh discovery if needed. An agent with file access can read the installed SK
 | inspection.json | Imports, exports, policy result and raw checker output when run |
 | evidence.json | Combined result, artifact hash, sizes and checker execution counts when available |
 
+## Build and test the same bytes
+
+From the owner-setting project root run the following command with Windows Node. Remove `--wsl Ubuntu` on native Linux. Add `--setup` once if required.
+
+```sh
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/owner.json --wsl Ubuntu --out hook/build/owner-01
+```
+
+Read the mock status, failed case names and fixture SHA-256 in evidence.json. The builder compares the original module hash in mock.json to the compiler record. A changed input or a failed assertion stops the command. For a runtime error inspect mock.log. Without cases the mock is NOT_RUN. A compile-only run can exercise mocks but leaves guard NOT_RUN.
+
+### Review and rehearse a change
+
+1. Match the [operation and source](build-contracts.md) to the trigger, caller, parameter length, key and state version. Read lint findings, imports and guard counts. A lint pass alone cannot establish correctness.
+2. For each mismatch record file and function, triggering fixture, observed effect, expected result, correction and rerun evidence. For example, wrong signer must return 1002 (hex 03ea) from the sender comparison and preserve state. An unrelated rollback is a failed regression.
+3. For compatible owner updates repeat the command with `--cases .agents/skills/xahau-hooks-dev/assets/owner-upgrade.mock.json` and a fresh output. The [fixture](../assets/owner-upgrade.mock.json) starts with a previous version-1 value and a second key. Directed Invoke and failed writes must preserve both. Successful replacement must change only the intended record.
+4. Compare both mock reports and artifact hashes. This simulation has no account inventory or migration. For a real upgrade record handler order, namespace, pending operations and validated state, then follow the [isolated upgrade review](deployment.md). Leave node validation and deployment NOT_RUN until independently proven.
+
 ## Lessons from real builds
 
 - **XahauName**. The [project build](https://github.com/XRPDomains/XahauName/blob/main/scripts/build-hooks.mjs) composes handler inputs with shared headers. Identify the active manifest before choosing handlers. Keep a separate output, hash and checker log per handler. A shared header change requires rebuilding its dependents. The auction work split settlement into Admin to fit the tested configuration. Before splitting, inspect repeated inlining, guard site reuse and the final instruction totals. Preserve handler order, state access and authorization across any split. Never generalize one project's slot count or byte limit.

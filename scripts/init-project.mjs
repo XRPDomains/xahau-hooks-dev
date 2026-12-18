@@ -31,8 +31,15 @@ main(() => {
     'docs/review/README.md':'# Review evidence\n\nKeep actionable findings, reproductions, fixes, regression results and unresolved production gates here. Separate static, mocked and native evidence.\n'
   };
   if(template==='owner-setting'){
+    files['protocol/contract.md'] = [
+      '# Owner setting example', '',
+      'Route Invoke. Only a sender equal to the Hook account with Destination absent may write. Directed Invoke passes through unchanged.',
+      'Parameter setting uses seven ASCII name bytes and exactly eight opaque value bytes. Store version 01 followed by the value at the 32-byte key ending in 01 with all preceding bytes zero.',
+      'Success returns 0. Roll back on account read failure (1001), sender mismatch (1002), invalid length (1003), failed write (1004) or unexpected Destination read error (1007).',
+      'Before changing the layout, select a namespace and check existing records and migration requirements. The template below contains open decisions.', '', contract
+    ].join('\n');
     files['tests/owner.json']=fs.readFileSync(path.join(root,'assets/owner-setting.mock.json'),'utf8');
-    files['README.md']+='\nOwner self-Invoke writes exactly eight bytes under setting. Build hook/src/hook.c with protocol/policy.json and run scripts/mock-hook.mjs from the skill against the cleaned WASM using tests/owner.json.\n';
+    files['README.md']+='\nOwner self-Invoke writes exactly eight bytes under setting. From the project root use the installed skill script with node <skill>/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/owner.json --out hook/build/first. For first setup add --setup. Windows Node also requires --wsl Ubuntu with your installed distribution name.\n';
   }
   fs.mkdirSync(out);
   for(const [relative,content] of Object.entries(files)){

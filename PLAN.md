@@ -35,6 +35,12 @@ Run the full configured suite, validate the packaged skill, review the publishab
 
 Pick the first unfinished acceptance criterion. Reproduce it with a small case, change the smallest relevant part, run the focused tests and then the package checks. Record the command, environment, hashes and limitations. If an external host or amendment is unavailable, keep that check open and continue independent local work. Revisit the failed criterion before claiming completion. Do not auto-publish, submit transactions or retry ambiguous writes as part of this loop.
 
+## First iteration after issue 1
+
+[Commit 423df50](https://github.com/XRPDomains/xahau-hooks-dev/commit/423df50ec1522a64363f46590e2f9638c0e3c5ab) and the [reporter reply](https://github.com/XRPDomains/xahau-hooks-dev/issues/1#issuecomment-7831906616) complete step 1's publication work. Independent review remains open.
+
+Steps 2–5 now have a [revision-linked example guide](references/build-contracts.md), a Windows/WSL repeat build and an editable owner contract. Steps 6–8 have [integrated assertions, review and a mock state rehearsal](references/agent-build.md#build-and-test-the-same-bytes). Linux Node 22 inside Ubuntu WSL reproduced the Windows artifact twice. Next verify a separate Linux host, macOS and Docker when available, then extend contract-driven tests beyond the owner example. Cross-host coverage, native migration and pending callback recovery remain open.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

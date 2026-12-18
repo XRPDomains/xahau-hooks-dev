@@ -51,6 +51,7 @@ assets/minimal-artifact-policy.json
 assets/owner-setting-artifact-policy.json
 assets/owner-setting-pipeline.json
 assets/owner-setting.mock.json
+assets/owner-upgrade.mock.json
 assets/project-contract.md
 assets/README.md
 assets/report-template.md
@@ -75,6 +76,7 @@ references/agent-workflow.md
 references/architecture.md
 references/auto-forward.md
 references/batch-build.md
+references/build-contracts.md
 references/build-diagnostics.md
 references/build.md
 references/c-essentials.md

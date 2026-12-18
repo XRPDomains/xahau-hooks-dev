@@ -58,3 +58,31 @@ test('custom build retains lint warnings and never implies guard or policy succe
     assert.equal(evidence.result,'COMPILED_ONLY');
     assert.ok(WebAssembly.validate(fs.readFileSync(evidence.wasm)));
 });
+
+test('owner project checks the freshly built bytes and stops on a wrong return code',
+  {skip:!fs.existsSync(path.join(root,'assets/toolchain/node_modules/hooks-compiler'))},t=>{
+    const cwd = project(t);
+    const init = run(cwd,path.join(root,'scripts/init-project.mjs'),'--out','new hook','--name','demo','--template','owner-setting');
+    assert.equal(init.status,0,init.stderr);
+    const dir = path.join(cwd,'new hook');
+    const verify = out=>run(dir,build,'--source','hook/src/hook.c','--policy','protocol/policy.json',
+      '--cases','tests/owner.json','--out',out,'--compile-only');
+    const first = verify('first');
+    assert.equal(first.status,0,first.stderr+first.stdout);
+    const report = JSON.parse(first.stdout);
+    assert.equal(report.guard,'NOT_RUN');
+    assert.equal(report.mock,'PASS');
+    assert.equal(report.caseCount,6);
+    assert.equal(report.sha256,JSON.parse(fs.readFileSync(path.join(dir,'first/mock.json'))).identity.originalSha256);
+    const file = path.join(dir,'tests/owner.json');
+    const data = JSON.parse(fs.readFileSync(file));
+    data.cases[1].expect.code = '0000000000000000';
+    fs.writeFileSync(file,JSON.stringify(data));
+    const second = verify('second');
+    assert.equal(second.status,1);
+    const failure = JSON.parse(second.stdout);
+    assert.equal(failure.mock,'FAIL');
+    assert.equal(failure.result,'STOPPED');
+    assert.deepEqual(failure.failedCases,['wrong signer']);
+    assert.equal(failure.deployment,'NOT_RUN');
+});

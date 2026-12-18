@@ -14,8 +14,8 @@ const examples = ['minimal','owner-setting','contact-book','auto-forward','issue
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 main(() => {
-  const a = args(process.argv.slice(2), ['--source','--example','--out','--policy','--guard','--wsl'], ['--help','--setup','--compile-only','--legacy-payment']);
-  if (a['--help']) return print({usage:'node scripts/build-hook.mjs (--example NAME | --source FILE.c) [--out NEW_DIR] [--setup] [--legacy-payment] [--policy FILE] [--guard CHECKER] [--wsl DISTRO] [--compile-only]', examples});
+  const a = args(process.argv.slice(2), ['--source','--example','--out','--policy','--cases','--guard','--wsl'], ['--help','--setup','--compile-only','--legacy-payment']);
+  if (a['--help']) return print({usage:'node scripts/build-hook.mjs (--example NAME | --source FILE.c) [--out NEW_DIR] [--setup] [--legacy-payment] [--policy FILE] [--cases FILE] [--guard CHECKER] [--wsl DISTRO] [--compile-only]', examples});
   if (Number(process.versions.node.split('.')[0]) < 20) throw new Error('Node 20+ required');
   const sample = a['--example'];
   if (!!sample === !!a['--source'] || (sample && !examples.includes(sample))) throw new Error('Select one --source or --example: '+examples.join(', '));
@@ -34,7 +34,7 @@ main(() => {
   fs.mkdirSync(path.dirname(out),{recursive:true});
   fs.mkdirSync(out);
   const report = {source,out,policy:policy??null,lint:'NOT_RUN',build:'NOT_RUN',structure:'NOT_CONFIGURED',
-    guard:'NOT_RUN',nodeValidation:'NOT_RUN',deployment:'NOT_RUN'};
+    guard:'NOT_RUN',mock:'NOT_RUN',nodeValidation:'NOT_RUN',deployment:'NOT_RUN'};
   let stage = 'lint';
   const run = (name,command,argv,allowed=[0]) => {
     stage = name;
@@ -88,8 +88,24 @@ main(() => {
     if (checked.sha256!==build.sha256 || sha(wasm)!==build.sha256 ||
         (policy && checked.structure!=='PASS') || (!compileOnly && report.guard!=='PASS'))
       throw new Error('Artifact verification failed. Inspect '+inspection);
+    if (a['--cases']) {
+      stage = 'mock';
+      const cases = path.resolve(a['--cases']);
+      const resultFile = path.join(out,'mock.json');
+      report.casesSha256 = sha(cases);
+      node('mock','scripts/mock-hook.mjs',['--wasm',wasm,'--cases',cases,'--out',resultFile],[0,1]);
+      if (!fs.existsSync(resultFile)) throw new Error('Mock failed. See mock.log');
+      const result = jsonFile(resultFile);
+      report.caseCount = result.cases.length;
+      report.failedCases = result.cases.filter(c=>c.assertions!=='PASS'||c.result.outcome==='trap').map(c=>c.name);
+      if (result.identity.originalSha256!==build.sha256 || sha(wasm)!==build.sha256 ||
+          sha(cases)!==report.casesSha256 || result.result!=='PASS' || report.failedCases.length)
+        throw new Error('Mock assertions or artifact identity failed. See mock.json');
+      report.mock = 'PASS';
+    }
     report.result = compileOnly ? 'COMPILED_ONLY' : 'BUILT_AND_GUARD_CHECKED';
   } catch (error) {
+    if (stage==='mock') report.mock='FAIL';
     if (stage==='build'){
       report.build='FAIL';
       const log=path.join(out,'artifact/compiler.log');

@@ -1,4 +1,10 @@
-# Verification for 1.7.0-rc.3
+# Verification for 1.7.0-rc.4
+
+The configured Windows Node and Ubuntu WSL suite passed 108 tests with zero skips. In an independently installed project with spaces in its path, the first owner build with setup and a repeat without setup both produced 683 bytes, SHA-256 `a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe`, guard count 740 and six passing assertions on outcome, code and state. A deliberate wrong signer return-code expectation stopped the build. Separate guarded runs passed three contact-book cases (813 bytes, count 1807) and three owner state preservation and replacement cases. These are mock results only.
+
+Linux Node v22.16.0 inside Ubuntu WSL used a separate Linux filesystem, empty npm cache, a checksum-verified Node archive and native g++ without --wsl. The setup and repeat runs both matched the Windows SHA-256, 683 bytes, count 740, policy PASS and six passing cases. No independent Linux machine, Docker or macOS host was exercised in this iteration.
+
+## Earlier 1.7.0-rc.3 evidence
 
 The [issue 1 checklist](PLAN.md#step-1--verify-and-report-issue-1) covers the eight feedback areas. The configured Windows/Ubuntu WSL run passed 107 tests with zero skips, including additional decimal truncation vectors and a loopback installation mismatch. That mismatch produced one SetHook submission and no smoke Invoke. A clean Git checkout uses the LF lock hash.
 

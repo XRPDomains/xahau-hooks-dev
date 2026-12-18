@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.3** adds project installation, local and ordered builds, and offline compatibility checks. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.4** combines local builds and mock assertions with an editable owner contract and an upgrade fixture. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
 
@@ -12,11 +12,10 @@ For an owner-only eight-byte setting, run these from the checkout. The project m
 node scripts/init-project.mjs --out ../my-hook --name my-hook --template owner-setting
 node scripts/install-skill.mjs --agent codex --project ../my-hook
 cd ../my-hook
-node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --setup --wsl Ubuntu --out build/first
-node .agents/skills/xahau-hooks-dev/scripts/mock-hook.mjs --wasm build/first/artifact/hook.cleaned.wasm --cases tests/owner.json
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/owner.json --setup --wsl Ubuntu --out hook/build/first
 ```
 
-Edit `hook/src/hook.c` to change behavior. On subsequent builds omit `--setup`, choose a fresh output directory and point the tests to that new WASM. Keep the example assertions and policy aligned with any intentional changes. [Build diagnostics](references/build-diagnostics.md) explain compiler locations and checker evidence.
+Edit `hook/src/hook.c` to change behavior. On subsequent builds omit `--setup`, choose a fresh output directory and inspect `evidence.json` and `mock.json` there. Keep the example assertions and policy aligned with any intentional changes. [Build diagnostics](references/build-diagnostics.md) explain compiler locations and checker evidence.
 
 ## Install the skill and build a Hook
 
