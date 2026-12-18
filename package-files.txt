@@ -10,6 +10,7 @@ assets/contact-book.mock.json
 assets/examples/auto-forward.c
 assets/examples/build-order.json
 assets/examples/contact-book.c
+assets/examples/deploy/forward-timeline.mjs
 assets/examples/deploy/issuer-plans.mjs
 assets/examples/deploy/package-lock.json
 assets/examples/deploy/package.json
@@ -84,6 +85,7 @@ README.md
 references/agent-build.md
 references/agent-workflow.md
 references/architecture.md
+references/async-testing.md
 references/auto-forward.md
 references/batch-build.md
 references/build-contracts.md
@@ -115,6 +117,8 @@ references/toolchain-setup.md
 references/windows-first-hook.md
 scripts/account-codec.mjs
 scripts/agent-pipeline.mjs
+scripts/async-receipts.mjs
+scripts/async-timeline.mjs
 scripts/build-contact-upgrade.mjs
 scripts/build-diagnostics.mjs
 scripts/build-handlers.mjs
@@ -159,12 +163,14 @@ scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
 scripts/source-lint.mjs
 scripts/summarize-tx.mjs
+scripts/test-async.mjs
 scripts/test-chain.mjs
 scripts/transaction.mjs
 scripts/validate-package.mjs
 scripts/wsl-path.mjs
 SKILL.md
 tests/agent-workflow.test.mjs
+tests/async.test.mjs
 tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
 tests/contact-project.test.mjs

@@ -30,12 +30,14 @@ export function delta(before,after){
   return changes;
 }
 
-export function loadSuite(file,build,{native=false,observe=false}={}){
+export function loadSuite(file,build,options){
+  return parseSuite(jsonFile(file),file,build,options);
+}
+export function parseSuite(suite,file,build,{native=false,observe=false,allowSingle=false}={}){
   if(observe&&native)throw new Error('Candidate observation is offline only');
-  const suite=jsonFile(file);
   keys(suite,['version','hooks','cases','initialState','account','peer'],'suite');
   assert.equal(suite.version,1);
-  assert.ok(Array.isArray(suite.hooks)&&suite.hooks.length>=2,'Need at least two hooks');
+  assert.ok(Array.isArray(suite.hooks)&&suite.hooks.length>=(allowSingle?1:2),'Need at least two hooks');
   const names=handlerNames(suite.hooks.map(h=>h.name));
   const batch=build?jsonFile(path.join(build,'handlers.json')):null;
   if(batch){
@@ -153,19 +155,24 @@ export function checkStep(c,runs,prior,state){
     ...(mismatches.length?{expected:c.expected}:{})};
 }
 
-export async function executeMock(suite,c,state){
+export async function executeMock(suite,c,state,asyncOptions){
+    const emissions=[],partials=[];
+    let discarded=0;
     const accesses=[];
     const pending=structuredClone(state),runs=[];
     const fields={...c.fixture?.fields,524289:c.route==='incoming'?suite.peer:suite.account};
     delete fields[524291];
     if(c.route!=='self')fields[524291]=c.route==='incoming'?suite.account:suite.peer;
-    if(c.typeId===0)fields[61441]=(0x4000000000000000n+BigInt(c.amount)).toString(16);
+    if(c.typeId===0)fields[393217]=(0x4000000000000000n+BigInt(c.amount)).toString(16);
     for(const mod of c.active){
       const runner=await createMockRuntime(mod.bytes,{initialState:pending[mod.namespace],timeoutMs:3000});
       try{
-        const r=await runner.run({...c.fixture,type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
+        const r=await runner.run({...c.fixture,...asyncOptions?.fixtures?.[mod.name],type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
         if(!['accept','rollback'].includes(r.outcome))throw new Error(c.name+' / '+mod.name+': '+(r.message??'trap'));
-        if(r.emitted.length||r.discardedEmissions)throw new Error(c.name+': emission settlement unsupported');
+        if(!asyncOptions&&(r.emitted.length||r.discardedEmissions))throw new Error(c.name+': emission settlement unsupported');
+        for(const e of r.emitted)emissions.push({...e,handler:mod.name});
+        if(asyncOptions)for(const partial of r.partials)partials.push({handler:mod.name,partial});
+        discarded+=r.discardedEmissions;
         for(const [kind,key,missing] of r.accesses)accesses.push({kind,handler:mod.name,id:mod.namespace+':'+key,...(missing?{missing}: {})});
         runs.push([mod.name,r.outcome,codeOf(r.code)]);
         if(r.outcome==='rollback')break;
@@ -173,7 +180,9 @@ export async function executeMock(suite,c,state){
       }finally{await runner.close();}
     }
     const next=runs.at(-1)?.[1]==='rollback'?state:pending;
-    return {runs,next,accesses};
+    if(!asyncOptions)return {runs,next,accesses};
+    const rejected=runs.at(-1)?.[1]==='rollback';
+    return {runs,next,partials,emissions:rejected?[]:emissions,discarded:discarded+(rejected?emissions.length:0)};
 }
 
 export async function recordCases(suite,inputs){

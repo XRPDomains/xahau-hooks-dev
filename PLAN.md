@@ -81,6 +81,10 @@ The [case generator](references/generate-chain.md) scans C and the ordered manif
 
 [Automatic preparation](references/prerequisites.md) explores independent setup transactions, records missing reads and tests the goal from a reusable snapshot. Omission controls check each prerequisite. Incoming goals also run with an alternate sender. Future work can cover settlement over multiple ledgers and callbacks with explicit native evidence.
 
+## Tenth iteration after issue 1
+
+The [timeline runner](references/async-testing.md) tracks parent emissions, simulated child outcomes and callback execution across ledger indices. It replays frozen expectations and compares selected saved receipts. Native expiry, nested emissions and consensus behavior remain separate work.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

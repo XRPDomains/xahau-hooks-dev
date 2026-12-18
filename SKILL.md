@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.13"
+  version: "1.7.0-rc.14"
 ---
 
 # Xahau Hooks development
@@ -18,6 +18,8 @@ For project skill installation, compiler setup, or a C to WASM build, follow [Ag
 Choose a [tested contract and example](references/build-contracts.md). Use `--cases tests/owner.json` with the builder in an owner-setting project. Inspect `mock` separately from `guard` and `structure` in evidence.json. For a named address book use [the contact-book scaffold](README.md#build-a-contact-book) with `--template contact-book` and `--cases tests/contacts.json`. For a single setting in a new editable project use `scripts/init-project.mjs --template owner-setting` for a state-writing example with matching policy and six mock cases. The default minimal template only accepts. Follow the [first project example](README.md#start-with-an-editable-hook). For a failed build read the [compiler and guard diagnostics](references/build-diagnostics.md), check the log and reproduce on a fresh output before proposing edits.
 
 For a named handler manifest with shared headers, read [multi-handler builds](references/multi-handler.md). Check the repository build first. Use `scripts/build-handlers.mjs` for the supported flat layout and `scripts/review-handlers.mjs` for per-handler results and shared lint findings. Keep changes to the policy explicit. Report which handlers compiled, which reused bytes, which hashes changed and any blocked stages. Use `--template multi-handler` for a new three-target project.
+
+For [emitted transactions and callbacks](references/async-testing.md), use `scripts/test-async.mjs` with --generate for a single expected emission, --record for explicit timelines and --suite for fixed regression checks. Check child identity, ledger order, rollback isolation, stale callbacks, fault coverage and recovery. Distinguish simulated outcomes from saved receipts and native settlement.
 
 For [automatic prerequisite data and account roles](references/prerequisites.md), run `node scripts/generate-chain.mjs --prepare --target NAME --project DIR --out NEW_DIR`. Use --template pickup for independent conditions. Check setup, the goal from its snapshot, omitted steps and alternate sender. Report missing keys and unresolved external prerequisites. Keep mock activity separate from emission settlement and callback evidence.
 

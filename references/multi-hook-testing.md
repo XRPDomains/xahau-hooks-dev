@@ -66,4 +66,4 @@ node scripts/test-chain.mjs --suite ../levels/tests/chain.json --build ../levels
 
 Use receipts from this framework with the original JSON and artifacts. Replay checks consistency of recorded data and cannot authenticate a ledger or its signatures. Add --compare to rerun the mock, compare every execution and change, and check the final state. Omit it if the contract requires native APIs unavailable in the mock. Mock account IDs differ from generated native accounts. Use deterministic expectations for byte-level comparisons.
 
-This version targets synchronous, strong execution on one account. It does not model pending child settlement, callbacks, weak execution, directional masks, chain mutation, installation parameters or arbitrary preexisting ledger objects.
+Use the [asynchronous timeline runner](async-testing.md) for emission and callback fixtures. The chain runner targets synchronous, strong execution on one account. It does not model pending child settlement, callbacks, weak execution, directional masks, chain mutation, installation parameters or arbitrary preexisting ledger objects.

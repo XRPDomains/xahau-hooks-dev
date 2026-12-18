@@ -1,4 +1,12 @@
-# Verification for 1.7.0-rc.13
+# Verification for 1.7.0-rc.14
+
+The configured suite passed 150/150 with zero skips. All four timeline tests passed again after adding callback fault coverage reporting.
+
+The [timeline runner](references/async-testing.md) exercised parent emission, success, failure, expiry, duplicate callback, callback write failure, retry with stale delivery and an emit fault. Additional WASM tests covered reverse settlement order, a module without cbak, a rejecting callback and a late parent rollback that discarded the earlier emission. The shared Payment fixture now encodes sfAmount under field 393217.
+
+The compiled forwarding artifact matched the saved artifact hash. Three parents and their children matched existing standalone evidence at ledgers 63, 64, 67, 68, 71 and 72. The example test separately checked the six state records and partial Payment amounts and destinations. No fresh ledger submission was made. Expiry, duplicate callbacks and write faults used mock inputs.
+
+## Verification for 1.7.0-rc.13
 
 All 33 focused tests passed with no skips. The generator uses buffer sizes for raw inputs and accepts explicit project identifiers through --params. The integration replay tests supplied their own identifiers and matched the saved results.
 

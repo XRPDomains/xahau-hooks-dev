@@ -1,5 +1,7 @@
 # First Hook: build, install, write and read back
 
+For a Hook with emit or cbak, follow the [offline timeline example](references/async-testing.md). It includes a working Payment input and retry parameters.
+
 To prepare multiple prerequisites and test a different sender automatically, start with the [pickup example](references/prerequisites.md).
 
 For transactions that need state written by earlier transactions, try the [three-step workflow](references/sequences.md). The generator builds a sequence and reruns each dependent transaction without the preceding step.

@@ -2,6 +2,8 @@
 
 [auto-forward.c](../assets/examples/auto-forward.c) is a teaching implementation that forwards floor(5% of a qualifying incoming native Payment) to an install-time `savings` AccountID. This is a single-operation example, not a general escrow/refund service. Requires the runtime's `prepare` API and **HooksUpdate2**; do not assume a public endpoint has activated it.
 
+For offline generation, regression and saved receipt comparison, use the [timeline runner](async-testing.md).
+
 ## Protocol and state
 
 Only incoming direct native Payments to the Hook account qualify; outgoing self payments and emitted generations pass without forwarding. Partial-payment and other noncanonical flags are rejected. Payments below 20 drops have no forward amount. Savings must differ from the Hook account. Configure `savings` as 20 raw AccountID bytes in HookParameters; no public configuration operation exists.
