@@ -1,10 +1,14 @@
-# Verification for 1.7.0-rc.12
+# Verification for 1.7.0-rc.13
+
+All 33 focused tests passed with no skips. The generator uses buffer sizes for raw inputs and accepts explicit project identifiers through --params. The integration replay tests supplied their own identifiers and matched the saved results.
+
+## Verification for 1.7.0-rc.12
 
 The configured suite passed 145/145 with no skips, including the project-specific replay tests. Automatic selection and explicit targeting of collect generated identical chain files.
 
 The [pickup example](references/prerequisites.md) passed build and guard for all three handlers. The planner found two independent prerequisites in 25 offline probes. Stock and assignment both contributed a key to the incoming collect transaction. Removing stock or assignment produced rollback 3004 or 3005. An alternate sender on the identical prepared snapshot produced 3007. None of these rejected transactions committed changes.
 
-The order workflow also reached dispatch. A one-probe limit returned NO_SETUP_FOUND without publishing a suite. The XahauName text pair reported the same missing root key from empty state. With the saved snapshot after set-address, setup and goal matched the previously recorded standalone text operations. Registration and token ownership setup remained external. No new ledger submission, emission settlement or callback was performed.
+The order workflow also reached dispatch. A one-probe limit returned NO_SETUP_FOUND without publishing a suite.
 
 ## Verification for 1.7.0-rc.11
 
@@ -12,19 +16,15 @@ The configured suite passed 137/137 with zero skips. The additional project-spec
 
 The [workflow example](references/sequences.md) compiled and passed guard for all three handlers. Eleven mock probes discovered request, approve and dispatch. The positive suite replayed successfully. Skipping request or approval caused the expected rollback (2002 or 2003) with no committed changes from the rejected transaction.
 
-The separate XahauName test used two matching WASM hashes and the previously recorded snapshot after set-address. Seven probes discovered incoming set-text and clear-text. Both parameter sets, the selected execution results and complete post-state snapshots matched saved standalone ledgers 48 and 49. The missing-step control accepted with an empty delta. No fresh ledger transactions, registration, minting or full ten-handler discovery were performed.
-
-To repeat, set XAHAU_NAMES_REPLAY to the existing replay descriptor and XAHAU_NAMES_SOURCE to the matching C source directory with handlers and shared headers. Run `node --test tests/names-sequence.test.mjs`. Private inputs stay outside the package.
-
 ## Verification for 1.7.0-rc.10
 
 The configured suite passed 129/129 with zero skips. The [generator](references/generate-chain.md) produced 10 shared-state cases and 24 three-handler cases. All 34 matched isolated xahaud 2026.10.13-release+4119 receipts, including 18 rollbacks. The comparisons covered ordered results, state changes and final snapshots. The three-handler run reused only routing from the example suite. The node was stopped after testing.
 
-The shared-state suite was identical with automatic compilation and reused WASM. Holding the suite fixed while lowering the accepted maximum from 9 to 8 caught the changed result at 9. The XahauName source-only trial scanned ten entries and eight headers and retained 64 candidate inputs. These inputs have no execution or business-rule verification.
+The shared-state suite was identical with automatic compilation and reused WASM. Holding the suite fixed while lowering the accepted maximum from 9 to 8 caught the changed result at 9.
 
 ## Verification for 1.7.0-rc.9
 
-The configured suite passed 123/123 with zero skips. The [generic framework](references/multi-hook-testing.md) exercised three standalone accounts on a local xahaud 2026.10.13-release+4119 ledger configured like rc.8. The node was stopped after testing. All eleven case traces matched mock execution, observed state changes and final snapshots. The generic suites use teaching modules. The ten-handler project adapter has separate evidence below.
+The configured suite passed 123/123 with zero skips. The [generic framework](references/multi-hook-testing.md) exercised three standalone accounts on a local xahaud 2026.10.13-release+4119 ledger configured like rc.8. The node was stopped after testing. All eleven case traces matched mock execution, observed state changes and final snapshots. The generic suites use teaching modules.
 
 | Suite | Cases | Observations |
 |---|---:|---|
@@ -34,22 +34,7 @@ The configured suite passed 123/123 with zero skips. The [generic framework](ref
 
 The initial read of an uncreated namespace returned namespaceNotFound. The reader now resolves only that specific response to empty state at the requested ledger. The offline regression tests reject mutations to execution order, installation order, validation, ledger index, receipt count and state. No public network or asynchronous settlement was tested.
 
-## Earlier 1.7.0-rc.8 evidence
-
-The configured suite passed 120/120 tests with zero skips. The offline regression accepted the recorded run and rejected six changed copies covering state, execution order, rejection code, namespace, unvalidated results and missing Payment execution.
-
-A local [XahauName chain run](references/names-chain.md) installed all ten rc.7 handler artifacts on one standalone account. The earlier trial policy for authorization was used. The fixture was replaced before testing. No project sources or handler binaries are packaged. The recorded node was xahaud 2026.10.13-release+4119 on network 2133900 with HooksUpdate2, HookCanEmit, fixGuardDepth32 and fix20250131 explicitly configured. The node was stopped after use.
-
-The final run validated 17 transactions including seven setup transactions, a plain Payment and nine Invokes. The plain Payment and successful Invokes each executed eight handlers with different activation sets. Recorded ledgers 46–54 include rejected transactions at 51, 52 and 53. The native-owner mismatch showed set-address accepting before authorization rejected with code 12. Invalid operation and conflicting profile masks rejected at the first and eighth active handlers with codes 4 and 3. All three left the complete namespace unchanged. A subsequent update changed only the address. The offline reviewer matched saved artifacts and receipts. No public network, production deployment, burn, original registration flow or asynchronous callback was exercised.
-
-## Earlier 1.7.0-rc.7 evidence
-
-Local Windows Node with Ubuntu WSL. A copied XahauName working tree subset included uncommitted source changes. The current manifest selected ten handlers. No project files were edited. The skill used an isolated compiler process per target with helper inlining and the pinned checker. These checks cannot establish equivalence to the canonical Docker build or deployment readiness.
-
-- All ten compiled and passed guard. Nine matched the previous import/export baseline. Authorization used an additional env.otxn_id import at authorization.c line 26. A separate trial policy that required this import passed across the set. The earlier policy still blocked authorization when all ten artifacts were reused. No release policy was changed.
-- A repeat reused all ten WASM modules and reran both checks. A profile.c string change rebuilt only profile and changed just its artifact. A comment in auction-rules.h rebuilt issuance and admin and left every artifact hash unchanged. Planning a change to auction-recovery-hook.h selected only admin. Planning a common.h change selected all ten.
-- Review grouped 287 lexical hints into 44 source locations and rules. These remain for manual review. The new three-handler scaffold passed compilation, policy and guard for all three entries.
-- The configured suite passed 116/116 without skips before adding the separate review grouping test. All four focused tests then passed with zero skips.
+Earlier rc.7 and rc.8 build results and the optional [integration case study](references/names-chain.md) are archived together.
 
 ## Earlier 1.7.0-rc.6 evidence
 

@@ -36,7 +36,3 @@ If no pair qualifies, the command exits unsuccessfully with `NO_SEQUENCE_FOUND` 
 Use `--context FILE` to read initialState, account and peer from an existing suite or the final state of a successful MOCK_ONLY report. Confirm identities separately when using just a state snapshot. Keep snapshots private. State and identifiers are copied into output suites. Native runs require fresh accounts without these overrides.
 
 Only synchronous Invoke and Payment paths supported by the mock are eligible. Emissions, later callbacks, native token ownership, time progression and external accounts require separate evidence. A same-transaction writer and reader can be exercised using [ordinary chain tests](multi-hook-testing.md).
-
-## Project example
-
-The [XahauName rehearsal](names-chain.md) supplied a snapshot after the address update. A two-entry manifest selected set-text and clear-text in installation order, with the shared namespace, sender and Hook account from that rehearsal. The generator proposed the two operations from C. Omitting set-text left clear-text with no matching text to remove. Both successful steps were compared to existing ledger snapshots. This trial assumes ownership was already established. The planner has no dependency on the project adapter.

@@ -48,6 +48,12 @@ test('seeds override inferred values and generated inputs respect limits',()=>{
   assert.match(result.warnings.at(-1),/Trimmed/);
   for(const bad of ['x=gg','bad','x=1','x=01,x=02'])assert.throws(()=>parseSeeds(bad));
 });
+test('raw parameter defaults follow buffer sizes and explicit seeds override them',()=>{
+  const file=inspectC('otxn_param(a,3,"label",5); otxn_param(b,7,"tld",3);','handlers/input.c');
+  const cases=seeds=>propose([{name:'input',types:['Invoke']}],[file],parseSeeds(seeds),8).cases;
+  assert.deepEqual(cases()[0].params,{label:'000001',tld:'00000000000001'});
+  assert.equal(cases('label=616263')[0].params.label,'616263');
+});
 test('Payment-only routes preserve seed parameters and target operation branches',()=>{
   const entry=inspectC('otxn_param(op,1,"op",2); if(operation==4) return accept(0,0,0);','handlers/pay.c');
   const {cases}=propose([{name:'pay',types:['Payment']}],[entry],parseSeeds('memo=ff'),64);

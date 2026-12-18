@@ -21,7 +21,7 @@ function project(t){
 }
 test('manifest excludes unlisted sources and rejects duplicate or unsafe names',()=>{
   for(const bad of [[],['../x'],['admin.c'],['a','A'],['a/b'],[null]])assert.throws(()=>handlerNames(bad));
-  assert.deepEqual(handlerNames(['issuance','set-address','admin']),['issuance','set-address','admin']);
+  assert.deepEqual(handlerNames(['stock','assign','collect']),['stock','assign','collect']);
 });
 test('literal dependency walk handles conditional and transitive headers without looping',t=>{
   const src=path.join(project(t),'hook/src'),sdk=new Set(['hookapi.h']);

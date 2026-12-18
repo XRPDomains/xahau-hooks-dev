@@ -49,7 +49,7 @@ Write version 1 and nonempty hooks and cases arrays. A minimal suite for the two
 
 ## Optional local network exercise
 
-Require explicit authorization for a disposable standalone rehearsal. Start a fresh isolated [node](names-chain.md) with the documented loopback configuration and features. This command creates fresh wallets, funds two local accounts, installs the checked hashes on one account, signs and submits each JSON case once and advances the ledger. It has no remote endpoint option. Use new evidence paths. Do not rerun an ambiguous submission without inspecting its recorded hash.
+Require explicit authorization for a disposable standalone rehearsal. Start a fresh isolated [node](auto-forward.md) with loopback only. The tested standalone configuration includes HooksUpdate2, HookCanEmit, fixGuardDepth32 and fix20250131. This command creates fresh wallets, funds two local accounts, installs the checked hashes on one account, signs and submits each JSON case once and advances the ledger. It has no remote endpoint option. Use new evidence paths. Do not rerun an ambiguous submission without inspecting its recorded hash.
 
 ```sh
 npm ci --prefix assets/examples/deploy --ignore-scripts --no-audit --no-fund
@@ -66,4 +66,4 @@ node scripts/test-chain.mjs --suite ../levels/tests/chain.json --build ../levels
 
 Use receipts from this framework with the original JSON and artifacts. Replay checks consistency of recorded data and cannot authenticate a ledger or its signatures. Add --compare to rerun the mock, compare every execution and change, and check the final state. Omit it if the contract requires native APIs unavailable in the mock. Mock account IDs differ from generated native accounts. Use deterministic expectations for byte-level comparisons.
 
-This version targets synchronous, strong execution on one account. It does not model pending child settlement, callbacks, weak execution, directional masks, chain mutation, installation parameters or arbitrary preexisting ledger objects. For XahauName's seeded URIToken ownership and ten-handler scenarios use the [dedicated adapter](names-chain.md).
+This version targets synchronous, strong execution on one account. It does not model pending child settlement, callbacks, weak execution, directional masks, chain mutation, installation parameters or arbitrary preexisting ledger objects.

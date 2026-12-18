@@ -55,19 +55,19 @@ Next prioritize build feedback for a project with multiple dependent handlers. C
 
 ## Fourth iteration after issue 1
 
-[Multi-handler builds](references/multi-handler.md) now support ordered targets, transitive shared headers, optional helper inlining, per-module checks, selective rebuilds and grouped lint review. A local ten-handler XahauName snapshot exposed an import difference against earlier WASM. Its trial policy remains separate from project approval.
+[Multi-handler builds](references/multi-handler.md) now support ordered targets, transitive shared headers, optional helper inlining, per-module checks, selective rebuilds and grouped lint review. A local build exposed an import difference against earlier WASM. Its trial policy remains separate from project approval.
 
 Next add interaction tests for handlers sharing an Invoke route. Check pass-through order, state preservation and rollback across handlers on an isolated ledger. Keep the project-specific Docker build comparison open until the host is available.
 
 ## Fifth iteration after issue 1
 
-The [ten-handler rehearsal](references/names-chain.md) covered activation, ordered routing, shared records, rejection at three positions and a successful update after rollback. It used an isolated ledger, a temporary fixture and the reviewed trial configuration from the previous iteration. The fixture does not test original registration or token issuance.
+A standalone rehearsal covered activation, ordered routing, shared records, rejection at three positions and a successful update after rollback. It used an isolated ledger, a temporary fixture and the reviewed trial configuration from the previous iteration. The fixture does not test original registration or token issuance.
 
-Next make successful and rejected execution traces easier to specify for a different project's manifest. Keep the named XahauName cases as a regression suite. Separate token lifecycle and asynchronous recovery from this synchronous chain test.
+Next make successful and rejected execution traces easier to specify for a different project's manifest. Separate token lifecycle and asynchronous recovery from this synchronous chain test.
 
 ## Sixth iteration after issue 1
 
-The [Multi-Hook Testing Framework](references/multi-hook-testing.md) uses the same suite for local mock execution, standalone execution and offline comparison. The shared-state and multi-handler projects exercise shared writes, namespace isolation, routing and rollback. The dedicated XahauName adapter still handles its native token setup. Next evaluate explicit per-handler parameters and project-specific setup fixtures without weakening isolation or evidence checks.
+The [Multi-Hook Testing Framework](references/multi-hook-testing.md) uses the same suite for local mock execution, standalone execution and offline comparison. The shared-state and multi-handler projects exercise shared writes, namespace isolation, routing and rollback. Next evaluate explicit per-handler parameters and project-specific setup fixtures without weakening isolation or evidence checks.
 
 ## Seventh iteration after issue 1
 
@@ -75,7 +75,7 @@ The [case generator](references/generate-chain.md) scans C and the ordered manif
 
 ## Eighth iteration after issue 1
 
-[Sequence discovery](references/sequences.md) traces committed state across transactions, searches bounded paths and checks each transition against a missing-step control. The order example and two XahauName handlers exercise different domains. Future work can cover prerequisites from multiple earlier transactions and asynchronous events with separate settlement evidence.
+[Sequence discovery](references/sequences.md) traces committed state across transactions, searches bounded paths and checks each transition against a missing-step control. Future work can cover prerequisites from multiple earlier transactions and asynchronous events with separate settlement evidence.
 
 ## Ninth iteration after issue 1
 

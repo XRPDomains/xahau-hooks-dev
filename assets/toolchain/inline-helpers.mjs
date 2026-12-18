@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 
-// Opt-in compatibility with the XahauName helper-inlining step, in a private copy.
+// Apply the optional helper-inlining step in a private compiler copy.
 export async function inlineCompiler(){
   const own=path.dirname(fileURLToPath(import.meta.url));
   const dist=path.join(own,'node_modules/hooks-compiler/dist');

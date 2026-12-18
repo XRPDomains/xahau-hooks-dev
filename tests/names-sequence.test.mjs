@@ -43,6 +43,8 @@ test(mode+' discovers text lifecycle from project C and matches both standalone 
     const script=fileURLToPath(new URL('../scripts/generate-chain.mjs',import.meta.url));
     const result=spawnSync(process.execPath,[script,mode,...(mode==='--prepare'?['--target','clear-text']:[]),'--depth','2','--build','.',
       '--source',path.resolve(process.env.XAHAU_NAMES_SOURCE),'--manifest','manifest.json',
+      // Supply the fixture's record identifiers explicitly. Operations still come from source.
+      '--params','label=616c696365,tld=786168,key=617661746172',
       '--routing','context.json','--context','context.json','--out','trial'],{cwd:dir,encoding:'utf8',timeout:120000});
     assert.equal(result.status,0,result.stderr||result.stdout);
     const load=name=>read(path.join(dir,'trial',name+'.json'));

@@ -96,14 +96,11 @@ export function propose(hooks,sources,seeds,maxCases,sequence=false,peer){
     if(seeds.has(name))return seeds.get(name);
     if(hint)return hint;
     if(peer&&capacity===20&&!helper)return peer;
-    if(helper==='uint')return '00000090';
+    if(helper==='uint')return '00000001';
     if(helper==='hex20')return '61'.repeat(40);
-    if(helper==='lower'||helper==='str'||name==='label'||name==='tld'||name==='name'){
-      const word=new Map([['tld','xah'],['key','avatar'],['value','sample']]).get(name)??'alice';
-      return Buffer.from(String(word).slice(0,capacity??1)).toString('hex');
-    }
+    if(helper==='lower'||helper==='str'||name==='name')
+      return Buffer.from('sample'.slice(0,capacity??1)).toString('hex');
     if(name==='addr'&&capacity===20)return 'ab'.repeat(20);
-    if(name==='addr'&&capacity===256)return '61'.repeat(40);
     return '00'.repeat((capacity??1)-1)+'01';
   };
   for(const file of sources){
@@ -121,7 +118,7 @@ export function propose(hooks,sources,seeds,maxCases,sequence=false,peer){
     if(map.size<16&&!map.has(key))map.set(key,value);
   }
   for(const [k,v] of selectors)fill(params,k,v);
-  for(const [k,v] of values)if(!large||['op','label','tld'].includes(k))fill(params,k,v);
+  for(const [k,v] of values)if(!large||k==='op')fill(params,k,v);
   const cases=[],seen=new Set();
   function add(name,type,route,values){
     const c={type,route,params:Object.fromEntries(values),...(type==='Payment'?{amount:'1000'}:{})};
@@ -173,7 +170,7 @@ export function propose(hooks,sources,seeds,maxCases,sequence=false,peer){
       const local=new Map(large?seeds:params);
       for(const [k,v] of selectors)fill(local,k,v);
       if(large){
-        for(const k of ['op','label','tld'])if(values.has(k))fill(local,k,values.get(k));
+        if(values.has('op'))fill(local,'op',values.get('op'));
         for(const p of file.parameters)if(p.capacity)fill(local,p.name,example(p));
       }
       const handler=file.file.slice(9,-2);

@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.12** [prepares state and account roles](references/prerequisites.md), discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.13** [prepares state and account roles](references/prerequisites.md), discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 After compiler setup, try preparing data for a pickup that requires both stock and an assigned recipient.
 
@@ -26,11 +26,11 @@ It includes direct on-chain reads and transaction-based writes, beginner C guida
 
 ## Test multiple Hooks on one account
 
-Start with `node scripts/init-project.mjs --template shared-state --name levels --out ../levels`. The writer and the limit handler share a key. A rejection by the second handler must discard the first write. Follow the [build, test and compare instructions](references/multi-hook-testing.md) to run the same suite against both WASM mocks and saved standalone evidence. Use the [XahauName adapter](references/names-chain.md) for the project-specific URIToken scenario.
+Start with `node scripts/init-project.mjs --template shared-state --name levels --out ../levels`. The writer and the limit handler share a key. A rejection by the second handler must discard the first write. Follow the [build, test and compare instructions](references/multi-hook-testing.md) to run the same suite against both WASM mocks and saved standalone evidence.
 
 ## Build several Hooks
 
-For a new project use `node scripts/init-project.mjs --template multi-handler --name three-hooks --out ../three-hooks`. The [walkthrough](references/multi-handler.md) covers setup, planning a change and rerunning each module's policy and guard. For an existing XahauName-style project start from the active handler manifest. Inspect the project's compiler configuration and include paths before building.
+For a new project use `node scripts/init-project.mjs --template multi-handler --name three-hooks --out ../three-hooks`. The [walkthrough](references/multi-handler.md) covers setup, planning a change and rerunning each module's policy and guard. For an existing project start from the active handler manifest. Inspect the project's compiler configuration and include paths before building.
 
 ## Start with an editable Hook
 
