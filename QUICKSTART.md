@@ -8,6 +8,10 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Read your coverage report
+
+Run `node scripts/test-project.mjs --new shared-state --project ../coverage-demo --ledger` from the skill folder. Open coverage.md under the printed evidence path. The [coverage guide](references/test-coverage.md) explains missing branches, proposed cases and accepted, rejected or emitted transactions.
+
 ## Explore sequences with one command
 
 ```sh

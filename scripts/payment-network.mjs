@@ -112,7 +112,7 @@ export async function simulate(net,receipts,explore,reversePeers=false){
     }
     for(const {alias,m,callback} of calls){
       const children=rows.filter(x=>x.parent===p.index&&x.from===alias&&x.via===m.name);
-      const runner=await createMockRuntime(m.bytes,{initialState:state[alias][m.namespace],timeoutMs:3000});
+      const runner=await createMockRuntime(m.bytes,{handlerName:m.name,initialState:state[alias][m.namespace],timeoutMs:3000});
       try{
         const r=await runner.run({entry:callback?'cbak':'hook',argument:0,hookAccount:ids.get(alias),
           type:0,txId:hash(p.index),generation:p.generation,ledgerIndex:receipts?.[p.index].ledger_index??10+p.generation,

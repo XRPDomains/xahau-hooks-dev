@@ -194,7 +194,7 @@ export async function executeMock(suite,c,state,asyncOptions){
     if(c.route!=='self')fields[524291]=c.route==='incoming'?suite.account:suite.peer;
     if(c.typeId===0)fields[393217]=(0x4000000000000000n+BigInt(c.amount)).toString(16);
     for(const mod of c.active){
-      const runner=await createMockRuntime(mod.bytes,{initialState:pending[mod.namespace],timeoutMs:3000});
+      const runner=await createMockRuntime(mod.bytes,{handlerName:mod.name,initialState:pending[mod.namespace],timeoutMs:3000});
       try{
         const r=await runner.run({hookParameters:mod.hookParameters,...c.fixture,...asyncOptions?.fixtures?.[mod.name],type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
         if(!['accept','rollback'].includes(r.outcome))throw new Error(c.name+' / '+mod.name+': '+(r.message??'trap'));

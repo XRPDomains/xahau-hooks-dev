@@ -10,8 +10,10 @@ const probe=exposeProbeMemory(workerData.wasm,workerData.maxMemoryPages),module=
 const supported=new Set(['float_sto','float_int','float_set','slot_set','util_keylet','etxn_fee_base','etxn_details','_g','accept','rollback','hook_account','otxn_type','otxn_generation','otxn_field','otxn_param','hook_param','otxn_id','state','state_set','util_accid','util_raddr','util_sha512h','etxn_reserve','prepare','emit','meta_slot','otxn_slot','slot_subfield','slot','ledger_seq','trace','trace_num']);
 for(const name of probe.imports)if(!supported.has(name))throw new Error('Unsupported mock import: '+name);
 parentPort.postMessage({scope:'MOCK_ONLY',originalSha256:probe.originalSha256,probeSha256:probe.probeSha256,memoryInstrumented:true,unsupportedAPIsFail:true});
-parentPort.on('message',async({fixture:f})=>{
+parentPort.on('message',async({fixture:f,reset})=>{
   try{
+    if(workerData.probeKeys&&reset)
+      state=new Map(Object.entries(reset).map(([k,v])=>[bytes(k,32).toString('hex'),bytes(v).toString('hex')]));
     if(f.phase&&f.phase!=='strong')throw new Error('Only a strong-invocation state overlay is modeled; weak/consensus semantics are unsupported');
     const requests=[],partials=[],accesses=[],overlay=new Map(state),guards=new Map(),calls={},traces=[],emitted=[],slots=new Map();let instance,reserved=0,prepares=0;
     const fieldObject=Object.fromEntries(Object.entries(f.fields??{}).map(([k,v])=>[k,bytes(v)]));
@@ -125,6 +127,7 @@ parentPort.on('message',async({fixture:f})=>{
       else result={outcome:'trap',message:error.message,code:null};
     }
     if(result.outcome==='accept')state=overlay;
-    parentPort.postMessage({scope:'MOCK_ONLY',...result,...(f.discoverPayments?{requests}:{}),accesses,partials,committed:result.outcome==='accept',state:Object.fromEntries(state),emitted:result.outcome==='accept'?emitted:[],discardedEmissions:result.outcome==='accept'?0:emitted.length,guards:[...guards.values()],calls,traces,prepares});
+    const counters=workerData.probeKeys?.map(k=>instance.exports[k].value);
+    parentPort.postMessage({scope:'MOCK_ONLY',...result,...(counters?{counters}:{}),...(f.discoverPayments?{requests}:{}),accesses,partials,committed:result.outcome==='accept',state:Object.fromEntries(state),emitted:result.outcome==='accept'?emitted:[],discardedEmissions:result.outcome==='accept'?0:emitted.length,guards:[...guards.values()],calls,traces,prepares});
   }catch(error){parentPort.postMessage({error:error.message});}
 });

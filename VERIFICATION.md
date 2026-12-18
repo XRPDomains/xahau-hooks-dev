@@ -1,3 +1,11 @@
+# Verification for 1.7.0-rc.21
+
+The configured regression run passed 181 tests without skips. The four [coverage tests](references/test-coverage.md) also passed from the extracted package after the final probe and reporting refinements. Tests cover both conditional opcodes, nonzero and negative predicates, source byte preservation, receipt accounting, replay with existing state, unsupported input and threshold behavior.
+
+A fresh shared-state installation on Windows with Ubuntu WSL confirmed 27 application transactions and 61 ledger checks. Writer executed 27 times and limit executed 24 times. Measured conditional directions rose from 21/32 to 29/32 with eight additional mock observations. The forwarding trial recorded two emissions and two callbacks across two disposable ledgers. It covered 51/116 directions before and 65/116 after additional probes. Both br_table sites are excluded. All nodes reported STOPPED.
+
+An owner-setting trial intentionally missed a 95 percent threshold. A separate test confirmed a 90 percent threshold fails with 14/18 baseline directions even when extra probes reach 17/18. All 25 saved cases across the three trials replayed on the corresponding original artifacts. Branch measurements are offline evidence only.
+
 # Verification for 1.7.0-rc.20
 
 The configured regression run passed 176 tests without skips. After refining amount selection, restricting idempotence checks to self Invoke and adding a payment reduction test, all five [property tests](references/property-testing.md) passed. A separate mock run with seed 2026 added 36 transactions and completed 68 checks across the extended sequence.

@@ -21,12 +21,14 @@ function invoke(command,argv,log){
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
 
 main(async()=>{
-  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs'],
+  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs','--coverage-budget','--min-branch-coverage'],
     ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
   if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
+  const coverageBudget=integer(Number(a['--coverage-budget']??16),0,64,'coverage budget');
+  const minimum=a['--min-branch-coverage']===undefined?null:integer(Number(a['--min-branch-coverage']),0,100,'minimum branch coverage');
   const seed=integer(Number(a['--seed']??42),0,4294967295,'property seed');
   const runs=a['--runs']===undefined?undefined:integer(Number(a['--runs']),0,64,'property runs');
   const project=path.resolve(a['--project']??'.');
@@ -39,6 +41,8 @@ main(async()=>{
   fs.mkdirSync(path.dirname(out),{recursive:true});
   fs.mkdirSync(out);
   const dest=(...p)=>path.join(out,...p);
+  const journal=dest('coverage-inputs.jsonl');
+  let measured;
   const report={project,out,scope:'LOCAL',deployment:'NOT_RUN',nativeSettlement:'NOT_RUN',
     stages:[],warnings:[],projectCases:0,failedProjectCases:0,generatedCases:0,guard:'NOT_RUN',businessRules:'REVIEW_REQUIRED'};
   const stage=(name,status,detail={})=>report.stages.push({name,status,...detail});
@@ -134,6 +138,9 @@ main(async()=>{
       report.warnings.push('Target preparation requires synchronous handlers with state reads and writes.');
     }
     report.modules=modules.map(m=>({name:m.name,wasm:m.wasm,sha256:hashFile(m.wasm),emit:m.emits,cbak:m.callback}));
+    measured=modules;
+    fs.writeFileSync(journal,'',{flag:'wx'});
+    process.env.XAHAU_TEST_CAPTURE=journal;
     const wasm=modules[0].wasm,asyncBuild=multi?['--build',build]:['--wasm',wasm];
     const tests=local('tests'),files=exists(tests)?fs.readdirSync(tests).filter(f=>f.endsWith('.json')).sort():[];
     const networkFile=files.includes('network.json');
@@ -210,7 +217,13 @@ main(async()=>{
       const {discoverNetwork}=await import('./discover-network.mjs');
       const log={};
       try{
-        const result=await discoverNetwork(modules,build,a,log);
+        // Speculative search attempts do not count toward the baseline.
+        delete process.env.XAHAU_TEST_CAPTURE;
+        let result;
+        try{result=await discoverNetwork(modules,build,a,log);}
+        finally{process.env.XAHAU_TEST_CAPTURE=journal;}
+        const {network,simulate}=await import('./payment-network.mjs');
+        await simulate(network(result.plan,build,names,!!a['--ledger']));
         supplementalTimeline=!explicit&&!multi&&result.trace.length===2&&modules[0].callback&&
           modules[0].installation.parameters.some(p=>p.capacity===20)&&!result.plan.payments[0].params;
         writeJSON(dest('network.json'),result);
@@ -324,6 +337,7 @@ main(async()=>{
         throw error;
       }finally{writeJSON(dest('properties.json'),p);}
     }
+    delete process.env.XAHAU_TEST_CAPTURE;
     if(a['--ledger']){
       current='ledger';
       report.ledger={node:'NOT_STARTED',networkId:2133900};
@@ -367,9 +381,30 @@ main(async()=>{
   report.warnings=[...new Set(report.warnings)];
   report.result=failed?'FAIL':partial?'INCOMPLETE':a['--compile-only']?'COMPILED_AND_TESTED':'PASS';
   if(!report.projectCases&&report.generatedCases)report.warnings.push('No project assertions were run. Review generated expectations before using them for regression tests.');
+  delete process.env.XAHAU_TEST_CAPTURE;
+  if(measured&&exists(journal)){
+    try{
+      const {coverage}=await import('./test-coverage.mjs');
+      const c=report.coverage=await coverage({out,modules:measured,report,journal,budget:coverageBudget,minimum});
+      stage('coverage',c.quality,{cases:c.added});
+      if(c.gate==='FAIL'){
+        failed=true;
+        report.result='FAIL';
+        report.warnings.push('Baseline conditional coverage is unavailable or below '+minimum+'%.');
+      }
+    }catch(error){
+      stage('coverage','INCOMPLETE',{error:error.message});
+      report.warnings.push('Coverage unavailable. '+error.message);
+      if(minimum!==null){failed=true;report.result='FAIL';}
+    }finally{fs.rmSync(journal,{force:true});}
+  }
   writeJSON(dest('report.json'),report);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
     ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.checks&&s.checks+' checks',s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+  if(report.coverage){
+    const c=report.coverage,ratio=m=>m.total?m.covered+'/'+m.total:'n/a';
+    lines.push('Mock WASM branch directions  '+ratio(c.baseline)+'  With extra cases  '+ratio(c.extended)+'  Ledger handlers  '+c.ledgerHandlers+'/'+c.handlers+'  See coverage.md');
+  }
   if(report.properties)lines.push('Property seed  '+seed+'  Regression replays  '+(report.properties.regressions??0));
   if(report.propertyLedger)lines.push('Additional network node  '+report.propertyLedger.node);
   if(report.invariants)lines.push('Business rules  '+report.businessRules);

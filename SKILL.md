@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.20"
+  version: "1.7.0-rc.21"
 ---
 
 # Xahau Hooks development
@@ -22,6 +22,8 @@ For project skill installation, compiler setup, or a C to WASM build, follow [Ag
 Choose a [tested contract and example](references/build-contracts.md). Use `--cases tests/owner.json` with the builder in an owner-setting project. Inspect `mock` separately from `guard` and `structure` in evidence.json. For a named address book use [the contact-book scaffold](README.md#build-a-contact-book) with `--template contact-book` and `--cases tests/contacts.json`. For a single setting in a new editable project use `scripts/init-project.mjs --template owner-setting` for a state-writing example with matching policy and six mock cases. The default minimal template only accepts. Follow the [first project example](README.md#start-with-an-editable-hook). For a failed build read the [compiler and guard diagnostics](references/build-diagnostics.md), check the log and reproduce on a fresh output before proposing edits.
 
 For a named handler manifest with shared headers, read [multi-handler builds](references/multi-handler.md). Check the repository build first. Use `scripts/build-handlers.mjs` for the supported flat layout and `scripts/review-handlers.mjs` for per-handler results and shared lint findings. Keep changes to the policy explicit. Report which handlers compiled, which reused bytes, which hashes changed and any blocked stages. Use `--template multi-handler` for a new three-target project.
+
+For [test coverage and quality](references/test-coverage.md) inspect coverage.md and coverage.json after the normal project command. Report baseline conditional directions separately from added mock probes, confirmed ledger executions and business checks. Name missing evidence and suggest concrete follow-up tests. Never describe WASM branch counts as C line coverage or ledger branch traces. Only enforce a percentage when the project or user requests one.
 
 For [property-based testing](references/property-testing.md) use the same --ledger command. Preserve saved regressions, inspect properties.json, distinguish generated mock trials from confirmed transactions, and report the seed, failing rule, reduced case and coverage gaps. Use --runs with no --ledger for mock exploration. A second disposable node may run one payment variation.
 

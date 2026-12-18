@@ -1,5 +1,7 @@
 # Unified Hook Testing Pipeline
 
+[Coverage and quality reports](test-coverage.md) are automatic after build. Add --coverage-budget 0 to disable extra mock probes, or --min-branch-coverage N for an explicit baseline threshold.
+
 [Property-based testing](property-testing.md) runs by default with --ledger. Set --runs 0 to disable new variations, or pass --seed and --runs without --ledger for mock-only exploration.
 
 [Business invariant checks](business-invariants.md) use protocol/invariants.json when present. Ledger runs include independent fee and balance checks for supported application transactions.

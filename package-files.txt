@@ -120,6 +120,7 @@ references/read-write.md
 references/runtime.md
 references/sequences.md
 references/state.md
+references/test-coverage.md
 references/test-project.md
 references/testing.md
 references/toolchain-setup.md
@@ -182,9 +183,11 @@ scripts/standalone.py
 scripts/summarize-tx.mjs
 scripts/test-async.mjs
 scripts/test-chain.mjs
+scripts/test-coverage.mjs
 scripts/test-project.mjs
 scripts/transaction.mjs
 scripts/validate-package.mjs
+scripts/wasm-branches.mjs
 scripts/wsl-path.mjs
 SKILL.md
 tests/agent-workflow.test.mjs
@@ -193,6 +196,7 @@ tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
 tests/business-invariants.test.mjs
 tests/contact-project.test.mjs
+tests/coverage.test.mjs
 tests/diagnostics.test.mjs
 tests/discover-network.test.mjs
 tests/environment.test.mjs

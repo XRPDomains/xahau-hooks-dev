@@ -86,7 +86,7 @@ export async function timeline(input,{wasm,build}){
     }
     const expired=child.result==='expired',runs=[],faultsReached=[];
     if(callback){
-      const runtime=await createMockRuntime(mod.bytes,{initialState:state[mod.namespace],timeoutMs:3000});
+      const runtime=await createMockRuntime(mod.bytes,{handlerName:mod.name,initialState:state[mod.namespace],timeoutMs:3000});
       try{
         const r=await runtime.run({entry:'cbak',argument:expired?1:0,hookAccount:suite.account,txId:id,
           ledgerIndex:ledger,type:child.type,fields:child.fields,generation:1,faults:e.faults,
