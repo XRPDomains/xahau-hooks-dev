@@ -59,6 +59,12 @@ Next prioritize build feedback for a project with multiple dependent handlers. C
 
 Next add interaction tests for handlers sharing an Invoke route. Check pass-through order, state preservation and rollback across handlers on an isolated ledger. Keep the project-specific Docker build comparison open until the host is available.
 
+## Fifth iteration after issue 1
+
+The [ten-handler rehearsal](references/names-chain.md) covered activation, ordered routing, shared records, rejection at three positions and a successful update after rollback. It used an isolated ledger, a temporary fixture and the reviewed trial configuration from the previous iteration. The fixture does not test original registration or token issuance.
+
+Next make successful and rejected execution traces easier to specify for a different project's manifest. Keep the named XahauName cases as a regression suite. Separate token lifecycle and asynchronous recovery from this synchronous chain test.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

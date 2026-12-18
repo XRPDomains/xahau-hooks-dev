@@ -6,11 +6,12 @@ import {args,required,main,print} from '../../../scripts/lib.mjs';
 
 // Optional native integration test. No configurable remote endpoint or cached secrets.
 main(async()=>{
-  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--out'],['--help']);
-  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
+  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--names-dir','--fixture-dir','--out'],['--help']);
+  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR | --names-dir HANDLER_DIR --fixture-dir FIXTURE_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
   const out=required(a['--out'],'--out');
   if(fs.existsSync(out))throw new Error('Evidence exists; choose a fresh path');
-  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir']].filter(Boolean).length!==1)throw new Error('Select one local probe');
+  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir'],a['--names-dir']].filter(Boolean).length!==1)throw new Error('Select one local probe');
+  if(!!a['--names-dir']!==!!a['--fixture-dir'])throw new Error('Use --names-dir and --fixture-dir together');
   const wasm=a['--wasm']?fs.readFileSync(a['--wasm']):null;
   const client=new Client('ws://127.0.0.1:18275');
   const receipts=[];
@@ -22,7 +23,8 @@ main(async()=>{
     const root=Wallet.fromEntropy(crypto.createHash('sha512').update('masterpassphrase').digest().subarray(0,16),{algorithm:'ecdsa-secp256k1'});
     assert.equal(root.classicAddress,'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh');
     const owner=Wallet.generate(),savings=Wallet.generate();
-    async function submit(wallet,tx){
+    async function submit(wallet,tx,expected='tesSUCCESS'){
+      assert.ok(expected==='tesSUCCESS'||(a['--names-dir']&&tx.TransactionType==='Invoke'&&expected==='tecHOOK_REJECTED'));
       const prepared=await client.autofill({...tx,Account:wallet.classicAddress,NetworkID:2133900,Fee:'0'});
       prepared.SigningPubKey='';
       const fee=(await client.request({command:'fee',tx_blob:encode(prepared)})).result.drops.base_fee;
@@ -32,13 +34,19 @@ main(async()=>{
       receipts.push({hash:signed.hash,transaction:prepared,stage:'SIGNED_BEFORE_SINGLE_SUBMIT'});
       fs.writeFileSync(out,JSON.stringify({scope:'LOCAL_STANDALONE_IN_PROGRESS',receipts},null,2)+'\n',{encoding:'utf8',flag:receipts.length===1?'wx':'w'});
       const response=(await client.submit(signed.tx_blob)).result;
-      if(!['tesSUCCESS','terQUEUED'].includes(response.engine_result))throw new Error('Submit: '+JSON.stringify(response));
+      if(!['tesSUCCESS','terQUEUED',expected].includes(response.engine_result))throw new Error('Submit: '+JSON.stringify(response));
       await client.request({command:'ledger_accept'});
       const receipt=(await client.request({command:'tx',transaction:signed.hash,binary:false})).result;
       receipts.at(-1).receipt=receipt;
       fs.writeFileSync(out,JSON.stringify({scope:'LOCAL_STANDALONE_IN_PROGRESS',receipts},null,2)+'\n','utf8');
-      assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,'tesSUCCESS');
+      assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,expected);
       return receipt;
+    }
+    if(a['--names-dir']){
+      const {probeNames}=await import('./probe-names.mjs');
+      const verified=await probeNames({client,root,owner,user:savings,submit,receipts,info,dir:a['--names-dir'],fixture:a['--fixture-dir']});
+      fs.writeFileSync(out,JSON.stringify(verified,null,2)+'\n','utf8');
+      return print({result:'PASS',scope:verified.scope,out});
     }
     if(a['--upgrade-dir']){
       const {probeContactUpgrade}=await import('./probe-contact-upgrade.mjs');

@@ -1,4 +1,12 @@
-# Verification for 1.7.0-rc.7
+# Verification for 1.7.0-rc.8
+
+The configured suite passed 120/120 tests with zero skips. The offline regression accepted the recorded run and rejected six changed copies covering state, execution order, rejection code, namespace, unvalidated results and missing Payment execution.
+
+A local [XahauName chain run](references/names-chain.md) installed all ten rc.7 handler artifacts on one standalone account. The earlier trial policy for authorization was used. The fixture was replaced before testing. No project sources or handler binaries are packaged. The recorded node was xahaud 2026.10.13-release+4119 on network 2133900 with HooksUpdate2, HookCanEmit, fixGuardDepth32 and fix20250131 explicitly configured. The node was stopped after use.
+
+The final run validated 17 transactions including seven setup transactions, a plain Payment and nine Invokes. The plain Payment and successful Invokes each executed eight handlers with different activation sets. Recorded ledgers 46–54 include rejected transactions at 51, 52 and 53. The native-owner mismatch showed set-address accepting before authorization rejected with code 12. Invalid operation and conflicting profile masks rejected at the first and eighth active handlers with codes 4 and 3. All three left the complete namespace unchanged. A subsequent update changed only the address. The offline reviewer matched saved artifacts and receipts. No public network, production deployment, burn, original registration flow or asynchronous callback was exercised.
+
+## Earlier 1.7.0-rc.7 evidence
 
 Local Windows Node with Ubuntu WSL. A copied XahauName working tree subset included uncommitted source changes. The current manifest selected ten handlers. No project files were edited. The skill used an isolated compiler process per target with helper inlining and the pinned checker. These checks cannot establish equivalence to the canonical Docker build or deployment readiness.
 

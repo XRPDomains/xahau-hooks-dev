@@ -17,6 +17,7 @@ assets/examples/deploy/prepare-issuer.mjs
 assets/examples/deploy/probe-auto-forward-local.mjs
 assets/examples/deploy/probe-chain.mjs
 assets/examples/deploy/probe-contact-upgrade.mjs
+assets/examples/deploy/probe-names.mjs
 assets/examples/deploy/project-contract.mjs
 assets/examples/deploy/read-issuer-state.mjs
 assets/examples/deploy/read-state-websocket.mjs
@@ -49,6 +50,8 @@ assets/explorer-abi/contact-book.check.json
 assets/explorer-abi/contact-book.metadata.json
 assets/issued-token-issuer-artifact-policy.json
 assets/minimal-artifact-policy.json
+assets/name-chain-fixture.c
+assets/name-chain-policy.json
 assets/owner-setting-artifact-policy.json
 assets/owner-setting-pipeline.json
 assets/owner-setting.mock.json
@@ -93,6 +96,7 @@ references/funding-and-fees.md
 references/hookon.md
 references/issuer-examples.md
 references/multi-handler.md
+references/names-chain.md
 references/offline-framework.md
 references/read-write.md
 references/runtime.md
@@ -110,6 +114,7 @@ scripts/build-hooks.mjs
 scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
+scripts/check-names-chain.mjs
 scripts/contact-cases.mjs
 scripts/decode-state.mjs
 scripts/doctor-lib.mjs
@@ -155,6 +160,7 @@ tests/framework.test.mjs
 tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
+tests/names-chain.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs
 tests/prebuilt.test.mjs
