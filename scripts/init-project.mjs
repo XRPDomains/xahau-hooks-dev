@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state|workflow]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,8 +16,8 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler or shared-state template');
-  const examples=template==='shared-state'?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
+  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state','workflow'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler, shared-state or workflow template');
+  const examples=['shared-state','workflow'].includes(template)?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
     '.gitignore':'hook/build/\nnode_modules/\n.env\n.env.*\n*.seed\n*.pem\n',
@@ -41,6 +41,34 @@ main(() => {
       files['hook/src/hook.c']=source;
       files['protocol/policy.json']=policy;
     }
+  }
+  if(template==='workflow'){
+    const names=['request','approve','dispatch'];
+    files['hook/config/handlers.json']=JSON.stringify(names)+'\n';
+    const policy=JSON.parse(fs.readFileSync(path.join(root,'assets/setting-limit-policy.json'),'utf8'));
+    policy.allowedImports.push('env.otxn_param:function','env.state_set:function');
+    policy.requiredImports=[...policy.allowedImports];
+    for(const [i,name] of names.entries()){
+      files['hook/config/policies/'+name+'.json']=JSON.stringify(policy,null,2)+'\n';
+      files['hook/src/handlers/'+name+'.c']=[
+        '#include "hookapi.h"',
+        '/* Local exercise. One order per account. */',
+        'int64_t hook(uint32_t ctx)',
+        '{',
+        '    _g(1,1);',
+        '    if (ctx || otxn_type()!=ttINVOKE) return accept(0,0,0);',
+        '    uint8_t dest[20], action[1], key[32]={1}, phase[1];',
+        '    if (otxn_field((uint32_t)dest,20,sfDestination)!=DOESNT_EXIST) return accept(0,0,0);',
+        '    if (otxn_param((uint32_t)action,1,(uint32_t)"action",6)!=1 || action[0]!='+(i+4)+') return accept(0,0,0);',
+        '    int64_t size=state((uint32_t)phase,1,(uint32_t)key,32);',
+        '    if ('+(i?'size!=1 || phase[0]!='+i:'size!=DOESNT_EXIST')+') return rollback(0,0,'+(2001+i)+');',
+        '    phase[0]='+(i+1)+';',
+        '    if (state_set((uint32_t)phase,1,(uint32_t)key,32)!=1) return rollback(0,0,2004);',
+        '    return accept(0,0,0);',
+        '}',''
+      ].join('\n');
+    }
+    files['README.md']+='\nAfter compiler setup run `node .agents/skills/xahau-hooks-dev/scripts/generate-chain.mjs --project . --sequence --out hook/build/trial`. Review sequence.json and the controls before accepting chain.json.\n';
   }
   if(template==='shared-state'){
     const asset=file=>fs.readFileSync(path.join(root,'assets',file),'utf8');

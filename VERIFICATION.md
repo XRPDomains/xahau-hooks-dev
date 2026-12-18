@@ -1,4 +1,14 @@
-# Verification for 1.7.0-rc.10
+# Verification for 1.7.0-rc.11
+
+The configured suite passed 137/137 with zero skips. The additional project-specific sequence test passed separately.
+
+The [workflow example](references/sequences.md) compiled and passed guard for all three handlers. Eleven mock probes discovered request, approve and dispatch. The positive suite replayed successfully. Skipping request or approval caused the expected rollback (2002 or 2003) with no committed changes from the rejected transaction.
+
+The separate XahauName test used two matching WASM hashes and the previously recorded snapshot after set-address. Seven probes discovered incoming set-text and clear-text. Both parameter sets, the selected execution results and complete post-state snapshots matched saved standalone ledgers 48 and 49. The missing-step control accepted with an empty delta. No fresh ledger transactions, registration, minting or full ten-handler discovery were performed.
+
+To repeat, set XAHAU_NAMES_REPLAY to the existing replay descriptor and XAHAU_NAMES_SOURCE to the matching C source directory with handlers and shared headers. Run `node --test tests/names-sequence.test.mjs`. Private inputs stay outside the package.
+
+## Verification for 1.7.0-rc.10
 
 The configured suite passed 129/129 with zero skips. The [generator](references/generate-chain.md) produced 10 shared-state cases and 24 three-handler cases. All 34 matched isolated xahaud 2026.10.13-release+4119 receipts, including 18 rollbacks. The comparisons covered ordered results, state changes and final snapshots. The three-handler run reused only routing from the example suite. The node was stopped after testing.
 

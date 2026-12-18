@@ -153,7 +153,8 @@ export function checkStep(c,runs,prior,state){
     ...(mismatches.length?{expected:c.expected}:{})};
 }
 
-async function executeMock(suite,c,state){
+export async function executeMock(suite,c,state){
+    const accesses=[];
     const pending=structuredClone(state),runs=[];
     const fields={...c.fixture?.fields,524289:c.route==='incoming'?suite.peer:suite.account};
     delete fields[524291];
@@ -165,13 +166,14 @@ async function executeMock(suite,c,state){
         const r=await runner.run({...c.fixture,type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
         if(!['accept','rollback'].includes(r.outcome))throw new Error(c.name+' / '+mod.name+': '+(r.message??'trap'));
         if(r.emitted.length||r.discardedEmissions)throw new Error(c.name+': emission settlement unsupported');
+        for(const [kind,key] of r.accesses)accesses.push({kind,handler:mod.name,id:mod.namespace+':'+key});
         runs.push([mod.name,r.outcome,codeOf(r.code)]);
         if(r.outcome==='rollback')break;
         pending[mod.namespace]=r.state;
       }finally{await runner.close();}
     }
     const next=runs.at(-1)?.[1]==='rollback'?state:pending;
-    return {runs,next};
+    return {runs,next,accesses};
 }
 
 export async function recordCases(suite,inputs){

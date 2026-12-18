@@ -107,6 +107,7 @@ references/names-chain.md
 references/offline-framework.md
 references/read-write.md
 references/runtime.md
+references/sequences.md
 references/state.md
 references/testing.md
 references/toolchain-setup.md
@@ -151,6 +152,7 @@ scripts/profile-guards.mjs
 scripts/read-state.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
+scripts/sequence.mjs
 scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
 scripts/source-lint.mjs
@@ -174,10 +176,12 @@ tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
 tests/multi-hook.test.mjs
 tests/names-chain.test.mjs
+tests/names-sequence.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs
 tests/prebuilt.test.mjs
 tests/regressions.test.mjs
+tests/sequence.test.mjs
 tests/tools.test.mjs
 tests/usability.test.mjs
 VERIFICATION.md

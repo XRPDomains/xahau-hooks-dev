@@ -1,6 +1,15 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.10** [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.11** discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+
+Try the three-Hook order workflow after installing the compiler.
+
+```sh
+node scripts/init-project.mjs --template workflow --name orders --out ../orders
+node scripts/generate-chain.mjs --sequence --project ../orders --out ../trial-orders
+```
+
+Review the discovered request, approval and dispatch steps alongside two controls that skip a prerequisite.
 
 After compiler setup, run `node scripts/generate-chain.mjs --project ../levels --out ../trial` from the skill directory. Add `--source-only` for a compiler-free preview. Review observed expectations before saving a regression suite.
 

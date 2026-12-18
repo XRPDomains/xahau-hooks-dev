@@ -1,3 +1,4 @@
+import {discover} from './sequence.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -12,10 +13,22 @@ import {typeIds,maskFor} from './hookon-lib.mjs';
 const scripts=path.dirname(fileURLToPath(import.meta.url));
 const sdk=new Set(['error.h','extern.h','hookapi.h','ls_flags.h','macro.h','sfcodes.h','tts.h','tx_flags.h']);
 main(async()=>{
-  const a=args(process.argv.slice(2),['--project','--source','--manifest','--policies','--build','--routing','--params','--out','--max-cases'],
-    ['--source-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/generate-chain.mjs --project DIR --out NEW_DIR [--build DIR | --source-only] [--routing FILE] [--params key=hex,key2=hex] [--max-cases 64] [--source DIR --manifest FILE --policies DIR] [--inline-helpers]',
+  const a=args(process.argv.slice(2),['--project','--source','--manifest','--policies','--build','--routing','--params','--out','--max-cases','--depth','--budget','--context'],
+    ['--source-only','--inline-helpers','--sequence','--help']);
+  if(a['--help'])return print({usage:'node scripts/generate-chain.mjs --project DIR --out NEW_DIR [--build DIR | --source-only] [--routing FILE] [--params key=hex,key2=hex] [--max-cases 64] [--source DIR --manifest FILE --policies DIR] [--inline-helpers] [--sequence [--depth 3] [--budget 64] [--context FILE]]',
     scope:'Offline. Default compiles into a fresh directory. Recorded outcomes require review before use as a regression baseline.'});
+  const sequence=a['--sequence'];
+  if(sequence&&a['--source-only'])throw new Error('Sequence discovery requires execution');
+  if(!sequence&&['--depth','--budget','--context'].some(k=>a[k]!==undefined))throw new Error('Use --sequence for discovery options');
+  const depth=integer(Number(a['--depth']??3),2,8,'depth');
+  const budget=integer(Number(a['--budget']??64),1,512,'budget');
+  const context={};
+  if(a['--context']){
+    const data=jsonFile(a['--context']);
+    for(const k of ['initialState','account','peer'])if(Object.hasOwn(data,k))context[k]=data[k];
+    if(!context.initialState&&data.scope==='MOCK_ONLY'&&data.result==='PASS'&&data.state)context.initialState=data.state;
+    assert.ok(Object.keys(context).length,'Expected initialState, account or peer');
+  }
   const project=path.resolve(a['--project']??'.');
   const source=fs.realpathSync(a['--source']??path.join(project,'hook/src'));
   const manifest=a['--manifest']??path.join(project,'hook/config/handlers.json');
@@ -52,10 +65,10 @@ main(async()=>{
   const sources=[...files.values()];
   if(sources.some(s=>s.unresolved.length))warnings.push('Some parameter names are dynamic. Review unresolved line numbers and supply --params where appropriate.');
   if(sources.some(s=>s.emits||s.callback))warnings.push('Emissions and callback settlement are outside this runner.');
-  const proposed=propose(hooks,sources,seeds,max);
+  const proposed=propose(hooks,sources,seeds,max,sequence);
   warnings.push(...proposed.warnings);
   assert.ok(proposed.cases.length,'No active Invoke or Payment cases. Supply supported routing.');
-  const candidates={version:1,hooks,cases:proposed.cases};
+  const candidates={version:1,hooks,...context,cases:proposed.cases};
   fs.mkdirSync(path.dirname(out),{recursive:true});
   if(fs.existsSync(out))throw new Error('Output exists. Choose a fresh --out directory.');
   fs.mkdirSync(out);
@@ -75,28 +88,60 @@ main(async()=>{
   assert.deepEqual(batch.items.map(m=>m.name),names,'Manifest and build order differ');
   for(const [i,row] of batch.items.entries())
     assert.deepEqual(row.inputs,handlers[i].inputs,'Stale source or headers for '+row.name+'. Rebuild before recording and choose a fresh --out directory.');
-  const prepared=loadSuite(path.join(out,'candidates.json'),build,{observe:true});
-  let cases;
+  let prepared=loadSuite(path.join(out,'candidates.json'),build,{observe:true});
+  let cases,sequencePlan;
   try{
-    cases=await recordCases(prepared,candidates.cases);
+    let inputs=candidates.cases;
+    if(sequence){
+      const plan=await discover(prepared,{depth,budget});
+      sequencePlan=plan;
+      save('sequence.json',plan);
+      summary.discovery={result:plan.result,steps:plan.steps,probes:plan.probes,exhausted:plan.exhausted};
+      if(!plan.indices.length){
+        save('report.json',{...summary,result:plan.result});
+        process.exitCode=1;
+        return print({...summary,result:plan.result});
+      }
+      inputs=plan.indices.map((idx,i)=>({...inputs[idx],name:(i+1)+' '+inputs[idx].name}));
+      prepared={...prepared,cases:plan.indices.map(idx=>prepared.cases[idx])};
+      if(inputs.length<depth)warnings.push('Shorter than requested depth. Review sequence.json and search budget.');
+    }
+    cases=await recordCases(prepared,inputs);
   }catch(error){
     save('report.json',{...summary,result:'INCOMPLETE',error:error.message});
     throw new Error(error.message+'. Review candidates and unsupported paths in '+out+' before retrying in a new directory.');
   }
-  const suite={version:1,hooks,cases};
+  const suite={version:1,hooks,...context,cases};
   const draft=path.join(out,'recorded.json');
   save('recorded.json',suite);
   const checked=loadSuite(draft,build);
   const verification=await mockSuite(checked);
   save('verification.json',verification);
   assert.equal(verification.result,'PASS','Recorded run did not reproduce');
+  if(sequencePlan){
+    for(const edge of sequencePlan.edges){
+      const last=cases[edge.to-1],control=edge.withoutPrevious;
+      assert.deepEqual(verification.results[edge.to-1].changes,edge.withPrevious.changes);
+      assert.deepEqual(verification.results[edge.to-1].runs,edge.withPrevious.runs);
+      const changes=Object.entries(control.changes).map(([id,value])=>{
+        const [ns,key]=id.split(':');
+        return [checked.modules.find(m=>m.namespace===ns).name,key,value];
+      });
+      const file='without-step-'+edge.from+'.json';
+      save(file,{...suite,cases:[...cases.slice(0,edge.from-1),{...last,expect:{runs:control.runs,changes}}]});
+      const replay=await mockSuite(loadSuite(path.join(out,file),build));
+      assert.equal(replay.result,'PASS','Control did not reproduce');
+      save('control-'+edge.from+'-verification.json',replay);
+    }
+    summary.controls=sequencePlan.edges.length;
+  }
   const reached=new Set(cases.flatMap(c=>c.expect.runs.map(r=>r[0])));
   const untested=names.filter(n=>!reached.has(n));
   if(untested.length)warnings.push('Handlers never reached: '+untested.join(', '));
   const writes=cases.filter(c=>c.expect.changes.length).length;
   const rollbacks=cases.filter(c=>c.expect.runs.at(-1)?.[1]==='rollback').length;
   if(!writes)warnings.push('No committed state changes observed. Review parameters, routing and initial state.');
-  if(!rollbacks)warnings.push('No rollback observed. Add negative contract cases.');
+  if(!rollbacks&&!sequencePlan?.edges.some(e=>e.withoutPrevious.runs.at(-1)?.[1]==='rollback'))warnings.push('No rollback observed. Add negative contract cases.');
   const coverage=names.map(name=>{
     const runs=cases.flatMap(c=>c.expect.runs.filter(r=>r[0]===name));
     return {name,executions:runs.length,accepts:runs.filter(r=>r[1]==='accept').length,

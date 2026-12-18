@@ -88,7 +88,7 @@ export function parseSeeds(s){
   assert.ok(data.size<=16,'At most 16 seed parameters');
   return data;
 }
-export function propose(hooks,sources,seeds,maxCases){
+export function propose(hooks,sources,seeds,maxCases,sequence=false){
   const params=new Map(seeds),limits=new Set(),sizes=new Map(),warnings=[];
   const values=new Map(),selectors=new Map();
   const entries=sources.filter(s=>s.file.startsWith('handlers/'));
@@ -128,6 +128,36 @@ export function propose(hooks,sources,seeds,maxCases){
     if(!seen.has(key)){seen.add(key);cases.push({name,...c});}
   }
   const active=id=>hooks.some(h=>typeIds(h.types.join(',')).some(t=>t.id===id));
+  if(sequence){
+    // Prefer narrow operation inputs. Unrelated optional fields may select another branch.
+    for(const file of entries){
+      const handler=file.file.slice(9,-2);
+      const ids=typeIds(hooks.find(h=>h.name===handler).types.join(',')).map(t=>t.id);
+      const hints=file.parameters.filter(p=>p.hint&&!seeds.has(p.name));
+      if(hints.length){
+        const local=new Map(params);
+        for(const p of hints)if(local.size<16||local.has(p.name))local.set(p.name,p.hint);
+        if(ids.includes(99)){
+          add(handler+' selector','Invoke','self',local);
+          add(handler+' selector incoming','Invoke','incoming',local);
+        }
+        if(ids.includes(0))add(handler+' selector payment','Payment','incoming',local);
+      }
+      for(const op of file.operations){
+        const local=new Map(seeds);
+        if(!seeds.has('op'))fill(local,'op',op.toString(16).padStart(2,'0'));
+        for(const [k,v] of selectors)fill(local,k,v);
+        for(const p of file.parameters)if(p.capacity&&p.helper)fill(local,p.name,example(p));
+        for(const p of file.parameters)if(p.capacity&&!p.helper&&p.name!=='op'&&!file.parameters.some(q=>q.helper))fill(local,p.name,example(p));
+        const label=handler+' operation '+op;
+        if(ids.includes(99)){
+          add(label,'Invoke','self',local);
+          add(label+' incoming','Invoke','incoming',local);
+        }
+        if(ids.includes(0))add(label+' payment','Payment','incoming',local);
+      }
+    }
+  }
   if(active(99)){
     add('self seed','Invoke','self',params);
     add('without parameters','Invoke','self',[]);
