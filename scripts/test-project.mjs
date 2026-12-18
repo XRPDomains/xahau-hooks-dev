@@ -192,9 +192,11 @@ main(async()=>{
         else stage(label,'SKIPPED',{file,reason:'Unrecognized JSON format'});
       },file);
     }
+    const ruleFile=local('protocol','invariants.json');
+    const rules=exists(ruleFile)?jsonFile(ruleFile):undefined;
     let supplementalTimeline=false;
     const explicit=a['--discover-network'];
-    const auto=!!a['--ledger']&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
+    const auto=(!!a['--ledger']||!!rules?.payments)&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
       (!m.hints.triggers.length&&m.imports.includes('prepare')))&&
       !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!a['--retry-params'];
     const discover=!networkFile&&(explicit||auto);
@@ -278,6 +280,31 @@ main(async()=>{
     if(report.unreached.length||!report.generatedCases&&!report.projectCases)partial=true;
     if(report.unreached.length)report.warnings.push('No completed test reached '+report.unreached.join(', '));
     if(!multi)stage('dependencies','NOT_APPLICABLE',{reason:'Single module'});
+    async function invariants(phase,work){
+      const evidence={phase,policy:rules??null,checks:[],observations:[],result:'FAIL'};
+      current='invariants-'+phase;
+      try{
+        await work(evidence);
+        evidence.result=evidence.checks.length?'PASS':'OBSERVED';
+      }catch(error){
+        evidence.error=error.message;
+        throw error;
+      }finally{
+        const file=current+'.json';
+        writeJSON(dest(file),evidence);
+        report.invariants??={};
+        report.invariants[phase]={file,result:evidence.result,checks:evidence.checks.length,generated:evidence.generated??0};
+        if(evidence.result!=='FAIL')stage(current,evidence.result,{checks:evidence.checks.length,cases:evidence.generated});
+        if(evidence.candidate)report.warnings.push('Review '+evidence.candidate+' against the contract. Inferred rules are not enforced.');
+        if(evidence.generated)report.generatedCases+=evidence.generated;
+        if(rules!==undefined)report.businessRules=evidence.result==='PASS'?
+          (phase==='mock'&&a['--ledger']?'MOCK_ONLY':'DECLARED_CHECKS_PASS'):evidence.result;
+      }
+    }
+    if(!failed&&!partial&&(a['--ledger']||rules!==undefined)){
+      const {prepareBusiness}=await import('./business-invariants.mjs');
+      await invariants('mock',e=>prepareBusiness({project,out,build,modules,rules,report:e}));
+    }
     if(a['--ledger']){
       current='ledger';
       report.ledger={node:'NOT_STARTED',networkId:2133900};
@@ -290,6 +317,8 @@ main(async()=>{
           await projectLedger({project,out,build,modules,flags:a,wsl:wsl[1],invoke,status:report.ledger});
           if(report.ledger.child||report.ledger.emissions)report.nativeSettlement='PASS';
           stage('ledger','PASS',{cases:report.ledger.cases});
+          const {verifyBusiness}=await import('./business-invariants.mjs');
+          await invariants('ledger',e=>verifyBusiness(out,e,rules));
         }finally{
           if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
         }
@@ -305,7 +334,8 @@ main(async()=>{
   if(!report.projectCases&&report.generatedCases)report.warnings.push('No project assertions were run. Review generated expectations before using them for regression tests.');
   writeJSON(dest('report.json'),report);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
-    ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+    ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.checks&&s.checks+' checks',s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+  if(report.invariants)lines.push('Business rules  '+report.businessRules);
   if(report.ledger)lines.push('Isolated node  '+report.ledger.node+'  Deployment  '+report.deployment);
   if(report.ledger?.scope==='LOCAL_NETWORK')lines.push('Accounts  '+report.ledger.accounts+'  Installations  '+report.ledger.installations+'  Emissions  '+report.ledger.emissions+'  Generations  '+report.ledger.generations+'  Callbacks  '+report.ledger.callbacks);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');

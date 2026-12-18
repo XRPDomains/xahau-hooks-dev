@@ -1,3 +1,11 @@
+# Verification for 1.7.0-rc.19
+
+The configured suite passed 171 tests with zero skips. Seven focused checks passed on the extracted package after the emission-count checks and an additional contract mismatch test were added. [Business invariant tests](references/business-invariants.md) include incorrect fees, changed recipients, invalid input, peer state changes, rollback, record layout and sibling totals.
+
+Windows and Ubuntu WSL standalone trials used fresh disposable accounts. The newly extracted shared-state starter installed the pinned tools, ran 4 project cases plus 11 new probes on the ledger, verified 5 expected rollbacks and passed 35 ledger assertions. The relay starter passed 24 ledger assertions on four payments, including three callbacks. The forwarding starter passed four ledger assertions and suggested a 500 basis point root distribution for review. All three nodes stopped.
+
+The owner-setting trial passed 42 ledger assertions over 18 cases. With no declared policy, a separate copy generated a proposed record layout and retained REVIEW_REQUIRED. When a test policy required prefix 02 and the Hook stored 01 the preflight reported both byte strings and blocked deployment before node startup.
+
 # Verification for 1.7.0-rc.18
 
 The configured regression run passed 164 tests without skips. The extracted package passed four focused discovery tests, including an additional pipeline test that reuses the candidate as a project fixture. A one-attempt search stopped before startup or deployment. An authored network remained byte-identical.

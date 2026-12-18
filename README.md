@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.18** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.19** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 ## Build and test with one command
 
@@ -23,6 +23,8 @@ Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by d
 ```sh
 node scripts/test-project.mjs --project ../my-project --ledger
 ```
+
+To [check business invariants](references/business-invariants.md) on two Hooks sharing state, run `node scripts/test-project.mjs --new shared-state --project ../first-rules --ledger`. Existing projects can supply protocol/invariants.json. Review inferred candidates before adoption.
 
 To [discover a payment network](references/network-discovery.md) directly from a new starter without a test plan, run `node scripts/test-project.mjs --new relay-source --project ../first-network --ledger`.
 

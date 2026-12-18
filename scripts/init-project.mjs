@@ -152,6 +152,16 @@ main(() => {
       'For a repeat add --previous hook/build/first/handlers.json and change --out to a new directory. Add --plan to preview. Editing owner.h affects the two stateful writers. Editing common.h affects all three.', ''
     ].join('\n');
   }
+  if(['owner-setting','shared-state'].includes(template)){
+    const shared=template==='shared-state';
+    const write={handler:shared?'writer':'main',key:'00'.repeat(31)+'01',parameter:'setting',bytes:8,prefix:'01',
+      ...(shared?{maxLastByte:9}:{})};
+    files['protocol/invariants.json']=JSON.stringify({version:1,write},null,2)+'\n';
+  }
+  if(template==='relay'&&!sourceOnly){
+    const payments={maxChildren:2,maxDepth:2,maxBps:10000,requireCallback:true};
+    files['protocol/invariants.json']=JSON.stringify({version:1,payments},null,2)+'\n';
+  }
   if(template==='owner-setting'){
     files['protocol/contract.md'] = [
       '# Owner setting example', '',

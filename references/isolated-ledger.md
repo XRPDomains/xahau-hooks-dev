@@ -46,6 +46,8 @@ For an automatically generated single-emitter timeline the native stage exercise
 
 ## Read the result
 
+Read [business invariant evidence](business-invariants.md) separately from deployment. Synchronous invariant probes can append cases to the run's suite. AccountRoot deltas are verified after receipt replay.
+
 Check report.json for ledger.source, installHash, cases, finalStateMatches and node STOPPED. Only a verified emitted child sets nativeSettlement to PASS. Inspect ledger/comparison.json and ledger/receipts.json for detailed evidence. Single-emitter timeline runs include the rebound timeline in the receipts file. Network runs put the replay in the comparison file. Keep evidence private because it includes project code and transactions.
 
 If a port is in use, leave the other process alone. Retry when both ports are free. A failed run may already have installed the Hook or submitted a transaction. Check the journal before investigating. The runner never resubmits an ambiguous transaction. If shutdown is unconfirmed, inspect the supervisor diagnostics before attempting another run.

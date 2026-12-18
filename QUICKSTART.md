@@ -8,6 +8,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Check limits, account permissions and rollback
+
+```sh
+node scripts/test-project.mjs --new shared-state --project ../first-rules --ledger
+```
+
+Inspect the [business invariant reports](references/business-invariants.md) for the accepted value nine, rejection of ten, unchanged state after rejection and fee deltas.
+
 ## Discover a network from source
 
 ```sh

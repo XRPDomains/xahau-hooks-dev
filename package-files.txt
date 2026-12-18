@@ -94,6 +94,7 @@ references/batch-build.md
 references/build-contracts.md
 references/build-diagnostics.md
 references/build.md
+references/business-invariants.md
 references/c-essentials.md
 references/compatibility.md
 references/contact-upgrade.md
@@ -131,6 +132,7 @@ scripts/build-diagnostics.mjs
 scripts/build-handlers.mjs
 scripts/build-hook.mjs
 scripts/build-hooks.mjs
+scripts/business-invariants.mjs
 scripts/chain-inputs.mjs
 scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
@@ -187,6 +189,7 @@ tests/agent-workflow.test.mjs
 tests/async.test.mjs
 tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
+tests/business-invariants.test.mjs
 tests/contact-project.test.mjs
 tests/diagnostics.test.mjs
 tests/discover-network.test.mjs

@@ -56,6 +56,23 @@ test('one command runs existing assertions and cannot hide failed cases with gen
   assert.ok(b.generatedCases>0);
   assert.equal(read(file).cases[0].expect.outcome,'unexpected');
 });
+test('independent contract mismatch stops the pipeline before a ledger starts',{skip},t=>{
+  const {project,run}=setup(t);
+  const a=result(run('--new','owner-setting'));
+  assert.equal(a.businessRules,'DECLARED_CHECKS_PASS');
+  assert.ok(a.invariants.mock.generated>=8);
+  const file=path.join(project,'protocol/invariants.json');
+  const wrong=read(file);
+  wrong.write.prefix='02';
+  fs.writeFileSync(file,JSON.stringify(wrong));
+  const r=run();
+  assert.equal(r.status,1);
+  const report=JSON.parse(r.stdout);
+  assert.equal(report.deployment,'NOT_RUN');
+  assert.equal(report.businessRules,'FAIL');
+  assert.match(read(path.join(report.out,'invariants-mock.json')).error,/exact record/);
+});
+
 test('ordered manifest routes to generation and setup and preserves missing search evidence',{skip},t=>{
   const {run}=setup(t);
   const a=result(run('--new','pickup','--target','collect','--max-cases','8'));

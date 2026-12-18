@@ -91,7 +91,7 @@ The [Unified Hook Testing Pipeline](references/test-project.md) selects a builde
 
 ## Twelfth iteration after issue 1
 
-[Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. [Payment networks](references/payment-network.md) extend this stage to multiple installations, sibling payments, later generations, callbacks and per-account state assertions. [Automatic network discovery](references/network-discovery.md) uses observed parameter reads and emitted Payment fields to propose a replayable plan. Native failure recovery remains open.
+[Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. [Payment networks](references/payment-network.md) extend this stage to multiple installations, sibling payments, later generations, callbacks and per-account state assertions. [Automatic network discovery](references/network-discovery.md) uses observed parameter reads and emitted Payment fields to propose a replayable plan. [Business invariant testing](references/business-invariants.md) adds account balance reconciliation, rollback checks, contract probes and reviewable proposals. Native failure recovery remains open.
 
 ## Baseline before the next iteration
 

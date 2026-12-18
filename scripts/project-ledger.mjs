@@ -76,6 +76,7 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
     suite=jsonFile(fs.existsSync(existing)?existing:path.join(out,status.source));
   }
   if(!multiAccount){
+    if(!plan&&fs.existsSync(path.join(out,'invariant-suite.json')))suite=jsonFile(path.join(out,'invariant-suite.json'));
     writeJSON(suiteFile,suite);
     const checked=loadSuite(suiteFile,build,{native:true,allowSingle:true});
     assert.deepEqual(checked.modules.map(m=>m.name),modules.map(m=>m.name),'Ledger suite differs from project handlers');

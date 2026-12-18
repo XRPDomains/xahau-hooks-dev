@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.18"
+  version: "1.7.0-rc.19"
 ---
 
 # Xahau Hooks development
@@ -22,6 +22,8 @@ For project skill installation, compiler setup, or a C to WASM build, follow [Ag
 Choose a [tested contract and example](references/build-contracts.md). Use `--cases tests/owner.json` with the builder in an owner-setting project. Inspect `mock` separately from `guard` and `structure` in evidence.json. For a named address book use [the contact-book scaffold](README.md#build-a-contact-book) with `--template contact-book` and `--cases tests/contacts.json`. For a single setting in a new editable project use `scripts/init-project.mjs --template owner-setting` for a state-writing example with matching policy and six mock cases. The default minimal template only accepts. Follow the [first project example](README.md#start-with-an-editable-hook). For a failed build read the [compiler and guard diagnostics](references/build-diagnostics.md), check the log and reproduce on a fresh output before proposing edits.
 
 For a named handler manifest with shared headers, read [multi-handler builds](references/multi-handler.md). Check the repository build first. Use `scripts/build-handlers.mjs` for the supported flat layout and `scripts/review-handlers.mjs` for per-handler results and shared lint findings. Keep changes to the policy explicit. Report which handlers compiled, which reused bytes, which hashes changed and any blocked stages. Use `--template multi-handler` for a new three-target project.
+
+For [business invariants](references/business-invariants.md), read protocol/invariants.json when present. Use --new shared-state for a fresh boundary and rollback example. Report declared rules, observed candidates, ledger balance checks and untested assumptions separately. Never silently promote invariants.candidate.json to a project rule or relax a failing contract to match the current implementation.
 
 For multiple accounts, sibling payments or chained emissions, use the [payment network guide](references/payment-network.md). Use --new relay for a new demonstration. For a project without a plan, use [automatic network discovery](references/network-discovery.md) with --ledger or try --new relay-source for a fresh example. Preserve existing tests/network.json. Treat generated routes and state as observations until reviewed against the contract. Check each installation, parent linkage, callback count and final state. Keep aliases and expected payment amounts project-specific.
 
