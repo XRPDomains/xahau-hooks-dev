@@ -6,13 +6,15 @@ import {paymentHeader,needsPaymentHeader} from '../../scripts/payment-header.mjs
 import {compile,VERSIONS} from 'hooks-compiler';
 import {args,required,main,print} from '../../scripts/lib.mjs';
 if(process.argv[1] && import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main(async()=>{
-  const a=args(process.argv.slice(2),['--source','--out'],['--help','--legacy-payment']);
-  if(a['--help','--legacy-payment'])return print({usage:'node assets/toolchain/compile.mjs --source project/hook/src/hook.c --out /new/output-directory [--legacy-payment]',
-    note:'Optional npm toolchain; npm ci required in assets/toolchain. Output directory must not exist. This wrapper does not patch compiler behavior or run a guard checker.'});
+  const a=args(process.argv.slice(2),['--source','--out'],['--help','--legacy-payment','--inline-helpers']);
+  if(a['--help'])return print({usage:'node assets/toolchain/compile.mjs --source project/hook/src/hook.c --out /new/output-directory [--legacy-payment] [--inline-helpers]',
+    note:'Optional npm toolchain; npm ci required in assets/toolchain. Output directory must not exist. Optional helper inlining uses a temporary compiler copy. No guard checker is run.'});
   const source=path.resolve(required(a['--source'],'--source')),out=path.resolve(required(a['--out'],'--out'));
-  print(await compileEntry(source,out,a['--legacy-payment']));
+  const custom=a['--inline-helpers']?await (await import('./inline-helpers.mjs')).inlineCompiler():null;
+  try{print(await compileEntry(source,out,a['--legacy-payment'],custom?.compile));}
+  finally{custom?.close();}
 });
-export async function compileEntry(source,out,legacy=false){
+export async function compileEntry(source,out,legacy=false,compiler=compile){
   if(fs.existsSync(out))throw new Error('Output directory exists; choose a fresh directory to avoid stale artifacts');
   const own=path.dirname(fileURLToPath(import.meta.url));
   const headers=path.join(own,'node_modules/@xahau/hooks-cli/dist/npm/src/init/c/contracts/include');
@@ -33,7 +35,7 @@ export async function compileEntry(source,out,legacy=false){
   fs.mkdirSync(out); // Keep leaf creation exclusive, including concurrent builds.
   fs.writeFileSync(path.join(out,'build.json'),JSON.stringify({result:'NOT_BUILT',inputs},null,2)+'\n');
   try{
-    const result=await compile({files,entry,opt:'-O2'});
+    const result=await compiler({files,entry,opt:'-O2'});
     if(!WebAssembly.validate(result.wasm))throw new Error('Cleaned artifact is invalid WASM');
     const {wasm,...metadata}=result;
     const report={...metadata,compatibility,result:'COMPILED_NOT_GUARD_VALIDATED',bytes:wasm.length,sha256:sha(wasm),versions:VERSIONS,inputs,

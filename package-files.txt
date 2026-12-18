@@ -60,6 +60,7 @@ assets/state-layout.example.json
 assets/toolchain/compile.mjs
 assets/toolchain/Dockerfile
 assets/toolchain/guard-sources.json
+assets/toolchain/inline-helpers.mjs
 assets/toolchain/mock-runtime.mjs
 assets/toolchain/mock-worker.mjs
 assets/toolchain/mock-xfl.mjs
@@ -91,6 +92,7 @@ references/first-run-errors.md
 references/funding-and-fees.md
 references/hookon.md
 references/issuer-examples.md
+references/multi-handler.md
 references/offline-framework.md
 references/read-write.md
 references/runtime.md
@@ -102,6 +104,7 @@ scripts/account-codec.mjs
 scripts/agent-pipeline.mjs
 scripts/build-contact-upgrade.mjs
 scripts/build-diagnostics.mjs
+scripts/build-handlers.mjs
 scripts/build-hook.mjs
 scripts/build-hooks.mjs
 scripts/check-contact-upgrade.mjs
@@ -115,6 +118,7 @@ scripts/explorer-abi-lib.mjs
 scripts/export-explorer-abi.mjs
 scripts/generate-client.mjs
 scripts/guard.mjs
+scripts/handler-inputs.mjs
 scripts/hookon-lib.mjs
 scripts/hookon.mjs
 scripts/init-project.mjs
@@ -130,6 +134,7 @@ scripts/prepare-sethook.mjs
 scripts/prepare-setting.mjs
 scripts/profile-guards.mjs
 scripts/read-state.mjs
+scripts/review-handlers.mjs
 scripts/rpc.mjs
 scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
@@ -147,6 +152,7 @@ tests/diagnostics.test.mjs
 tests/environment.test.mjs
 tests/explorer-abi.test.mjs
 tests/framework.test.mjs
+tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
 tests/optional-examples.test.mjs

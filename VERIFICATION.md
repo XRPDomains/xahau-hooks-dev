@@ -1,4 +1,13 @@
-# Verification for 1.7.0-rc.6
+# Verification for 1.7.0-rc.7
+
+Local Windows Node with Ubuntu WSL. A copied XahauName working tree subset included uncommitted source changes. The current manifest selected ten handlers. No project files were edited. The skill used an isolated compiler process per target with helper inlining and the pinned checker. These checks cannot establish equivalence to the canonical Docker build or deployment readiness.
+
+- All ten compiled and passed guard. Nine matched the previous import/export baseline. Authorization used an additional env.otxn_id import at authorization.c line 26. A separate trial policy that required this import passed across the set. The earlier policy still blocked authorization when all ten artifacts were reused. No release policy was changed.
+- A repeat reused all ten WASM modules and reran both checks. A profile.c string change rebuilt only profile and changed just its artifact. A comment in auction-rules.h rebuilt issuance and admin and left every artifact hash unchanged. Planning a change to auction-recovery-hook.h selected only admin. Planning a common.h change selected all ten.
+- Review grouped 287 lexical hints into 44 source locations and rules. These remain for manual review. The new three-handler scaffold passed compilation, policy and guard for all three entries.
+- The configured suite passed 116/116 without skips before adding the separate review grouping test. All four focused tests then passed with zero skips.
+
+## Earlier 1.7.0-rc.6 evidence
 
 The configured suite passed 113 tests with zero skips including version validation and a generated standalone reader. The [contact upgrade](references/contact-upgrade.md) used xahaud 2026.10.13-release+4119, SHA-256 `1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a`, on disposable network 2133900 with HooksUpdate2 configured. The node was stopped after testing.
 

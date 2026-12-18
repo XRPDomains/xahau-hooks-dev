@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,14 +16,13 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book'].includes(template))throw new Error('Expected minimal, owner-setting or contact-book template');
-  const source=fs.readFileSync(path.join(root,'assets/examples',template+'.c'),'utf8');
+  if(!['minimal','owner-setting','contact-book','multi-handler'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book or multi-handler template');
+  const examples=template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
     '.gitignore':'hook/build/\nnode_modules/\n.env\n.env.*\n*.seed\n*.pem\n',
     'protocol/contract.md':contract,
-    'hook/src/hook.c':source,
-    'protocol/policy.json':fs.readFileSync(path.join(root,'assets',template+'-artifact-policy.json'),'utf8'),
+
     'hook/toolchain/README.md':'# Toolchain\n\nRecord immutable image/repository identities, headers, versions, commands, expected imports/exports and validator limits here. No compiler or checker is installed by this scaffold.\n',
     'tests/README.md':'# Verification\n\nOrganize native helper tests, production-WASM probes, node tests and live evidence separately. Begin with invariants from protocol/contract.md. Record NOT_RUN stages explicitly.\n',
     'scripts/README.md':'# Project operations\n\nAdd reviewed build and direct RPC scripts here. Keep signer configuration external. Require explicit target network and account for writes.\n',
@@ -31,6 +30,32 @@ main(() => {
     'docs/architecture/README.md':'# Architecture\n\nDocument execution routing, operation authority, state lifecycle, key/layout versions and recovery invariants. Use protocol/contract.md as the application contract.\n',
     'docs/review/README.md':'# Review evidence\n\nKeep actionable findings, reproductions, fixes, regression results and unresolved production gates here. Separate static, mocked and native evidence.\n'
   };
+  for(const example of examples){
+    const source=fs.readFileSync(path.join(root,'assets/examples',example+'.c'),'utf8');
+    const policy=fs.readFileSync(path.join(root,'assets',example+'-artifact-policy.json'),'utf8');
+    if(template==='multi-handler'){
+      const header=example==='minimal'?'common.h':'owner.h';
+      files['hook/src/handlers/'+example+'.c']=source.replace('"hookapi.h"','"'+header+'"').replace('0, 0, 1007)','0, 0, ROUTING_ERROR)');
+      files['hook/config/policies/'+example+'.json']=policy;
+    }else{
+      files['hook/src/hook.c']=source;
+      files['protocol/policy.json']=policy;
+    }
+  }
+  if(template==='multi-handler'){
+    files['hook/config/handlers.json']=JSON.stringify(examples,null,2)+'\n';
+    files['hook/src/common.h']='#include "hookapi.h"\n';
+    files['hook/src/owner.h']='#include "common.h"\n#define ROUTING_ERROR 1007\n';
+    files['README.md']+=[
+      '', '## Three independent build targets', '',
+      'The manifest gives build order only. These examples have different parameter contracts. Do not install them together as an Invoke chain without designing routing first.',
+      'After installing the skill and setting up its compiler and checker, run this command from the project root. Remove --wsl Ubuntu with Linux Node. Use the installed agent directory in place of .agents when needed.',
+      '', '```sh',
+      'node .agents/skills/xahau-hooks-dev/scripts/build-handlers.mjs --source hook/src --manifest hook/config/handlers.json --policies hook/config/policies --wsl Ubuntu --out hook/build/first',
+      '```', '',
+      'For a repeat add --previous hook/build/first/handlers.json and change --out to a new directory. Add --plan to preview. Editing owner.h affects the two stateful writers. Editing common.h affects all three.', ''
+    ].join('\n');
+  }
   if(template==='owner-setting'){
     files['protocol/contract.md'] = [
       '# Owner setting example', '',
@@ -55,7 +80,7 @@ main(() => {
       'Review protocol/interface.json and tests/contacts.json alongside every C change. Treat the generated expectations as a baseline for review.', '',contract
     ].join('\n');
   }
-  if(template!=='minimal'){
+  if(template==='owner-setting'||template==='contact-book'){
     const cases=template==='contact-book'?'contacts':'owner';
     const build='node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/'+cases+'.json';
     files['README.md']+=[

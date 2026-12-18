@@ -1,5 +1,7 @@
 # Ordered local builds
 
+For named handlers with a shared header tree, individual policies or incremental builds use the [multi-handler workflow](multi-handler.md). This guide covers independent C files.
+
 Use Node 20+ from the installed skill root. Begin with [setup](agent-build.md). On Windows append `--wsl Ubuntu` to guarded build commands. On Linux or within WSL use native g++. Supply a trusted `--guard PATH` for a separately built checker. For compilation only omit checker flags and use `--compile-only`.
 
 ```sh

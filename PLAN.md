@@ -53,6 +53,12 @@ The [mixed-version rehearsal](references/contact-upgrade.md) passed on an isolat
 
 Next prioritize build feedback for a project with multiple dependent handlers. Check shared-header changes, build order and per-handler policies with a repeatable example. Independent Linux, macOS and Docker runs remain open. Track asynchronous callback recovery separately from the contact rehearsal.
 
+## Fourth iteration after issue 1
+
+[Multi-handler builds](references/multi-handler.md) now support ordered targets, transitive shared headers, optional helper inlining, per-module checks, selective rebuilds and grouped lint review. A local ten-handler XahauName snapshot exposed an import difference against earlier WASM. Its trial policy remains separate from project approval.
+
+Next add interaction tests for handlers sharing an Invoke route. Check pass-through order, state preservation and rollback across handlers on an isolated ledger. Keep the project-specific Docker build comparison open until the host is available.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.
