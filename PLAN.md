@@ -41,6 +41,12 @@ Pick the first unfinished acceptance criterion. Reproduce it with a small case, 
 
 Steps 2–5 now have a [revision-linked example guide](references/build-contracts.md), a Windows/WSL repeat build and an editable owner contract. Steps 6–8 have [integrated assertions, review and a mock state rehearsal](references/agent-build.md#build-and-test-the-same-bytes). Linux Node 22 inside Ubuntu WSL reproduced the Windows artifact twice. Next verify a separate Linux host, macOS and Docker when available, then extend contract-driven tests beyond the owner example. Cross-host coverage, native migration and pending callback recovery remain open.
 
+## Second iteration after issue 1
+
+The [contact-book project](README.md#build-a-contact-book) extends steps 4–7 with an editable interface, 16 generated regression cases, exact state comparisons and [failure review](references/agent-build.md#review-a-contact-update). Windows Node and Linux Node in Ubuntu WSL reproduced the same artifact through two project installation paths. These are CLI checks only.
+
+A separate [mock rehearsal](tests/contact-project.test.mjs) feeds the old writer's state to a synthetic new writer. Next define mixed-version reader behavior and rehearse a compatible update on an isolated node, checking handler order, namespaces and readback before any public action. The remaining independent-host matrix and native pending callback scenarios are still open.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

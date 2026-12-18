@@ -44,6 +44,18 @@ Read the mock status, failed case names and fixture SHA-256 in evidence.json. Th
 3. For compatible owner updates repeat the command with `--cases .agents/skills/xahau-hooks-dev/assets/owner-upgrade.mock.json` and a fresh output. The [fixture](../assets/owner-upgrade.mock.json) starts with a previous version-1 value and a second key. Directed Invoke and failed writes must preserve both. Successful replacement must change only the intended record.
 4. Compare both mock reports and artifact hashes. This simulation has no account inventory or migration. For a real upgrade record handler order, namespace, pending operations and validated state, then follow the [isolated upgrade review](deployment.md). Leave node validation and deployment NOT_RUN until independently proven.
 
+## Review a contact update
+
+Start from the [contact project](../README.md#build-a-contact-book). Inspect failedCases in evidence.json, then locate each case in mock.json. Compare its mismatches with the same entry in tests/contacts.json. Missing expectations fail. Object key order is immaterial. Array order and every state byte matter.
+
+For `replace alice only`, inspect the key construction and state_set call in hook/src/hook.c. The expected record starts with 01 and a 20-byte address. If another key disappeared, check the 32-byte key against protocol/interface.json and compare with the previous case. If the mock trapped, read its message first. Report the failing input, location, observed effect and correction. Rebuild into a new directory and repeat the whole sequence.
+
+The maximum UTF-8 name uses 14 copies of é (28 bytes). Run `node .agents/skills/xahau-hooks-dev/scripts/profile-guards.mjs --source hook/src/hook.c --mock hook/build/first/mock.json` from the project to inspect actual visits. The expected maximum for guard 3 is 29 including the final condition. This observation alone cannot prove a new guard budget. Before changing the prefix or version, inventory existing keys and test a migration on an isolated ledger.
+
+### Rehearse a contact writer change offline
+
+With compiler dependencies installed, run `node --test tests/contact-project.test.mjs` from the skill directory. Check for zero skips. The last test builds two distinct writers in a temporary project. It transfers the last v1 mock snapshot to the second writer. A directed Invoke and a failed replacement must leave all three records unchanged. A valid write changes only Alice to version 02. The synthetic writer is confined to the test. The example reader still accepts only version 01. Before a real change, define how readers handle both versions and test an isolated ledger upgrade with active namespaces and handlers.
+
 ## Lessons from real builds
 
 - **XahauName**. The [project build](https://github.com/XRPDomains/XahauName/blob/main/scripts/build-hooks.mjs) composes handler inputs with shared headers. Identify the active manifest before choosing handlers. Keep a separate output, hash and checker log per handler. A shared header change requires rebuilding its dependents. The auction work split settlement into Admin to fit the tested configuration. Before splitting, inspect repeated inlining, guard site reuse and the final instruction totals. Preserve handler order, state access and authorization across any split. Never generalize one project's slot count or byte limit.

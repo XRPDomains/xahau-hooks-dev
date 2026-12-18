@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.4** combines local builds and mock assertions with an editable owner contract and an upgrade fixture. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.5** adds an editable contact book with 16 stateful tests. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
 
@@ -16,6 +16,19 @@ node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hoo
 ```
 
 Edit `hook/src/hook.c` to change behavior. On subsequent builds omit `--setup`, choose a fresh output directory and inspect `evidence.json` and `mock.json` there. Keep the example assertions and policy aligned with any intentional changes. [Build diagnostics](references/build-diagnostics.md) explain compiler locations and checker evidence.
+
+## Build a contact book
+
+For multiple named records use this sequence from the checkout. Use a new directory. On Linux or inside WSL omit `--wsl Ubuntu`.
+
+```sh
+node scripts/init-project.mjs --out ../contacts --name contacts --template contact-book
+node scripts/install-skill.mjs --agent codex --project ../contacts
+cd ../contacts
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/contacts.json --setup --wsl Ubuntu --out hook/build/first
+```
+
+Check `hook/build/first/evidence.json` for structure, guard and mock PASS and 16 cases. The scaffold generates a fixed sequence from the bundled interface. Review the source, protocol/interface.json and tests/contacts.json together when changing the contract. Run in order because later cases check earlier writes. See [reviewing a failed case](references/agent-build.md#review-a-contact-update).
 
 ## Install the skill and build a Hook
 

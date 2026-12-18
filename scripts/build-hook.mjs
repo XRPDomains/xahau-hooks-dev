@@ -38,6 +38,8 @@ main(() => {
   let stage = 'lint';
   const run = (name,command,argv,allowed=[0]) => {
     stage = name;
+    // Keep stdout exclusively for the final machine-readable report.
+    if (a['--setup'] && process.stderr.isTTY) process.stderr.write('[xahau] '+name+'...\n');
     const r = spawnSync(command,argv,{cwd:root,encoding:'utf8',shell:false,windowsHide:true,timeout:180000,maxBuffer:8*1024*1024});
     const log = path.join(out,name+'.log');
     fs.writeFileSync(log,(r.stdout??'')+(r.stderr??'')+(r.error?.message??''));

@@ -1,10 +1,11 @@
 import fs from 'node:fs';
+import {contactCases} from './contact-cases.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -15,7 +16,7 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting'].includes(template))throw new Error('Expected minimal or owner-setting template');
+  if(!['minimal','owner-setting','contact-book'].includes(template))throw new Error('Expected minimal, owner-setting or contact-book template');
   const source=fs.readFileSync(path.join(root,'assets/examples',template+'.c'),'utf8');
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
@@ -39,7 +40,31 @@ main(() => {
       'Before changing the layout, select a namespace and check existing records and migration requirements. The template below contains open decisions.', '', contract
     ].join('\n');
     files['tests/owner.json']=fs.readFileSync(path.join(root,'assets/owner-setting.mock.json'),'utf8');
-    files['README.md']+='\nOwner self-Invoke writes exactly eight bytes under setting. From the project root use the installed skill script with node <skill>/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/owner.json --out hook/build/first. For first setup add --setup. Windows Node also requires --wsl Ubuntu with your installed distribution name.\n';
+    files['README.md']+='\nOwner self-Invoke writes exactly eight bytes under setting.\n';
+  }
+  if(template==='contact-book'){
+    const schema=fs.readFileSync(path.join(root,'assets/contact-book.interface.json'),'utf8');
+    files['protocol/interface.json']=schema;
+    files['tests/contacts.json']=JSON.stringify(contactCases(JSON.parse(schema)),null,2)+'\n';
+    files['protocol/contract.md']=[
+      '# Contact book', '',
+      'Only the owner can set a contact through Invoke without Destination. Directed Invoke and other transaction types pass through unchanged.',
+      'Send op 01, name (1 to 28 nonzero bytes) and addr (20 raw bytes). The client encodes UTF-8. C checks byte length and NUL only.',
+      'Use CTCT followed by name and right zero padding to 32 bytes. Store version 01 then addr. Replacement preserves all other keys.',
+      'Rollback codes cover account read (1001), wrong sender (1002), operation (1003), name (1004), address (1005), write (1006) and routing read (1007).',
+      'Review protocol/interface.json and tests/contacts.json alongside every C change. Treat the generated expectations as a baseline for review.', '',contract
+    ].join('\n');
+  }
+  if(template!=='minimal'){
+    const cases=template==='contact-book'?'contacts':'owner';
+    const build='node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/'+cases+'.json';
+    files['README.md']+=[
+      '', '## First local build', '',
+      'After installing the skill in this project, run one command from the project root. For Claude Code replace .agents with .claude. For Cursor use .cursor.',
+      '', 'Windows Node with Ubuntu WSL', '', '```sh', build+' --setup --wsl Ubuntu --out hook/build/first', '```',
+      '', 'Linux or Node inside WSL', '', '```sh', build+' --setup --out hook/build/first', '```',
+      '', 'First setup downloads dependencies and builds the checker. For a repeat omit --setup and choose a fresh output directory. Inspect evidence.json and mock.json there.', ''
+    ].join('\n');
   }
   fs.mkdirSync(out);
   for(const [relative,content] of Object.entries(files)){

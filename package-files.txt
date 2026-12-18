@@ -103,6 +103,7 @@ scripts/build-hook.mjs
 scripts/build-hooks.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
+scripts/contact-cases.mjs
 scripts/decode-state.mjs
 scripts/doctor-lib.mjs
 scripts/doctor.mjs
@@ -137,6 +138,7 @@ SKILL.md
 tests/agent-workflow.test.mjs
 tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
+tests/contact-project.test.mjs
 tests/diagnostics.test.mjs
 tests/environment.test.mjs
 tests/explorer-abi.test.mjs

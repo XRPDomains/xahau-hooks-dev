@@ -1,4 +1,14 @@
-# Verification for 1.7.0-rc.4
+# Verification for 1.7.0-rc.5
+
+The configured Windows suite passed 110/110 before adding the final migration case. After adding it, the focused build and contact suites passed 7/7 with no skips. The mock transferred three prior keys to a distinct writer. Only the intended record changed after a successful write. The reader remains version 01 only. This does not establish ledger migration readiness.
+
+The contact-book scaffold generated 13 project files. Separate 154-file installations used Windows Node v26.13.1 with Ubuntu WSL and the Codex directory, then Linux Node v22.16.0 inside Ubuntu WSL and the Claude Code directory. Each built the editable C entry, passed its policy, guard and 16 ordered mock cases. No GUI discovery, independent Linux host, network validation or deployment was tested in these runs.
+
+- Cleaned WASM was 813 bytes with SHA-256 `3570bfa7aa5ddf032a362030bd0b0e8054f0088931d57a67eb111bdbe246b0c9`.
+- The fixture SHA-256 was `deec710c4da41318af62a8aeb3053c6f25bd56028cd1901b3a54a1cb2023b0ad`. The pinned checker reported 1807 instructions. The observed maxima for the three guard sites were 1, 21 and 29 visits.
+- [Scaffold tests](tests/contact-project.test.mjs) check raw state keys and simulate an incorrect expected snapshot for the final replacement.
+
+## Earlier 1.7.0-rc.4 evidence
 
 The configured Windows Node and Ubuntu WSL suite passed 108 tests with zero skips. In an independently installed project with spaces in its path, the first owner build with setup and a repeat without setup both produced 683 bytes, SHA-256 `a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe`, guard count 740 and six passing assertions on outcome, code and state. A deliberate wrong signer return-code expectation stopped the build. Separate guarded runs passed three contact-book cases (813 bytes, count 1807) and three owner state preservation and replacement cases. These are mock results only.
 
