@@ -8,6 +8,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Try multiple accounts in one command
+
+```sh
+node scripts/test-project.mjs --new relay --project ../my-relay --ledger
+```
+
+The [relay starter](references/payment-network.md) creates its own network plan. Check for three emitted payments, two generations, three callbacks and a stopped node.
+
 ## Try the same project on an isolated ledger
 
 ```sh

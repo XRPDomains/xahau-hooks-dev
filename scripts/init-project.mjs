@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|auto-forward|multi-handler|shared-state|workflow|pickup]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|auto-forward|relay|multi-handler|shared-state|workflow|pickup]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,7 +16,7 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book','auto-forward','multi-handler','shared-state','workflow','pickup'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, auto-forward, multi-handler, shared-state, workflow or pickup template');
+  if(!['minimal','owner-setting','contact-book','auto-forward','relay','multi-handler','shared-state','workflow','pickup'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, auto-forward, relay, multi-handler, shared-state, workflow or pickup template');
   const examples=['shared-state','workflow','pickup'].includes(template)?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
@@ -32,7 +32,7 @@ main(() => {
   };
   for(const example of examples){
     const source=fs.readFileSync(path.join(root,'assets/examples',example+'.c'),'utf8');
-    const policy=fs.readFileSync(path.join(root,'assets',example+'-artifact-policy.json'),'utf8');
+    const policy=fs.readFileSync(path.join(root,'assets',(example==='relay'?'auto-forward':example)+'-artifact-policy.json'),'utf8');
     if(template==='multi-handler'){
       const header=example==='minimal'?'common.h':'owner.h';
       files['hook/src/handlers/'+example+'.c']=source.replace('"hookapi.h"','"'+header+'"').replace('0, 0, 1007)','0, 0, ROUTING_ERROR)');
@@ -41,6 +41,24 @@ main(() => {
       files['hook/src/hook.c']=source;
       files['protocol/policy.json']=policy;
     }
+  }
+  if(template==='relay'){
+    const policy=JSON.parse(files['protocol/policy.json']);
+    policy.allowedImports=policy.requiredImports=policy.requiredImports.filter(i=>
+      !/^env\.(otxn_param|meta_slot|slot_subfield|slot):/.test(i));
+    files['protocol/policy.json']=JSON.stringify(policy,null,2)+'\n';
+    const network={version:1,accounts:{
+      payer:[],splitter:[{name:'main',params:{a:'$relay',b:'$recipient'}}],
+      relay:[{name:'main',params:{a:'$recipient'}}],recipient:[]
+    },payments:[
+      {from:'payer',to:'splitter',amount:'1000000'},
+      {parent:0,via:'main',from:'splitter',to:'relay',amount:'100'},
+      {parent:0,via:'main',from:'splitter',to:'recipient',amount:'50'},
+      {parent:1,via:'main',from:'relay',to:'recipient',amount:'25'}
+    ]};
+    network.expectState=network.payments.slice(1).map((p,i)=>({account:p.from,handler:p.via,payment:i+1,value:'02'}));
+    files['README.md']+='\nRun `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger` with the skill installed. The two routing accounts mark each child ID as pending (01) and settled (02). This fixed-payment exercise is for a disposable node only.\n';
+    files['tests/network.json']=JSON.stringify(network,null,2)+'\n';
   }
   if(template==='pickup'){
     const names=['stock','assign','collect'];

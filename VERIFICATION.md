@@ -1,3 +1,11 @@
+# Verification for 1.7.0-rc.17
+
+The configured suite passed 161 tests with zero skips. After the Windows readiness and input checks changed, all 11 focused tests passed on the extracted package. [Payment network](references/payment-network.md) checks include changes to installation, parent ID, generation, emitter hash, amount, destination, callbacks, duplicate or missing children and account state.
+
+On Windows with Ubuntu WSL, a clean ZIP extraction installed the compiler, checker, ledger client and pinned node with one relay command. Four disposable accounts and two installations produced ten validated transactions including setup. The parent settled at ledger 10, both siblings at 11 and a grandchild at 12. All three callbacks ran. Each child ID ended at 02 in the correct account namespace.
+
+A separate two-module manifest used five accounts, three installations, twelve transactions, two generations and three callbacks. The three-account example from the guide initially encountered a refused connection before deployment. The supervisor now waits for loopback forwarding from Windows. A fresh run passed with one emitted Payment and one callback. All trials used the local standalone node and reported shutdown.
+
 # Verification for 1.7.0-rc.16
 
 The configured suite reported 152 passes, two failures and zero skips. Two build subprocesses returned null status after exceeding their time budgets. A serial rerun of both affected files passed all 21 tests, including the five nested cases missed on the first run. A clean extraction also built and settled the forwarding starter with the pinned binary.

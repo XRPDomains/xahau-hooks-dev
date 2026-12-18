@@ -6,13 +6,13 @@ import {args,required,main,print} from '../../../scripts/lib.mjs';
 
 // Optional native integration test. No configurable remote endpoint or cached secrets.
 main(async()=>{
-  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--names-dir','--fixture-dir','--suite','--build','--out','--node-key','--event'],['--help']);
+  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--names-dir','--fixture-dir','--suite','--build','--out','--node-key','--event','--network'],['--help']);
   if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR | --names-dir HANDLER_DIR --fixture-dir FIXTURE_DIR | --suite FILE --build DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
   const out=required(a['--out'],'--out');
   if(fs.existsSync(out))throw new Error('Evidence exists; choose a fresh path');
-  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir'],a['--names-dir'],a['--suite']].filter(Boolean).length!==1)throw new Error('Select one local probe');
+  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir'],a['--names-dir'],a['--suite'],a['--network']].filter(Boolean).length!==1)throw new Error('Select one local probe');
   if(!!a['--names-dir']!==!!a['--fixture-dir'])throw new Error('Use --names-dir and --fixture-dir together');
-  if(!!a['--suite']!==!!a['--build'])throw new Error('Use --suite and --build together');
+  if(!!(a['--suite']||a['--network'])!==!!a['--build'])throw new Error('Use --suite and --build together');
   const suite=a['--suite']?(await import('../../../scripts/multi-hook.mjs')).loadSuite(a['--suite'],a['--build'],{native:true,allowSingle:true}):null;
   const wasm=a['--wasm']?fs.readFileSync(a['--wasm']):null;
   const client=new Client('ws://127.0.0.1:18275');
@@ -47,6 +47,12 @@ main(async()=>{
       fs.writeFileSync(out,JSON.stringify({scope:'LOCAL_STANDALONE_IN_PROGRESS',receipts},null,2)+'\n','utf8');
       assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,expected);
       return receipt;
+    }
+    if(a['--network']){
+      assert.ok(a['--node-key'],'Managed standalone required');
+      const {probeNetwork}=await import('./probe-network.mjs');
+      return print(await probeNetwork({client,root,submit,receipts,out,build:a['--build'],
+        input:JSON.parse(fs.readFileSync(a['--network'],'utf8')),generate:()=>Wallet.generate()}));
     }
     if(suite&&a['--event']){
       assert.ok(a['--node-key'],'Managed standalone required');

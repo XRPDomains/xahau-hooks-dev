@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.16** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.17** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 ## Build and test with one command
 
@@ -23,6 +23,8 @@ Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by d
 ```sh
 node scripts/test-project.mjs --project ../my-project --ledger
 ```
+
+For a [multi-account payment tree](references/payment-network.md) with two emitting accounts and three callbacks, run `node scripts/test-project.mjs --new relay --project ../my-relay --ledger`.
 
 Add --new shared-state for a new two-Hook example. This explicit mode installs checked WASM on a fresh loopback node, submits test transactions with disposable accounts, verifies receipts and stops the node. It needs Python 3 on Linux x86_64 or inside WSL. First use downloads a pinned 160 MB binary. Read the [isolated ledger guide](references/isolated-ledger.md) for prerequisites, supported cases and cleanup.
 

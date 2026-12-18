@@ -134,6 +134,7 @@ main(async()=>{
     report.modules=modules.map(m=>({name:m.name,wasm:m.wasm,sha256:hashFile(m.wasm),emit:m.emits,cbak:m.callback}));
     const wasm=modules[0].wasm,asyncBuild=multi?['--build',build]:['--wasm',wasm];
     const tests=local('tests'),files=exists(tests)?fs.readdirSync(tests).filter(f=>f.endsWith('.json')).sort():[];
+    const networkFile=files.includes('network.json');
     let asyncSupplied=false,routing,context;
     if(multi&&exists(path.join(tests,'context.json')))context=path.join(tests,'context.json');
     if(multi&&exists(path.join(tests,'routing.json')))routing=path.join(tests,'routing.json');
@@ -150,9 +151,19 @@ main(async()=>{
     }
     for(const [i,file] of files.entries()){
       const label='project-'+(i+1),input=path.join(tests,file),folder=dest(label);
-      await check(label,()=>{
+      await check(label,async()=>{
         const data=jsonFile(input);
-        if(file==='ledger.json'){
+        if(file==='network.json'){
+          if(['--payment','--params','--hook-params','--retry-params','--target'].some(k=>a[k]!==undefined))
+            throw new Error('Set routes and parameters in tests/network.json instead of passing generator overrides');
+          if(files.includes('ledger.json'))throw new Error('Select either network.json or ledger.json');
+          const {network,simulate}=await import('./payment-network.mjs');
+          const result=await simulate(network(data,build,names,!!a['--ledger']));
+          writeJSON(dest('network.json'),{plan:data,names,...result});
+          for(const t of result.trace)for(const r of t.runs)reached.add(r.name);
+          report.projectCases+=result.trace.length;
+          stage(label,'PASS',{file,cases:result.trace.length});
+        }else if(file==='ledger.json'){
           stage(label,'CONFIG',{file});
         }else if(multi&&(file==='context.json'||file==='routing.json')){
           if(file==='routing.json'&&!Array.isArray(data?.hooks))throw new Error('Expected hooks array for routing');
@@ -181,7 +192,9 @@ main(async()=>{
         else stage(label,'SKIPPED',{file,reason:'Unrecognized JSON format'});
       },file);
     }
-    if(emitters.length){
+    if(networkFile){
+      stage('generation','SKIPPED',{reason:'Using project payment network with WASM replay.'});
+    }else if(emitters.length){
       if(!asyncSupplied)await check('async',()=>{
         if(emitters.length>1)throw new Error('Provide tests/async-input.json with per-handler child IDs for multiple emitters.');
         const m=emitters[0],installation=installationSeeds(m,a['--hook-params']);
@@ -252,7 +265,7 @@ main(async()=>{
         try{
           const {projectLedger}=await import('./project-ledger.mjs');
           await projectLedger({project,out,build,modules,flags:a,wsl:wsl[1],invoke,status:report.ledger});
-          if(report.ledger.child)report.nativeSettlement='PASS';
+          if(report.ledger.child||report.ledger.emissions)report.nativeSettlement='PASS';
           stage('ledger','PASS',{cases:report.ledger.cases});
         }finally{
           if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
@@ -271,6 +284,7 @@ main(async()=>{
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
     ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
   if(report.ledger)lines.push('Isolated node  '+report.ledger.node+'  Deployment  '+report.deployment);
+  if(report.ledger?.scope==='LOCAL_NETWORK')lines.push('Accounts  '+report.ledger.accounts+'  Installations  '+report.ledger.installations+'  Emissions  '+report.ledger.emissions+'  Generations  '+report.ledger.generations+'  Callbacks  '+report.ledger.callbacks);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
   process.stderr.write(lines.join('\n')+'\n');
   print(report);

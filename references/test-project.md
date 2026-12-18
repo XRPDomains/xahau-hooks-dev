@@ -37,7 +37,7 @@ Missing compiler dependencies are installed from the skill lockfile with npm ci 
 | Multiple synchronous modules | [Generate cases](generate-chain.md). When local state reads and writes are present, try [prerequisite setup](prerequisites.md) and [ordered sequences](sequences.md) independently. |
 | WASM imports emit | Use [async testing](async-testing.md) with a supplied recipe or suite. Otherwise try a single emitter and an inferred Invoke or incoming Payment. Existing synchronous tests still run. |
 
-Start with --new minimal, owner-setting, contact-book, shared-state, multi-handler, workflow, pickup or auto-forward. Use a fresh directory for each starter. The pickup example has independent prerequisites. The workflow example has sequential ones.
+Start with --new minimal, owner-setting, contact-book, shared-state, multi-handler, workflow, pickup, auto-forward or [relay](payment-network.md). Use a fresh directory for each starter. The pickup example has independent prerequisites. The workflow example has sequential ones.
 
 ## Read the result
 

@@ -38,7 +38,12 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
   const explicit=path.join(project,'tests/ledger.json');
   let suite,plan;
   const emitters=modules.filter(m=>m.emits);
-  if(emitters.length){
+  const networkFile=path.join(out,'network.json');
+  const multiAccount=fs.existsSync(networkFile);
+  if(multiAccount){
+    status.source='tests/network.json';
+    fs.copyFileSync(networkFile,file('network.json'));
+  }else if(emitters.length){
     assert.ok(!fs.existsSync(explicit),'Explicit synchronous ledger cases cannot settle emissions');
     assert.ok(emitters.length===1&&fs.existsSync(path.join(out,'async/suite.json')),
       'Native emission requires the generated single-emitter timeline. Custom timelines remain offline.');
@@ -70,16 +75,18 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
     status.source=fs.existsSync(existing)?'tests/chain.json':'generation/chain.json';
     suite=jsonFile(fs.existsSync(existing)?existing:path.join(out,status.source));
   }
-  writeJSON(suiteFile,suite);
-  const checked=loadSuite(suiteFile,build,{native:true,allowSingle:true});
-  assert.deepEqual(checked.modules.map(m=>m.name),modules.map(m=>m.name),'Ledger suite differs from project handlers');
-  assert.ok(checked.cases.length<=100,'Use a native suite with 1..100 cases');
-  assert.ok(checked.modules.every(m=>checked.cases.some(c=>c.expected.runs.some(r=>r[0]===m.name))),
-    'Each installed handler needs a reachable case');
-  if(!plan){
-    const mock=await mockSuite(checked);
-    writeJSON(file('mock.json'),mock);
-    assert.equal(mock.result,'PASS','Native suite failed mock preflight');
+  if(!multiAccount){
+    writeJSON(suiteFile,suite);
+    const checked=loadSuite(suiteFile,build,{native:true,allowSingle:true});
+    assert.deepEqual(checked.modules.map(m=>m.name),modules.map(m=>m.name),'Ledger suite differs from project handlers');
+    assert.ok(checked.cases.length<=100,'Use a native suite with 1..100 cases');
+    assert.ok(checked.modules.every(m=>checked.cases.some(c=>c.expected.runs.some(r=>r[0]===m.name))),
+      'Each installed handler needs a reachable case');
+    if(!plan){
+      const mock=await mockSuite(checked);
+      writeJSON(file('mock.json'),mock);
+      assert.equal(mock.result,'PASS','Native suite failed mock preflight');
+    }
   }
   const ready=()=>dependencyReport(root,deploy).every(d=>d.available);
   if(!ready()){
@@ -94,18 +101,25 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
   try{
     await withStandalone(binary,wsl,status,key=>{
       invoke(process.execPath,[path.join(root,deploy,'probe-auto-forward-local.mjs'),'--node-key',key,
-        '--suite',suiteFile,'--build',build,'--out',receipts,...(plan?['--event',file('event.json')]:[])],file('submit.log'));
+        ...(multiAccount?['--network',file('network.json')]:['--suite',suiteFile]),'--build',build,'--out',receipts,...(plan?['--event',file('event.json')]:[])],file('submit.log'));
     });
   }finally{
     if(fs.existsSync(receipts)){
       const data=jsonFile(receipts);
       status.transactions=data.receipts.length;
-      const install=data.receipts[2];
+      const install=data.receipts.find(r=>r.receipt?.TransactionType==='SetHook');
       if(install?.receipt?.TransactionType==='SetHook'&&install.receipt.validated&&install.receipt.meta.TransactionResult==='tesSUCCESS')
         status.installHash=install.hash;
     }
   }
   const evidence=file('comparison.json');
+  if(multiAccount){
+    const {reviewNetwork}=await import('../assets/examples/deploy/probe-network.mjs');
+    const {result,replay}=await reviewNetwork(jsonFile(file('network.json')),build,jsonFile(receipts));
+    writeJSON(evidence,{...result,replay});
+    Object.assign(status,result);
+    return;
+  }
   if(plan){
     const data=jsonFile(receipts);
     assert.ok(data.result?.result==='PASS'&&data.result.finalStateMatches&&status.installHash);

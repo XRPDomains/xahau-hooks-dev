@@ -20,6 +20,7 @@ assets/examples/deploy/probe-chain.mjs
 assets/examples/deploy/probe-contact-upgrade.mjs
 assets/examples/deploy/probe-emission.mjs
 assets/examples/deploy/probe-names.mjs
+assets/examples/deploy/probe-network.mjs
 assets/examples/deploy/probe-suite.mjs
 assets/examples/deploy/project-contract.mjs
 assets/examples/deploy/read-issuer-state.mjs
@@ -41,6 +42,7 @@ assets/examples/prebuilt/minimal.provenance.json
 assets/examples/prebuilt/minimal.wasm
 assets/examples/prebuilt/README.md
 assets/examples/README.md
+assets/examples/relay.c
 assets/examples/safe-bytes.h
 assets/examples/safe-bytes.test.c
 assets/examples/uritoken-issuer.c
@@ -109,6 +111,7 @@ references/multi-handler.md
 references/multi-hook-testing.md
 references/names-chain.md
 references/offline-framework.md
+references/payment-network.md
 references/prerequisites.md
 references/read-write.md
 references/runtime.md
@@ -154,6 +157,7 @@ scripts/lint-source.mjs
 scripts/mock-hook.mjs
 scripts/multi-hook.mjs
 scripts/payment-header.mjs
+scripts/payment-network.mjs
 scripts/prepare-sethook.mjs
 scripts/prepare-setting.mjs
 scripts/prerequisites.mjs
@@ -196,6 +200,7 @@ tests/names-chain.test.mjs
 tests/names-sequence.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs
+tests/payment-network.test.mjs
 tests/prebuilt.test.mjs
 tests/prerequisites.test.mjs
 tests/regressions.test.mjs

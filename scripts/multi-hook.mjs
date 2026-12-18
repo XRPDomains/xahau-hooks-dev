@@ -37,6 +37,11 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
   if(observe&&native)throw new Error('Candidate observation is offline only');
   keys(suite,['version','hooks','cases','initialState','account','peer'],'suite');
   assert.equal(suite.version,1);
+  const {modules,buildResult}=loadModules(suite,file,build,{native,allowSingle});
+  return parseCases(suite,modules,buildResult,native,observe);
+}
+
+export function loadModules(suite,file,build,{native,allowSingle}){
   assert.ok(Array.isArray(suite.hooks)&&suite.hooks.length>=(allowSingle?1:2),'Need at least two hooks');
   const names=handlerNames(suite.hooks.map(h=>h.name));
   const standalone=build&&allowSingle&&names.length===1&&!fs.existsSync(path.join(build,'handlers.json'));
@@ -92,6 +97,10 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
     return {name:h.name,namespace,hookParameters,ids:ids.map(x=>x.id),mask,bytes,sha256:hash,
       hookHash:crypto.createHash('sha512').update(bytes).digest('hex').slice(0,64).toUpperCase()};
   });
+  return {modules,buildResult:batch?.result??(standalone?jsonFile(path.join(build,'evidence.json')).result:'EXTERNAL_PINNED')};
+}
+
+function parseCases(suite,modules,buildResult,native,observe){
   const initial=blankState(modules);
   if(suite.initialState!==undefined)assert.ok(suite.initialState&&typeof suite.initialState==='object'&&!Array.isArray(suite.initialState),'Invalid initialState');
   if(native){
@@ -165,7 +174,7 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
     }
     return {...c,active,typeId:type,params,rejected,expected:{runs,changes}};
   });
-  return {modules,cases,initial,account,peer,suiteSha256:digest(JSON.stringify(suite)),buildResult:batch?.result??(standalone?jsonFile(path.join(build,'evidence.json')).result:'EXTERNAL_PINNED')};
+  return {modules,cases,initial,account,peer,suiteSha256:digest(JSON.stringify(suite)),buildResult};
 }
 
 export function checkStep(c,runs,prior,state){

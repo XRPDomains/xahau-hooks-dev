@@ -43,6 +43,23 @@ function checkPort(port){
   });
 }
 
+// WSL can announce its listeners before loopback forwarding is ready on Windows.
+async function waitForForwarding(){
+  const deadline=Date.now()+15000;
+  while(Date.now()<deadline){
+    const connected=await new Promise(resolve=>{
+      const socket=net.createConnection({host:'127.0.0.1',port:18275});
+      function finish(ok){socket.destroy();resolve(ok);}
+      socket.setTimeout(1000,()=>finish(false));
+      socket.once('error',()=>finish(false));
+      socket.once('connect',()=>finish(true));
+    });
+    if(connected)return;
+    await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  throw new Error('WSL loopback port 18275 did not become reachable from Windows');
+}
+
 export async function withStandalone(binary,wsl,status,work){
   for(const port of [18274,18275])await checkPort(port);
   const linux=process.platform==='linux',windows=process.platform==='win32';
@@ -74,6 +91,7 @@ export async function withStandalone(binary,wsl,status,work){
   try{
     const info=await start;
     clearTimeout(timeout);
+    if(windows)await waitForForwarding();
     status.node='RUNNING';
     status.version=info.version;
     status.sha256=pin.sha256;

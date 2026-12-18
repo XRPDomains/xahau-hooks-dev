@@ -91,7 +91,7 @@ The [Unified Hook Testing Pipeline](references/test-project.md) selects a builde
 
 ## Twelfth iteration after issue 1
 
-[Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. Custom asynchronous recovery and multiple emitted children remain separate native work.
+[Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. [Payment networks](references/payment-network.md) extend this stage to multiple installations, sibling payments, later generations, callbacks and per-account state assertions. Native failure recovery remains open.
 
 ## Baseline before the next iteration
 
