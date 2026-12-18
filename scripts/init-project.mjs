@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state|workflow|pickup]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|auto-forward|multi-handler|shared-state|workflow|pickup]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,7 +16,7 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state','workflow','pickup'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler, shared-state, workflow or pickup template');
+  if(!['minimal','owner-setting','contact-book','auto-forward','multi-handler','shared-state','workflow','pickup'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, auto-forward, multi-handler, shared-state, workflow or pickup template');
   const examples=['shared-state','workflow','pickup'].includes(template)?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
@@ -185,6 +185,7 @@ main(() => {
       'Inspect report.json and compare chain.json with the intended contract. Keep the reviewed expectations fixed when testing a later build.', ''
     ].join('\n');
   }
+  files['README.md']+='\n## Build and test in one command\n\nFrom the project root with the skill installed locally, run `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --project .`. First use installs missing compiler and guard tools. Check summary.txt and report.json in the displayed run directory. No wallet or submission is involved.\n';
   fs.mkdirSync(out);
   for(const [relative,content] of Object.entries(files)){
     const destination=path.join(out,relative);fs.mkdirSync(path.dirname(destination),{recursive:true});

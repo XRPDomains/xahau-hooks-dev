@@ -1,0 +1,53 @@
+# Unified Hook Testing Pipeline
+
+From the skill directory, point the runner at an existing project.
+
+```sh
+node scripts/test-project.mjs --project ../my-project
+```
+
+To start without any files, choose a new directory. This one command creates a working example, builds the WASM, checks guard and runs the tests.
+
+```sh
+node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
+```
+
+On the next run omit --new. A project with the skill installed locally can use `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs` from the project root. Other agents can locate the script relative to SKILL.md. An agent can run the command for you.
+
+## First run
+
+Use Node 20.12 or newer, npm and g++ with C++17 support. On Windows install g++ inside Ubuntu on WSL. The runner uses the recorded distribution or Ubuntu by default. Set --wsl DISTRO for another distribution. Run only one initial setup per writable skill installation.
+
+Missing compiler dependencies are installed from the skill lockfile with npm ci and scripts disabled. Missing guard tools are built from pinned, checksum-verified sources. First setup needs network access. The runner does not install system packages, execute project npm scripts, sign, fund accounts or submit transactions.
+
+- Use --offline after setup to prevent downloads. Missing dependencies are reported.
+- Use --compile-only to request build and mock tests without guard. This mode reports COMPILED_AND_TESTED and guard NOT_RUN on success.
+- If guard setup fails, compilation and mock tests can still run. The default command exits unsuccessfully until guard is available. Review [environment setup](environment-setup.md) for recovery.
+
+## What runs
+
+| Detected input | Action |
+|---|---|
+| hook/config/handlers.json | Build the ordered list using hook/src/handlers/NAME.c, shared headers and hook/config/policies/NAME.json. Missing policies block the batch. |
+| Single source | Look for hook/src/hook.c, src/hook.c or hook.c in order. A unique C file directly in those three directories also works. Apply protocol/policy.json if present and report missing policy. |
+| tests/*.json | Replay recognized mock cases, chain suites and asynchronous suites before generation. Plain mock cases are for a single module. An async recipe without expected results is recorded separately. |
+| Single synchronous module | Try source-derived parameters and routes and replay observed outcomes, return codes and state. |
+| Multiple synchronous modules | [Generate cases](generate-chain.md). When local state reads and writes are present, try [prerequisite setup](prerequisites.md) and [ordered sequences](sequences.md) independently. |
+| WASM imports emit | Use [async testing](async-testing.md) with a supplied recipe or suite. Otherwise try a single emitter and an inferred Invoke or incoming Payment. Existing synchronous tests still run. |
+
+Start with --new minimal, owner-setting, contact-book, shared-state, multi-handler, workflow, pickup or auto-forward. Use a fresh directory for each starter. The pickup example has independent prerequisites. The workflow example has sequential ones.
+
+## Read the result
+
+The command prints progress and a summary on stderr and JSON on stdout. Open summary.txt in the displayed hook/build/test-* directory, then inspect report.json and individual stage logs. Use --out NEW_DIR to choose a fresh location. Runs preserve prior evidence and never replace project tests. Outputs may contain source code, test identities and state. Keep them private.
+
+- PASS means selected checks completed. OBSERVED cases reproduce the current code. Review business rules independently. Preserve approved tests in tests/ and keep them fixed across builds.
+- Project case totals count authored or previously saved assertions. Generated totals count main cases and async scenarios. Controls and callbacks are reported separately. Reached module counts indicate execution, not branch coverage.
+- NO_SETUP_FOUND and NO_SEQUENCE_FOUND describe bounded searches. An independent setup can succeed even when no adjacent chain exists. Exhausted budgets, a missing requested prerequisite or unreached modules cause INCOMPLETE.
+- FAIL or INCOMPLETE returns a nonzero exit status. A failed project assertion stays failed even if all generated observations replay. Inspect the named file and case in the summary. Guard, policy, lint and native settlement have separate statuses.
+
+## Adapt an existing project
+
+Use the project's canonical build for composed sources, custom SDKs or unsupported headers. Use --inline-helpers only for a reviewed batch configuration. Explicit routing in tests/routing.json takes priority over a chain suite's hooks. Without routing the generator estimates activation and assumes one namespace. For setup and sequence searches supply tests/context.json or an initial state in tests/chain.json.
+
+Use --params key=hex to seed transaction inputs. Use --target NAME for a specific prerequisite consumer. Tune --max-cases (default 32), --depth (3) and --budget (64). For a single Hook or emitter, --hook-params key=hex overrides inferred 20-byte installation values. Check the ABI before trusting any inferred input. Use --payment DROPS for incoming async Payment or --retry-params key=hex for a reviewed owner retry. Multiple emitters, special child fields and custom outcomes require tests/async-input.json or a frozen tests/async.json. No asynchronous settlement is inferred from a parent accept.

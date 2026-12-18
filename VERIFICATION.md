@@ -1,4 +1,12 @@
-# Verification for 1.7.0-rc.14
+# Verification for 1.7.0-rc.15
+
+The configured run passed 152 of 154 tests with two failures caused by a missing warning in the saved report. After moving the write after warning collection, all four pipeline tests passed on rerun. An installed Codex project passed guard, 16 existing contact tests and 18 generated cases from the project root.
+
+A clean copy in a path with spaces created a minimal project, installed compiler dependencies, built the pinned checker in WSL Ubuntu, passed guard and replayed three generated cases. Repeated owner-setting runs preserved separate evidence with six project cases and eight generated cases. A deliberately altered save outcome failed the pipeline with the file, case name and mismatched field even though generated cases still replayed.
+
+The three-handler template passed six existing and 24 generated cases. The pickup run prepared two independent prerequisites and reported no adjacent sequence. The forwarding starter selected the asynchronous runner and recorded six mock scenarios. All these trials used local artifacts. No deployment or live ledger settlement was performed.
+
+## Verification for 1.7.0-rc.14
 
 The configured suite passed 150/150 with zero skips. All four timeline tests passed again after adding callback fault coverage reporting.
 

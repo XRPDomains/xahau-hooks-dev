@@ -1,0 +1,255 @@
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {args,integer,jsonFile,main,print,writeJSON} from './lib.mjs';
+import {handlerNames,hashFile} from './handler-inputs.mjs';
+import {dependencyReport,npmCommand} from './doctor-lib.mjs';
+import {analyzeModule,installationSeeds,seedsFor,singleCases} from './project-cases.mjs';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const exists=fs.existsSync;
+const read=p=>exists(p)?jsonFile(p):null;
+const option=(k,v)=>v?[k,v]:[];
+function invoke(command,argv,log){
+  const p=spawnSync(command,argv,{cwd:root,shell:false,windowsHide:true,encoding:'utf8',timeout:600000,maxBuffer:32*1024*1024});
+  const details=[p.error?.message,p.stderr,p.stdout].filter(Boolean).join('\n');
+  if(log)fs.writeFileSync(log,details);
+  if(p.error||p.status!==0)throw new Error(details.trim().slice(0,700)||'Command failed');
+}
+const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
+
+main(async()=>{
+  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment'],
+    ['--offline','--compile-only','--inline-helpers','--help']);
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+    setup:'Installs missing pinned tools in the skill directory. No signing or ledger access.'});
+  const project=path.resolve(a['--project']??'.');
+  const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
+  if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
+  if(!fs.statSync(project).isDirectory())throw new Error('Expected project directory');
+  const local=(...p)=>path.join(project,...p);
+  const base=local('hook','build');
+  const out=a['--out']?path.resolve(a['--out']):path.join(base,'test-'+randomUUID());
+  fs.mkdirSync(path.dirname(out),{recursive:true});
+  fs.mkdirSync(out);
+  const dest=(...p)=>path.join(out,...p);
+  const report={project,out,scope:'LOCAL',deployment:'NOT_RUN',nativeSettlement:'NOT_RUN',
+    stages:[],warnings:[],projectCases:0,failedProjectCases:0,generatedCases:0,guard:'NOT_RUN',businessRules:'REVIEW_REQUIRED'};
+  const stage=(name,status,detail={})=>report.stages.push({name,status,...detail});
+  let current='discovery',failed=false,partial=false;
+  const run=(label,script,options)=>{
+    current=label;
+    process.stderr.write('[hook] '+label+'\n');
+    node(script,options,dest(label+'.log'));
+  };
+  async function check(name,work,file){
+    current=name;
+    try{await work();}
+    catch(error){
+      failed=true;
+      const details=read(dest(name+'.json'));
+      const rows=details?.cases??details?.results??[];
+      const failures=rows.filter(c=>c.assertions==='FAIL'||c.result==='FAIL');
+      if(file){
+        report.projectCases+=rows.length;
+        report.failedProjectCases+=failures.length;
+      }
+      const message=failures.length?failures.map(c=>c.name+' ['+(c.mismatches??[]).join(', ')+']').join(', '):error.message;
+      stage(name,'FAIL',{file,error:message,log:name+'.log'});
+    }
+  }
+  try{
+    const manifest=local('hook/config/handlers.json'),batch=exists(manifest);
+    const names=batch?handlerNames(jsonFile(manifest)):['main'];
+    const multi=names.length>1;
+    const src=local('hook/src');
+    let single=[local('hook/src/hook.c'),local('src/hook.c'),local('hook.c')].find(exists);
+    if(!batch&&!single){
+      const entries=[src,local('src'),project].filter(exists).flatMap(p=>fs.readdirSync(p,{withFileTypes:true})
+        .filter(e=>e.isFile()&&e.name.endsWith('.c')).map(e=>path.join(p,e.name)));
+      if(entries.length===1)single=entries[0];
+      else if(entries.length>1)throw new Error('Multiple C files. Provide hook.c or an ordered handler manifest.');
+    }
+    const source=name=>batch?path.join(src,'handlers',name+'.c'):single;
+    if(!batch&&!single)throw new Error('Expected hook/src/hook.c, src/hook.c, hook.c or hook/config/handlers.json');
+    for(const name of names)if(!exists(source(name)))throw new Error('Missing handler '+name);
+    report.kind=multi?'MULTI':'SINGLE';
+    report.handlers=names;
+    const limit=integer(Number(a['--max-cases']??32),1,100,'max cases');
+    if(a['--target']&&!names.includes(a['--target']))throw new Error('Target must be a manifest handler');
+    if(a['--inline-helpers']&&!batch)throw new Error('Inlining requires a handler manifest');
+    stage('discovery','PASS',{sources:names.map(source)});
+    current='compiler';
+    const compilerReady=()=>dependencyReport(root,'assets/toolchain').every(d=>d.available);
+    if(!compilerReady()){
+      if(a['--offline'])throw new Error('Compiler missing. Run once without --offline.');
+      const npm=npmCommand();
+      if(!npm)throw new Error('Install Node and npm first');
+      process.stderr.write('[hook] installing pinned compiler\n');
+      invoke(npm.command,[...npm.argv.slice(0,-1),'ci','--ignore-scripts','--no-audit','--no-fund','--prefix',path.join(root,'assets/toolchain')],dest('compiler.log'));
+      if(!compilerReady())throw new Error('Compiler dependencies unavailable after setup');
+    }
+    stage('compiler','PASS');
+    const guardDir=path.join(root,'build/guard'),proof=path.join(guardDir,'provenance.json'),checker=path.join(guardDir,'guard_checker');
+    let skip=!!a['--compile-only'];
+    const windows=process.platform==='win32';
+    if(!windows&&a['--wsl'])throw new Error('--wsl requires Windows Node');
+    const wsl=windows?['--wsl',a['--wsl']??read(proof)?.wsl??'Ubuntu']:[];
+    if(!skip&&(!exists(checker)||!exists(proof))){
+      try{
+        if(a['--offline'])throw new Error('Checker missing. Run once without --offline.');
+        run('guard-setup','setup-guard',['--out',guardDir,...wsl]);
+        stage('guard-setup','PASS');
+      }catch(error){
+        skip=true;failed=true;
+        stage('guard-setup','FAIL',{error:error.message});
+        report.warnings.push('Tests continue without guard. Check g++ and, on Windows, the WSL distribution.');
+      }
+    }
+    const build=dest('build'),policy=local('protocol/policy.json');
+    const flags=skip?['--compile-only']:wsl;
+    const buildArgs=batch?['--source',src,'--manifest',manifest,'--policies',local('hook/config/policies'),
+      ...(a['--inline-helpers']?['--inline-helpers']:[])]:['--source',single,...(exists(policy)?['--policy',policy]:[])];
+    try{run('build',batch?'build-handlers':'build-hook',[...buildArgs,'--out',build,...flags]);}
+    finally{
+      const evidence=read(path.join(build,batch?'handlers.json':'evidence.json'));
+      if(evidence){
+        report.artifacts=(batch?evidence.items:[{...evidence,name:'main'}]).map(({name,build,structure,guard,errors,findings,bytes})=>({name,build,structure,guard,errors,findings,bytes}));
+        for(const row of report.artifacts)if(row.findings)report.warnings.push(row.name+' has '+row.findings+' lint findings to review.');
+        report.guard=skip?'NOT_RUN':report.artifacts.every(m=>m.guard==='PASS')?'PASS':report.artifacts.some(m=>m.guard==='FAIL')?'FAIL':'NOT_RUN';
+      }
+    }
+    stage('build','PASS',{guard:report.guard});
+    if(!batch&&!exists(policy))report.warnings.push('No protocol/policy.json. Project import/export policy was not checked.');
+    const modules=names.map(name=>analyzeModule(name,source(name),path.join(build,batch?name:'','artifact/hook.cleaned.wasm')));
+    const emitters=modules.filter(m=>m.emits);
+    if(a['--target']&&(!multi||emitters.length||!modules.some(m=>m.imports.includes('state'))||!modules.some(m=>m.imports.includes('state_set')))){
+      partial=true;
+      report.warnings.push('Target preparation requires synchronous handlers with state reads and writes.');
+    }
+    report.modules=modules.map(m=>({name:m.name,wasm:m.wasm,sha256:hashFile(m.wasm),emit:m.emits,cbak:m.callback}));
+    const wasm=modules[0].wasm,asyncBuild=multi?['--build',build]:['--wasm',wasm];
+    const tests=local('tests'),files=exists(tests)?fs.readdirSync(tests).filter(f=>f.endsWith('.json')).sort():[];
+    let asyncSupplied=false,routing,context;
+    if(multi&&exists(path.join(tests,'context.json')))context=path.join(tests,'context.json');
+    if(multi&&exists(path.join(tests,'routing.json')))routing=path.join(tests,'routing.json');
+    const reached=new Set();
+    function observe(runs){for(const [name] of runs)reached.add(name);}
+    function asyncStats(folder,origin){
+      const r=jsonFile(path.join(folder,'report.json'));
+      for(const [i,s] of r.scenarios.entries()){
+        for(const t of jsonFile(path.join(folder,'trace-'+(i+1)+'.json')).trace)observe(t.runs);
+        if(s.unexercisedCallbackFaults.length)report.warnings.push('Callback fault not reached in '+s.name);
+      }
+      report[origin]+=r.scenarios.length;
+      return {scenarios:r.scenarios.length,children:r.scenarios.reduce((n,s)=>n+s.children,0),callbacks:r.scenarios.reduce((n,s)=>n+s.callbacks,0)};
+    }
+    for(const [i,file] of files.entries()){
+      const label='project-'+(i+1),input=path.join(tests,file),folder=dest(label);
+      await check(label,()=>{
+        const data=jsonFile(input);
+        if(multi&&(file==='context.json'||file==='routing.json')){
+          if(file==='routing.json'&&!Array.isArray(data?.hooks))throw new Error('Expected hooks array for routing');
+          stage(label,'CONFIG',{file});
+        }else if(Array.isArray(data?.scenarios)){
+          asyncSupplied=true;
+          const frozen=Object.hasOwn(data,'expected');
+          run(label,'test-async',[...asyncBuild,frozen?'--suite':'--record',input,'--out',folder]);
+          stage(label,frozen?'PASS':'OBSERVED',{file,...asyncStats(folder,frozen?'projectCases':'generatedCases')});
+        }else if(Array.isArray(data?.cases)&&data.hooks){
+          if(!multi)throw new Error('Chain suite requires multiple handlers');
+          if(!routing||file==='chain.json'&&path.basename(routing)!=='routing.json')routing=input;
+          if(!context&&file==='chain.json'&&(data.initialState||data.account||data.peer))context=input;
+          run(label,'test-chain',['--suite',input,'--build',build,'--out',folder+'.json']);
+          const r=jsonFile(folder+'.json');
+          for(const c of r.results)observe(c.runs);
+          report.projectCases+=r.results.length;
+          stage(label,'PASS',{file,cases:r.results.length});
+        }else if(Array.isArray(data?.cases)&&!multi){
+          run(label,'mock-hook',['--wasm',wasm,'--cases',input,'--out',folder+'.json','--timeout-ms','3000']);
+          reached.add(names[0]);
+          report.projectCases+=data.cases.length;
+          stage(label,'PASS',{file,cases:data.cases.length});
+        }else if(['chain.json','async.json','mock.json','async-input.json'].includes(file)||file.endsWith('.mock.json'))
+          throw new Error('Unrecognized test format in '+file);
+        else stage(label,'SKIPPED',{file,reason:'Unrecognized JSON format'});
+      },file);
+    }
+    if(emitters.length){
+      if(!asyncSupplied)await check('async',()=>{
+        if(emitters.length>1)throw new Error('Provide tests/async-input.json with per-handler child IDs for multiple emitters.');
+        const m=emitters[0],installation=installationSeeds(m,a['--hook-params']);
+        const {cases}=seedsFor(m,a['--params'],limit);
+        const payment=a['--payment']??(m.hints.triggers.includes('PAYMENT')?'1000000':undefined);
+        const seed=payment?a['--params']:Object.entries(cases[0]?.params??{}).map(([k,v])=>k+'='+v).join(',');
+        const folder=dest('async');
+        run('async','test-async',[...asyncBuild,'--generate',...(multi?['--emitter',m.name,...option('--routing',routing)]:[]),
+          ...option('--params',seed),...option('--hook-params',installation),...option('--payment',payment),
+          ...option('--retry-params',a['--retry-params']),'--out',folder]);
+        stage('async','OBSERVED',asyncStats(folder,'generatedCases'));
+      });
+      stage('generation','SKIPPED',{reason:'Emissions require timeline fixtures. Synchronous project suites still run.'});
+    }else{
+      if(!asyncSupplied)stage('async','NOT_APPLICABLE',{reason:'No emit import'});
+      if(multi&&a['--hook-params'])report.warnings.push('Synchronous multi-Hook generation uses transaction parameters. Supply hookParameters in project fixtures for installation values.');
+      if(!multi)await check('generation',async()=>{
+        const m=modules[0],generated=await singleCases(m,a['--params'],limit,installationSeeds(m,a['--hook-params']));
+        const input=dest('generated.json');
+        writeJSON(input,{cases:generated.cases});
+        run('generation','mock-hook',['--wasm',wasm,'--cases',input,'--out',dest('verification.json'),'--timeout-ms','3000']);
+        report.warnings.push(...generated.warnings);
+        report.generatedCases+=generated.cases.length;
+        reached.add(m.name);
+        stage('generation','OBSERVED',{cases:generated.cases.length});
+      });
+      else{
+        const common=['--project',project,'--build',build,'--max-cases',String(limit),...option('--routing',routing),...option('--params',a['--params'])];
+        const dependent=modules.some(m=>m.imports.includes('state'))&&modules.some(m=>m.imports.includes('state_set'));
+        for(const name of ['generation','prepare','sequence']){
+          const search=name!=='generation';
+          if(search&&!dependent){
+            stage(name,'NOT_APPLICABLE',{reason:'No local state producer and reader pair'});
+            continue;
+          }
+          await check(name,()=>{
+            const folder=dest(name);
+            const options=search?['--'+name,...option('--context',context),...option('--depth',a['--depth']),...option('--budget',a['--budget']),
+              ...(name==='prepare'?option('--target',a['--target']):[])]:[];
+            try{run(name,'generate-chain',[...common,...options,'--out',folder]);}
+            catch(error){
+              const r=read(path.join(folder,'report.json'));
+              if(!['NO_SETUP_FOUND','NO_SEQUENCE_FOUND'].includes(r?.result))throw error;
+              stage(name,r.result,{discovery:r.discovery});
+              if(r.discovery.exhausted||name==='prepare'&&a['--target'])partial=true;
+              return;
+            }
+            const r=jsonFile(path.join(folder,'report.json'));
+            for(const c of r.coverage)if(c.executions)reached.add(c.name);
+            report.generatedCases+=r.cases;
+            report.warnings.push(...r.warnings);
+            stage(name,'OBSERVED',{cases:r.cases,controls:r.controls??0,coverage:r.coverage,discovery:r.discovery});
+          });
+        }
+      }
+    }
+    report.unreached=names.filter(n=>!reached.has(n));
+    if(report.unreached.length||!report.generatedCases&&!report.projectCases)partial=true;
+    if(report.unreached.length)report.warnings.push('No completed test reached '+report.unreached.join(', '));
+    if(!multi)stage('dependencies','NOT_APPLICABLE',{reason:'Single module'});
+  }catch(error){
+    failed=true;
+    stage(current,'FAIL',{error:error.message});
+  }
+  report.warnings=[...new Set(report.warnings)];
+  report.result=failed?'FAIL':partial?'INCOMPLETE':a['--compile-only']?'COMPILED_AND_TESTED':'PASS';
+  if(!report.projectCases&&report.generatedCases)report.warnings.push('No project assertions were run. Review generated expectations before using them for regression tests.');
+  writeJSON(dest('report.json'),report);
+  const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
+    ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.cases&&s.cases+' cases',s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+  fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
+  process.stderr.write(lines.join('\n')+'\n');
+  print(report);
+  if(failed||partial)process.exitCode=1;
+});

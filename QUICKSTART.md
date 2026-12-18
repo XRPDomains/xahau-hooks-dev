@@ -1,4 +1,14 @@
-# First Hook: build, install, write and read back
+# First Hook
+
+From the skill directory with Node 20.12+, npm and g++ available, create and test your first project. Windows uses g++ in Ubuntu on WSL by default.
+
+```sh
+node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
+```
+
+First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
+
+## More testing options
 
 For a Hook with emit or cbak, follow the [offline timeline example](references/async-testing.md). It includes a working Payment input and retry parameters.
 
@@ -10,7 +20,9 @@ For two or more handlers on one account, [generate tests directly from C and the
 
 **Windows PowerShell / Cursor:** start with [First Hook on Windows](references/windows-first-hook.md). It gives a local build + guard milestone with explicit exit checks and no wallet requirement, then routes to the configured cache-based testnet workflow. The longer commands below use Bash syntax.
 
-This is the shortest reference path for a new developer. It uses a fresh **testnet** account and the small `owner-setting.c` example so there is real state to verify. Allow extra time for dependencies, faucet funding and ledger validation; “ten minutes” is not guaranteed. No network transactions were sent when this walkthrough was packaged.
+## Optional testnet walkthrough
+
+The following steps are separate from local testing. It uses a fresh **testnet** account and the small `owner-setting.c` example so there is real state to verify. Allow extra time for dependencies, faucet funding and ledger validation; “ten minutes” is not guaranteed. No network transactions were sent when this walkthrough was packaged.
 
 Commands below use a POSIX shell on Linux or inside Windows WSL. Prerequisites: Node.js 20+, npm, Git, `g++` (Linux/WSL checker), and an independently funded disposable testnet wallet. The npm compiler can also run on Windows/macOS; use a compatible Linux/WSL environment for this checker's verified route. See [toolchain setup](references/toolchain-setup.md).
 

@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.14"
+  version: "1.7.0-rc.15"
 ---
 
 # Xahau Hooks development
@@ -12,6 +12,8 @@ Work within the requested project and operation. Inspect its instructions, autho
 For a contact writer change with the same record layout, follow the [mixed-version rehearsal](references/contact-upgrade.md). Install compatible readers first. Keep the local build, isolated ledger rehearsal and offline receipt review separate. Never run the signing probe as part of a regular build.
 
 ## First priority for installation and local builds
+
+For a local project build and test, start with the [Unified Hook Testing Pipeline](references/test-project.md). Use `node scripts/test-project.mjs --project DIR` from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project's own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.
 
 For project skill installation, compiler setup, or a C to WASM build, follow [Agent build workflow](references/agent-build.md). Resolve scripts relative to this SKILL.md and project paths relative to the caller. Inspect the project's build entrypoint and handler list first. Use the existing build for composed sources or custom flags. For a standalone C entry use `scripts/build-hook.mjs` with `--source` or a named example. Run setup only when needed. Keep lint findings visible while reporting compilation, artifact policy and guard separately. Return the final WASM path, SHA-256, bytes, checker evidence and any unverified stages. A local build requires no account, seed or transaction.
 

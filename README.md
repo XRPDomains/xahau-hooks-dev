@@ -1,28 +1,24 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.14** [tests emitted transactions and callbacks](references/async-testing.md), [prepares state and account roles](references/prerequisites.md), discovers [dependent transaction sequences](references/sequences.md) and [generates test cases from Hook C and a manifest](references/generate-chain.md). It uses the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.15** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
-For a Hook that emits once on self-Invoke, run `node scripts/test-async.mjs --wasm build/hook.cleaned.wasm --generate --out build/events`. Review the recorded state changes and replay the frozen suite after edits. See [timeline inputs and receipt comparison](references/async-testing.md) for Payment, retry and multiple handlers.
+## Build and test with one command
 
-After compiler setup, try preparing data for a pickup that requires both stock and an assigned recipient.
-
-```sh
-node scripts/init-project.mjs --template pickup --name pickup --out ../pickup
-node scripts/generate-chain.mjs --prepare --target collect --project ../pickup --out ../trial-pickup
-```
-
-Inspect the two missing-step controls and the alternate sender. See [automatic prerequisites](references/prerequisites.md) for configuration and limits.
-
-Try the three-Hook order workflow after installing the compiler.
+From the extracted skill directory, run this for an existing project.
 
 ```sh
-node scripts/init-project.mjs --template workflow --name orders --out ../orders
-node scripts/generate-chain.mjs --sequence --project ../orders --out ../trial-orders
+node scripts/test-project.mjs --project ../my-project
 ```
 
-Review the discovered request, approval and dispatch steps alongside two controls that skip a prerequisite.
+Starting from scratch? This creates an editable example and runs its tests in one command.
 
-After compiler setup, run `node scripts/generate-chain.mjs --project ../levels --out ../trial` from the skill directory. Add `--source-only` for a compiler-free preview. Review observed expectations before saving a regression suite.
+```sh
+node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
+```
+
+Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by default. The first run downloads missing pinned build tools. No wallet or transaction is involved. Read summary.txt in the displayed output directory. Re-run without --new after editing the source.
+
+The pipeline selects [single and multi-Hook cases](references/generate-chain.md), [prerequisites](references/prerequisites.md), [sequences](references/sequences.md) and [asynchronous callbacks](references/async-testing.md) based on the project. Review generated expectations before adopting them as regression tests. See [setup and options](references/test-project.md), [verification](VERIFICATION.md) and the [roadmap](PLAN.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
 
