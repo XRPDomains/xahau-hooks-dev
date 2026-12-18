@@ -63,7 +63,14 @@ export function validateInterface(schema){
   }
   for(const [name,layout]of Object.entries(schema.state)){
     if(!layout||typeof layout!=='object'||Array.isArray(layout))throw new Error('Layout must be an object');
-    if(!validName(name)||!layout.key||Object.keys(layout).some(k=>!['key','fields'].includes(k)))throw new Error('Invalid state layout');fields(layout.fields);
+    if(!validName(name)||!layout.key||Object.keys(layout).some(k=>!['key','fields','readVersions'].includes(k)))throw new Error('Invalid state layout');fields(layout.fields);
+    if(layout.readVersions!==undefined){
+      const versions=layout.readVersions, first=layout.fields[0];
+      if(first?.type!=='uint8'||first.name!=='version'||!Number.isInteger(first.const)||
+         !Array.isArray(versions)||!versions.includes(first.const)||new Set(versions).size!==versions.length||
+         !versions.every(v=>Number.isInteger(v)&&v>=0&&v<=255))
+        throw new Error('readVersions requires unique byte versions including the leading version constant');
+    }
     const k=layout.key;
     if(k.kind==='fixed'){fromHex(k.hex,32);if(Object.keys(k).some(p=>!['kind','hex'].includes(p)))throw new Error('Unknown key option');}
     else if(k.kind==='prefix-text'){
@@ -86,7 +93,14 @@ export function createInterface(input){
       if(op.route==='self'&&destination!==undefined)throw new Error('Self-Invoke omits Destination');if(op.route==='destination'){decodeAccount(destination);if(destination===account)throw new Error('Destination must differ from Account');}
       return {TransactionType:'Invoke',Account:account,NetworkID:networkId,...(op.route==='destination'?{Destination:destination}:{}),HookParameters:this.encodeParameters(operation,values)};},
     encodeState(name,values){const data=encodeFields(own(schema.state,name).fields,values);if(data.length>256)throw new Error('State exceeds example limit 256');return data.toString('hex').toUpperCase();},
-    decodeState(name,value){if(fromHex(value).length>256)throw new Error('State exceeds example limit 256');return decodeFields(own(schema.state,name).fields,value);},
+    decodeState(name,value){
+      const bytes=fromHex(value),layout=own(schema.state,name);
+      if(bytes.length>256)throw new Error('State exceeds example limit 256');
+      if(!layout.readVersions)return decodeFields(layout.fields,value);
+      if(!layout.readVersions.includes(bytes[0]))throw new Error('Unsupported state version');
+      const [version,...rest]=layout.fields;
+      return decodeFields([{...version,const:bytes[0]},...rest],value);
+    },
     stateKey(name,values={}){const k=own(schema.state,name).key;if(k.kind==='fixed')return k.hex.toUpperCase();const prefix=fromHex(k.prefixHex);
       if(k.kind==='sha512half')return crypto.createHash('sha512').update(Buffer.concat([prefix,encodeFields(k.fields,values)])).digest().subarray(0,32).toString('hex').toUpperCase();
       const text=values[k.field];if(typeof text!=='string'||text.includes('\0'))throw new Error('Key text must be a string without NUL');const label=Buffer.from(text);if(!label.length||label.length>k.maxBytes||new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(label)!==text)throw new Error('Invalid/oversized key text');const key=Buffer.alloc(32);prefix.copy(key);label.copy(key,prefix.length);return key.toString('hex').toUpperCase();}

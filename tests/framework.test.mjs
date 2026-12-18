@@ -14,6 +14,42 @@ import {exposeProbeMemory} from '../assets/toolchain/wasm-probe.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const schema=JSON.parse(fs.readFileSync(path.join(root,'assets/contact-book.interface.json'))),client=createInterface(schema);
 const address='rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh',account='B5F762798A53D543A014CAF8B297CFF8F2F937E8';
+test('same-layout reader accepts explicit versions and only writes its current version',()=>{
+  const next=structuredClone(schema);
+  const layout=next.state.contact;
+  layout.fields[0].const=2;
+  layout.readVersions=[1,2];
+  const reader=createInterface(next);
+  for(const version of [1,2])
+    assert.deepEqual(reader.decodeState('contact','0'+version+account),{version,account:address});
+  assert.equal(reader.encodeState('contact',{account:address}),'02'+account);
+  assert.throws(()=>reader.encodeState('contact',{version:1,account:address}));
+  assert.throws(()=>client.decodeState('contact','02'+account));
+  for(const hex of ['','03'+account,'02'+account+'00','01'+account.slice(2)])
+    assert.throws(()=>reader.decodeState('contact',hex));
+  for(const bad of [[],[1],[1,2,2],[2,256],[2,-1],[2,'1'],null]){
+    layout.readVersions=bad;
+    assert.throws(()=>createInterface(next),/readVersions/);
+  }
+  layout.readVersions=[1,2];
+  layout.fields.reverse();
+  assert.throws(()=>createInterface(next),/readVersions/);
+});
+test('generated mixed-version reader preserves strict decoding and write policy',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'reader-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const next=structuredClone(schema),out=path.join(dir,'client.mjs'),input=path.join(dir,'v2.json');
+  next.state.contact.fields[0].const=2;
+  next.state.contact.readVersions=[1,2];
+  fs.writeFileSync(input,JSON.stringify(next));
+  const result=run('scripts/generate-client.mjs','--schema',input,'--out',out);
+  assert.equal(result.status,0,result.stderr);
+  const {client:reader}=await import(pathToFileURL(out));
+  assert.equal(reader.decodeState('contact','01'+account).version,1);
+  assert.equal(reader.decodeState('contact','02'+account).version,2);
+  assert.throws(()=>reader.decodeState('contact','03'+account));
+  assert.equal(reader.encodeState('contact',{account:address}),'02'+account);
+});
 const run=(script,...args)=>spawnSync(process.execPath,[path.join(root,script),...args],{encoding:'utf8',timeout:60000,cwd:root});
 test('classic AccountID codec matches known genesis vector and rejects checksum corruption',()=>{
   assert.equal(decodeAccount(address).toString('hex').toUpperCase(),account);assert.equal(encodeAccount(Buffer.from(account,'hex')),address);

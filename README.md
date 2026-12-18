@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.5** adds an editable contact book with 16 stateful tests. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.6** adds a [mixed-version contact upgrade](references/contact-upgrade.md) with local builds, isolated node testing and offline receipt checks. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
 

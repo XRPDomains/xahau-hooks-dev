@@ -6,11 +6,11 @@ import {args,required,main,print} from '../../../scripts/lib.mjs';
 
 // Optional native integration test. No configurable remote endpoint or cached secrets.
 main(async()=>{
-  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--out'],['--help']);
-  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
+  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--out'],['--help']);
+  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
   const out=required(a['--out'],'--out');
   if(fs.existsSync(out))throw new Error('Evidence exists; choose a fresh path');
-  if(!!a['--wasm']===!!a['--chain-dir'])throw new Error('Select one --wasm or --chain-dir');
+  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir']].filter(Boolean).length!==1)throw new Error('Select one local probe');
   const wasm=a['--wasm']?fs.readFileSync(a['--wasm']):null;
   const client=new Client('ws://127.0.0.1:18275');
   const receipts=[];
@@ -39,6 +39,12 @@ main(async()=>{
       fs.writeFileSync(out,JSON.stringify({scope:'LOCAL_STANDALONE_IN_PROGRESS',receipts},null,2)+'\n','utf8');
       assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,'tesSUCCESS');
       return receipt;
+    }
+    if(a['--upgrade-dir']){
+      const {probeContactUpgrade}=await import('./probe-contact-upgrade.mjs');
+      const verified=await probeContactUpgrade({client,root,owner,submit,receipts,info,dir:a['--upgrade-dir']});
+      fs.writeFileSync(out,JSON.stringify(verified,null,2)+'\n','utf8');
+      return print({result:'PASS',scope:verified.scope,out});
     }
     if(a['--chain-dir']){
       const {probeChain}=await import('./probe-chain.mjs');

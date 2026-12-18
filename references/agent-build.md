@@ -54,7 +54,7 @@ The maximum UTF-8 name uses 14 copies of é (28 bytes). Run `node .agents/skills
 
 ### Rehearse a contact writer change offline
 
-With compiler dependencies installed, run `node --test tests/contact-project.test.mjs` from the skill directory. Check for zero skips. The last test builds two distinct writers in a temporary project. It transfers the last v1 mock snapshot to the second writer. A directed Invoke and a failed replacement must leave all three records unchanged. A valid write changes only Alice to version 02. The synthetic writer is confined to the test. The example reader still accepts only version 01. Before a real change, define how readers handle both versions and test an isolated ledger upgrade with active namespaces and handlers.
+With compiler dependencies installed, run `node --test tests/contact-project.test.mjs` from the skill directory. Check for zero skips. The last test builds two distinct writers in a temporary project. It transfers the last v1 mock snapshot to the second writer. A directed Invoke and a failed replacement must leave all three records unchanged. A valid write changes only Alice to version 02. The synthetic writer is confined to the test. The original example reader accepts only version 01. For a compatible reader and an isolated node test see the [mixed-version rehearsal](contact-upgrade.md). Before a real change, define how readers handle both versions and test an isolated ledger upgrade with active namespaces and handlers.
 
 ## Lessons from real builds
 

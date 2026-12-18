@@ -1,4 +1,10 @@
-# Verification for 1.7.0-rc.5
+# Verification for 1.7.0-rc.6
+
+The configured suite passed 113 tests with zero skips including version validation and a generated standalone reader. The [contact upgrade](references/contact-upgrade.md) used xahaud 2026.10.13-release+4119, SHA-256 `1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a`, on disposable network 2133900 with HooksUpdate2 configured. The node was stopped after testing.
+
+Both contact modules passed 16 cases each, policy and guard (813 bytes and 1807 instructions each). The v1 SHA-256 matches rc.5. The v2 SHA-256 is `3836d84e50822c2faea2347e01025e2977cb0345809755e7b4634af51f830489`. Eight transactions validated successfully. Snapshots at ledgers 8, 9 and 10 had three unchanged v1 records. Ledger 11 changed Alice only. Slot zero retained its hash and both writers used the same contact namespace. A separate offline check accepted the receipts and rejected a copy with Bob's final state changed to 00. No public network or pending callback behavior was tested.
+
+## Earlier 1.7.0-rc.5 evidence
 
 The configured Windows suite passed 110/110 before adding the final migration case. After adding it, the focused build and contact suites passed 7/7 with no skips. The mock transferred three prior keys to a distinct writer. Only the intended record changed after a successful write. The reader remains version 01 only. This does not establish ledger migration readiness.
 

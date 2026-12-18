@@ -16,6 +16,7 @@ assets/examples/deploy/package.json
 assets/examples/deploy/prepare-issuer.mjs
 assets/examples/deploy/probe-auto-forward-local.mjs
 assets/examples/deploy/probe-chain.mjs
+assets/examples/deploy/probe-contact-upgrade.mjs
 assets/examples/deploy/project-contract.mjs
 assets/examples/deploy/read-issuer-state.mjs
 assets/examples/deploy/read-state-websocket.mjs
@@ -81,6 +82,7 @@ references/build-diagnostics.md
 references/build.md
 references/c-essentials.md
 references/compatibility.md
+references/contact-upgrade.md
 references/deployment.md
 references/emit.md
 references/environment-setup.md
@@ -98,9 +100,11 @@ references/toolchain-setup.md
 references/windows-first-hook.md
 scripts/account-codec.mjs
 scripts/agent-pipeline.mjs
+scripts/build-contact-upgrade.mjs
 scripts/build-diagnostics.mjs
 scripts/build-hook.mjs
 scripts/build-hooks.mjs
+scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
 scripts/contact-cases.mjs

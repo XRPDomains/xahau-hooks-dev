@@ -47,6 +47,12 @@ The [contact-book project](README.md#build-a-contact-book) extends steps 4–7 w
 
 A separate [mock rehearsal](tests/contact-project.test.mjs) feeds the old writer's state to a synthetic new writer. Next define mixed-version reader behavior and rehearse a compatible update on an isolated node, checking handler order, namespaces and readback before any public action. The remaining independent-host matrix and native pending callback scenarios are still open.
 
+## Third iteration after issue 1
+
+The [mixed-version rehearsal](references/contact-upgrade.md) passed on an isolated node. It preserved the first slot, replaced the second, kept the contact namespace and changed exactly one record. Readers must accept both versions before the first version 02 write. This is a same-layout upgrade only.
+
+Next prioritize build feedback for a project with multiple dependent handlers. Check shared-header changes, build order and per-handler policies with a repeatable example. Independent Linux, macOS and Docker runs remain open. Track asynchronous callback recovery separately from the contact rehearsal.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

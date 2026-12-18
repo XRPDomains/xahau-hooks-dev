@@ -2,12 +2,14 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.5"
+  version: "1.7.0-rc.6"
 ---
 
 # Xahau Hooks development
 
 Work within the requested project and operation. Inspect its instructions, authoritative protocol, source, tests, build pipeline, and deployment evidence first. Preserve the user's authorized scope: using this skill does not authorize a network deployment, signing, source rewrite, or external publication.
+
+For a contact writer change with the same record layout, follow the [mixed-version rehearsal](references/contact-upgrade.md). Install compatible readers first. Keep the local build, isolated ledger rehearsal and offline receipt review separate. Never run the signing probe as part of a regular build.
 
 ## First priority for installation and local builds
 
