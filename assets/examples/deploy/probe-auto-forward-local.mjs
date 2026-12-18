@@ -6,12 +6,14 @@ import {args,required,main,print} from '../../../scripts/lib.mjs';
 
 // Optional native integration test. No configurable remote endpoint or cached secrets.
 main(async()=>{
-  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--names-dir','--fixture-dir','--out'],['--help']);
-  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR | --names-dir HANDLER_DIR --fixture-dir FIXTURE_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
+  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--upgrade-dir','--names-dir','--fixture-dir','--suite','--build','--out'],['--help']);
+  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR | --upgrade-dir BUILD_DIR | --names-dir HANDLER_DIR --fixture-dir FIXTURE_DIR | --suite FILE --build DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
   const out=required(a['--out'],'--out');
   if(fs.existsSync(out))throw new Error('Evidence exists; choose a fresh path');
-  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir'],a['--names-dir']].filter(Boolean).length!==1)throw new Error('Select one local probe');
+  if([a['--wasm'],a['--chain-dir'],a['--upgrade-dir'],a['--names-dir'],a['--suite']].filter(Boolean).length!==1)throw new Error('Select one local probe');
   if(!!a['--names-dir']!==!!a['--fixture-dir'])throw new Error('Use --names-dir and --fixture-dir together');
+  if(!!a['--suite']!==!!a['--build'])throw new Error('Use --suite and --build together');
+  const suite=a['--suite']?(await import('../../../scripts/multi-hook.mjs')).loadSuite(a['--suite'],a['--build'],{native:true}):null;
   const wasm=a['--wasm']?fs.readFileSync(a['--wasm']):null;
   const client=new Client('ws://127.0.0.1:18275');
   const receipts=[];
@@ -24,7 +26,7 @@ main(async()=>{
     assert.equal(root.classicAddress,'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh');
     const owner=Wallet.generate(),savings=Wallet.generate();
     async function submit(wallet,tx,expected='tesSUCCESS'){
-      assert.ok(expected==='tesSUCCESS'||(a['--names-dir']&&tx.TransactionType==='Invoke'&&expected==='tecHOOK_REJECTED'));
+      assert.ok(expected==='tesSUCCESS'||((suite||(a['--names-dir']&&tx.TransactionType==='Invoke'))&&expected==='tecHOOK_REJECTED'));
       const prepared=await client.autofill({...tx,Account:wallet.classicAddress,NetworkID:2133900,Fee:'0'});
       prepared.SigningPubKey='';
       const fee=(await client.request({command:'fee',tx_blob:encode(prepared)})).result.drops.base_fee;
@@ -41,6 +43,10 @@ main(async()=>{
       fs.writeFileSync(out,JSON.stringify({scope:'LOCAL_STANDALONE_IN_PROGRESS',receipts},null,2)+'\n','utf8');
       assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,expected);
       return receipt;
+    }
+    if(suite){
+      const {probeSuite}=await import('./probe-suite.mjs');
+      return print(await probeSuite({suite,client,root,owner,user:savings,submit,receipts,out}));
     }
     if(a['--names-dir']){
       const {probeNames}=await import('./probe-names.mjs');

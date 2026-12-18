@@ -1,5 +1,7 @@
 # First Hook: build, install, write and read back
 
+For two or more handlers on one account, start with the [shared-state template and test-chain runner](references/multi-hook-testing.md). The default multi-Hook workflow runs offline without a wallet.
+
 **Windows PowerShell / Cursor:** start with [First Hook on Windows](references/windows-first-hook.md). It gives a local build + guard milestone with explicit exit checks and no wallet requirement, then routes to the configured cache-based testnet workflow. The longer commands below use Bash syntax.
 
 This is the shortest reference path for a new developer. It uses a fresh **testnet** account and the small `owner-setting.c` example so there is real state to verify. Allow extra time for dependencies, faucet funding and ledger validation; “ten minutes” is not guaranteed. No network transactions were sent when this walkthrough was packaged.

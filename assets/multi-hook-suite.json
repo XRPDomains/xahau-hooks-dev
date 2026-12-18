@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "hooks": [
+    {
+      "name": "minimal",
+      "namespace": "4444444444444444444444444444444444444444444444444444444444444444",
+      "types": [
+        "Invoke",
+        "Payment"
+      ]
+    },
+    {
+      "name": "owner-setting",
+      "namespace": "4343434343434343434343434343434343434343434343434343434343434343",
+      "types": [
+        "Invoke"
+      ]
+    },
+    {
+      "name": "contact-book",
+      "namespace": "4343434343434343434343434343434343434343434343434343434343434343",
+      "types": [
+        "Invoke"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "save both",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "0102030405060708",
+        "op": "01",
+        "name": "616c696365",
+        "addr": "abababababababababababababababababababab"
+      },
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ],
+          [
+            "owner-setting",
+            "accept",
+            "0"
+          ],
+          [
+            "contact-book",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": [
+          [
+            "owner-setting",
+            "0000000000000000000000000000000000000000000000000000000000000001",
+            "010102030405060708"
+          ],
+          [
+            "contact-book",
+            "43544354616c6963650000000000000000000000000000000000000000000000",
+            "01abababababababababababababababababababab"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rollback earlier write",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "ffffffffffffffff",
+        "op": "01",
+        "name": "616c696365",
+        "addr": "01"
+      },
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ],
+          [
+            "owner-setting",
+            "accept",
+            "0"
+          ],
+          [
+            "contact-book",
+            "rollback",
+            "3ed"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "stop before contacts",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "01",
+        "op": "01",
+        "name": "616c696365",
+        "addr": "abababababababababababababababababababab"
+      },
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ],
+          [
+            "owner-setting",
+            "rollback",
+            "3eb"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "incoming passes through",
+      "type": "Invoke",
+      "route": "incoming",
+      "params": {
+        "setting": "0102030405060708",
+        "op": "01",
+        "name": "616c696365",
+        "addr": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      },
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ],
+          [
+            "owner-setting",
+            "accept",
+            "0"
+          ],
+          [
+            "contact-book",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "payment selects minimal",
+      "type": "Payment",
+      "route": "incoming",
+      "amount": "1000",
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "update only contact",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "0102030405060708",
+        "op": "01",
+        "name": "616c696365",
+        "addr": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+      },
+      "expect": {
+        "runs": [
+          [
+            "minimal",
+            "accept",
+            "0"
+          ],
+          [
+            "owner-setting",
+            "accept",
+            "0"
+          ],
+          [
+            "contact-book",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": [
+          [
+            "contact-book",
+            "43544354616c6963650000000000000000000000000000000000000000000000",
+            "01cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+          ]
+        ]
+      }
+    }
+  ]
+}

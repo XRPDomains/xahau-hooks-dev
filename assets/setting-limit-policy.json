@@ -1,0 +1,25 @@
+{
+  "maxBytes": 2048,
+  "allowedImports": [
+    "env._g:function",
+    "env.accept:function",
+    "env.rollback:function",
+    "env.otxn_type:function",
+    "env.otxn_field:function",
+    "env.state:function"
+  ],
+  "requiredImports": [
+    "env._g:function",
+    "env.accept:function",
+    "env.rollback:function",
+    "env.otxn_type:function",
+    "env.otxn_field:function",
+    "env.state:function"
+  ],
+  "allowedExports": [
+    "hook:function"
+  ],
+  "requiredExports": [
+    "hook:function"
+  ]
+}

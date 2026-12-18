@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "hooks": [
+    {
+      "name": "writer",
+      "namespace": "7171717171717171717171717171717171717171717171717171717171717171",
+      "types": [
+        "Invoke"
+      ]
+    },
+    {
+      "name": "limit",
+      "namespace": "7171717171717171717171717171717171717171717171717171717171717171",
+      "types": [
+        "Invoke"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "create",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "0000000000000003"
+      },
+      "expect": {
+        "runs": [
+          [
+            "writer",
+            "accept",
+            "0"
+          ],
+          [
+            "limit",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": [
+          [
+            "writer",
+            "0000000000000000000000000000000000000000000000000000000000000001",
+            "010000000000000003"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "reject higher level",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "000000000000000a"
+      },
+      "expect": {
+        "runs": [
+          [
+            "writer",
+            "accept",
+            "0"
+          ],
+          [
+            "limit",
+            "rollback",
+            "44e"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "verify previous level",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "0000000000000003"
+      },
+      "expect": {
+        "runs": [
+          [
+            "writer",
+            "accept",
+            "0"
+          ],
+          [
+            "limit",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": []
+      }
+    },
+    {
+      "name": "allow boundary",
+      "type": "Invoke",
+      "route": "self",
+      "params": {
+        "setting": "0000000000000009"
+      },
+      "expect": {
+        "runs": [
+          [
+            "writer",
+            "accept",
+            "0"
+          ],
+          [
+            "limit",
+            "accept",
+            "0"
+          ]
+        ],
+        "changes": [
+          [
+            "writer",
+            "0000000000000000000000000000000000000000000000000000000000000001",
+            "010000000000000009"
+          ]
+        ]
+      }
+    }
+  ]
+}

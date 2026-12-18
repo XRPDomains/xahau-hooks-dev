@@ -1,8 +1,12 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.8** adds [ten-handler routing and rollback tests](references/names-chain.md) on a disposable standalone account and a separate offline receipt reviewer. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.9** adds the [Multi-Hook Testing Framework](references/multi-hook-testing.md) for JSON-driven mock tests, local ledger execution and offline comparisons. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
+
+## Test multiple Hooks on one account
+
+Start with `node scripts/init-project.mjs --template shared-state --name levels --out ../levels`. The writer and the limit handler share a key. A rejection by the second handler must discard the first write. Follow the [build, test and compare instructions](references/multi-hook-testing.md) to run the same suite against both WASM mocks and saved standalone evidence. Use the [XahauName adapter](references/names-chain.md) for the project-specific URIToken scenario.
 
 ## Build several Hooks
 

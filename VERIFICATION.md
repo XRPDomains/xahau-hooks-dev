@@ -1,4 +1,16 @@
-# Verification for 1.7.0-rc.8
+# Verification for 1.7.0-rc.9
+
+The configured suite passed 123/123 with zero skips. The [generic framework](references/multi-hook-testing.md) exercised three standalone accounts on a local xahaud 2026.10.13-release+4119 ledger configured like rc.8. The node was stopped after testing. All eleven case traces matched mock execution, observed state changes and final snapshots. The generic suites use teaching modules. The ten-handler project adapter has separate evidence below.
+
+| Suite | Cases | Observations |
+|---|---:|---|
+| Three handlers | 6 | Two successful shared writes, late and early rejection, directed pass-through, Payment selection and a single-record update across ledgers 12–17. |
+| Writer and limit | 4 | Read a pending write, reject level 10 with 44e, preserve level 3 and accept 9 across ledgers 22–25. |
+| Separate namespaces | 1 | At ledger 30 the limit handler could not see the pending record and rejected with 44d. Both namespaces remained empty. |
+
+The initial read of an uncreated namespace returned namespaceNotFound. The reader now resolves only that specific response to empty state at the requested ledger. The offline regression tests reject mutations to execution order, installation order, validation, ledger index, receipt count and state. No public network or asynchronous settlement was tested.
+
+## Earlier 1.7.0-rc.8 evidence
 
 The configured suite passed 120/120 tests with zero skips. The offline regression accepted the recorded run and rejected six changed copies covering state, execution order, rejection code, namespace, unvalidated results and missing Payment execution.
 

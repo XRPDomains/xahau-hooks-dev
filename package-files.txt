@@ -18,6 +18,7 @@ assets/examples/deploy/probe-auto-forward-local.mjs
 assets/examples/deploy/probe-chain.mjs
 assets/examples/deploy/probe-contact-upgrade.mjs
 assets/examples/deploy/probe-names.mjs
+assets/examples/deploy/probe-suite.mjs
 assets/examples/deploy/project-contract.mjs
 assets/examples/deploy/read-issuer-state.mjs
 assets/examples/deploy/read-state-websocket.mjs
@@ -50,6 +51,7 @@ assets/explorer-abi/contact-book.check.json
 assets/explorer-abi/contact-book.metadata.json
 assets/issued-token-issuer-artifact-policy.json
 assets/minimal-artifact-policy.json
+assets/multi-hook-suite.json
 assets/name-chain-fixture.c
 assets/name-chain-policy.json
 assets/owner-setting-artifact-policy.json
@@ -59,6 +61,9 @@ assets/owner-upgrade.mock.json
 assets/project-contract.md
 assets/README.md
 assets/report-template.md
+assets/setting-limit-policy.json
+assets/setting-limit-suite.json
+assets/setting-limit.c
 assets/state-layout.example.json
 assets/toolchain/compile.mjs
 assets/toolchain/Dockerfile
@@ -96,6 +101,7 @@ references/funding-and-fees.md
 references/hookon.md
 references/issuer-examples.md
 references/multi-handler.md
+references/multi-hook-testing.md
 references/names-chain.md
 references/offline-framework.md
 references/read-write.md
@@ -134,6 +140,7 @@ scripts/layout.mjs
 scripts/lib.mjs
 scripts/lint-source.mjs
 scripts/mock-hook.mjs
+scripts/multi-hook.mjs
 scripts/payment-header.mjs
 scripts/prepare-sethook.mjs
 scripts/prepare-setting.mjs
@@ -145,6 +152,7 @@ scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
 scripts/source-lint.mjs
 scripts/summarize-tx.mjs
+scripts/test-chain.mjs
 scripts/transaction.mjs
 scripts/validate-package.mjs
 scripts/wsl-path.mjs
@@ -160,6 +168,7 @@ tests/framework.test.mjs
 tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
+tests/multi-hook.test.mjs
 tests/names-chain.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs

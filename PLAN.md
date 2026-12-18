@@ -65,6 +65,10 @@ The [ten-handler rehearsal](references/names-chain.md) covered activation, order
 
 Next make successful and rejected execution traces easier to specify for a different project's manifest. Keep the named XahauName cases as a regression suite. Separate token lifecycle and asynchronous recovery from this synchronous chain test.
 
+## Sixth iteration after issue 1
+
+The [Multi-Hook Testing Framework](references/multi-hook-testing.md) uses the same suite for local mock execution, standalone execution and offline comparison. The shared-state and multi-handler projects exercise shared writes, namespace isolation, routing and rollback. The dedicated XahauName adapter still handles its native token setup. Next evaluate explicit per-handler parameters and project-specific setup fixtures without weakening isolation or evidence checks.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

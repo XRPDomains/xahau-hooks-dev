@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
   const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler]',
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting|contact-book|multi-handler|shared-state]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -16,8 +16,8 @@ main(() => {
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
   const template=a['--template']??'minimal';
-  if(!['minimal','owner-setting','contact-book','multi-handler'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book or multi-handler template');
-  const examples=template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
+  if(!['minimal','owner-setting','contact-book','multi-handler','shared-state'].includes(template))throw new Error('Expected minimal, owner-setting, contact-book, multi-handler or shared-state template');
+  const examples=template==='shared-state'?[]:template==='multi-handler'?['minimal','owner-setting','contact-book']:[template];
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
     '.gitignore':'hook/build/\nnode_modules/\n.env\n.env.*\n*.seed\n*.pem\n',
@@ -42,7 +42,18 @@ main(() => {
       files['protocol/policy.json']=policy;
     }
   }
+  if(template==='shared-state'){
+    const asset=file=>fs.readFileSync(path.join(root,'assets',file),'utf8');
+    files['hook/config/handlers.json']='["writer","limit"]\n';
+    files['hook/src/handlers/writer.c']=asset('examples/owner-setting.c');
+    files['hook/config/policies/writer.json']=asset('owner-setting-artifact-policy.json');
+    files['hook/src/handlers/limit.c']=asset('setting-limit.c');
+    files['hook/config/policies/limit.json']=asset('setting-limit-policy.json');
+    files['tests/chain.json']=asset('setting-limit-suite.json');
+    files['README.md']+='\nWriter stores eight bytes. Limit reads the same key and rejects levels above nine in the last byte. Keep both handlers in the same namespace and in manifest order.\n';
+  }
   if(template==='multi-handler'){
+    files['tests/chain.json']=fs.readFileSync(path.join(root,'assets/multi-hook-suite.json'),'utf8');
     files['hook/config/handlers.json']=JSON.stringify(examples,null,2)+'\n';
     files['hook/src/common.h']='#include "hookapi.h"\n';
     files['hook/src/owner.h']='#include "common.h"\n#define ROUTING_ERROR 1007\n';
@@ -89,6 +100,17 @@ main(() => {
       '', 'Windows Node with Ubuntu WSL', '', '```sh', build+' --setup --wsl Ubuntu --out hook/build/first', '```',
       '', 'Linux or Node inside WSL', '', '```sh', build+' --setup --out hook/build/first', '```',
       '', 'First setup downloads dependencies and builds the checker. For a repeat omit --setup and choose a fresh output directory. Inspect evidence.json and mock.json there.', ''
+    ].join('\n');
+  }
+  if(files['tests/chain.json']){
+    files['README.md']+=[
+      '', '## Local multi-Hook test', '',
+      'After installing the skill and setting up its compiler and checker, use these commands from the project root. Omit --wsl Ubuntu with Linux Node. Use new output paths on each run.',
+      '', '```sh',
+      'node .agents/skills/xahau-hooks-dev/scripts/build-handlers.mjs --source hook/src --manifest hook/config/handlers.json --policies hook/config/policies --wsl Ubuntu --out hook/build/suite',
+      'node .agents/skills/xahau-hooks-dev/scripts/test-chain.mjs --suite tests/chain.json --build hook/build/suite --out hook/build/mock.json',
+      '```', '',
+      'The offline runner checks execution order, return codes and exact state changes. For isolated node checks see references/multi-hook-testing.md in the installed skill.', ''
     ].join('\n');
   }
   fs.mkdirSync(out);
