@@ -1,8 +1,37 @@
 # Xahau Hooks Development
 
-A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Version **1.6.1**, fixing native-compatible guard return values in mocks and byte-exact schema constant checks.
+A reusable Agent Skill for designing, writing, building, reviewing, debugging, and operating C/WASM Hooks on Xahau. Use it with **Claude Code, Cursor, Codex**, or **Grok/another agent with local-file and terminal access**. Candidate **1.7.0-rc.3** adds project installation, local and ordered builds, and offline compatibility checks. See the [roadmap](PLAN.md), [batch workflow](references/batch-build.md) and [verification record](VERIFICATION.md).
 
 It includes direct on-chain reads and transaction-based writes, beginner C guidance, small source examples, diagnostic tools, and evidence templates. It does **not** implement an application SDK, wallet adapter, indexer, or a universal deployment client.
+
+## Start with an editable Hook
+
+For an owner-only eight-byte setting, run these from the checkout. The project must be new. Windows Node uses Ubuntu WSL for the checker. On Linux or inside WSL omit `--wsl Ubuntu`.
+
+```sh
+node scripts/init-project.mjs --out ../my-hook --name my-hook --template owner-setting
+node scripts/install-skill.mjs --agent codex --project ../my-hook
+cd ../my-hook
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --setup --wsl Ubuntu --out build/first
+node .agents/skills/xahau-hooks-dev/scripts/mock-hook.mjs --wasm build/first/artifact/hook.cleaned.wasm --cases tests/owner.json
+```
+
+Edit `hook/src/hook.c` to change behavior. On subsequent builds omit `--setup`, choose a fresh output directory and point the tests to that new WASM. Keep the example assertions and policy aligned with any intentional changes. [Build diagnostics](references/build-diagnostics.md) explain compiler locations and checker evidence.
+
+## Install the skill and build a Hook
+
+From this checkout with Node 20+, install into an existing project. Select `codex`, `claude` or `cursor`. The installer refuses to overwrite a previous copy.
+
+```sh
+node scripts/install-skill.mjs --agent codex --project "../my-project"
+cd "../my-project"
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --example minimal --setup --wsl Ubuntu
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --wsl Ubuntu
+```
+
+These commands use Windows Node and Ubuntu WSL with g++. On Linux or inside WSL omit `--wsl Ubuntu`. To build without a checker replace that option with `--compile-only` on both commands. The second build needs your own C file. See [agent build workflow](references/agent-build.md) for other agents, supported examples, project-specific builds and troubleshooting.
+
+For older examples using PREPARE_PAYMENT_SIMPLE or PREPARE_PAYMENT_SIMPLE_TRUSTLINE, add `--legacy-payment` to a local build. The first matching build downloads a pinned macro.h, verifies its SHA-256 and caches it locally. This changes the header profile for matching entries. See [compatibility and native checks](references/batch-build.md) before using the results.
 
 ## Quick start for Grok and other file-based agents
 

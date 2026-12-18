@@ -84,9 +84,9 @@ test('project Invoke rejects unrelated writes and binds successful execution to 
   for(const input of [{...tx(),Fee:'1'},{...tx(),NetworkID:21337},{...tx(),TransactionType:'Payment'},{...tx(),Destination:'wrong'},{...tx(),HookParameters:[...tx().HookParameters,tx().HookParameters[0]]}])assert.throws(()=>validateProjectInvoke(input,account));
   const duplicate=tx();duplicate.HookParameters[1]=duplicate.HookParameters[0];assert.throws(()=>validateProjectInvoke(duplicate,account));
   const url=tx();url.HookParameters[2].HookParameter.HookParameterValue=Buffer.from('javascript:alert(1)').toString('hex');assert.throws(()=>validateProjectInvoke(url,account));
-  const receipt={validated:true,meta:{TransactionResult:'tesSUCCESS',HookExecutions:[{HookExecution:{HookAccount:account,HookHash:hash,HookReturnCode:'0000000000000000'}}]}};
+  const receipt={validated:true,meta:{TransactionResult:'tesSUCCESS',HookExecutions:[{HookExecution:{HookResult:3,HookAccount:account,HookHash:hash,HookReturnCode:'0000000000000000'}}]}};
   assert.doesNotThrow(()=>assertProjectExecution(receipt,account,hash));
-  for(const r of [{...receipt,validated:false},{...receipt,meta:{TransactionResult:'tesSUCCESS'}},{...receipt,meta:{...receipt.meta,HookExecutions:[{HookExecution:{HookAccount:account,HookHash:hash,HookReturnCode:'1'}}]}}])assert.throws(()=>assertProjectExecution(r,account,hash));
+  for(const r of [{...receipt,validated:false},{...receipt,meta:{TransactionResult:'tesSUCCESS'}},{...receipt,meta:{...receipt.meta,HookExecutions:[{HookExecution:{HookResult:3,HookAccount:account,HookHash:hash,HookReturnCode:'1'}}]}}])assert.throws(()=>assertProjectExecution(r,account,hash));
   assert.throws(()=>assertProjectExecution(receipt,'wrong',hash));assert.throws(()=>assertProjectExecution(receipt,account,'CD'.repeat(32)));
 });
 const require=createRequire(path.join(root,'assets/examples/deploy/package.json'));

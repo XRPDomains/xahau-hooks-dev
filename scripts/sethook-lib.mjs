@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
 import {hex,integer} from './lib.mjs';
 import {validateActivation} from './hookon-lib.mjs';
+export function checkInstallation(hooks, wasm) {
+  const expected=crypto.createHash('sha512').update(wasm).digest('hex').slice(0,64).toUpperCase();
+  const hashes=(hooks??[]).flatMap(o=>o.Hooks??[]).flatMap(h=>h.Hook?.HookHash?[h.Hook.HookHash]:[]);
+  if(hashes.length!==1 || hashes[0].toUpperCase()!==expected)throw new Error('Installed HookHash differs from reviewed WASM or inventory is incomplete');
+  return expected;
+}
 export function firstInstall({wasm,evidence,account,namespace,hookOn,networkId}) {
   if(!Buffer.isBuffer(wasm) || !WebAssembly.validate(wasm))throw new Error('Invalid WASM');
   const digest=crypto.createHash('sha256').update(wasm).digest('hex');

@@ -29,6 +29,6 @@ export function assertProjectExecution(receipt, expectedAccount, expectedHash){
   const executions=receipt.meta.HookExecutions;
   if(!Array.isArray(executions)||!executions.some(row=>{
     const e=row.HookExecution;
-    return e?.HookAccount===expectedAccount&&e.HookHash?.toUpperCase()===expectedHash.toUpperCase()&&/^[0-9a-fA-F]{1,16}$/.test(e.HookReturnCode??'')&&BigInt('0x'+e.HookReturnCode)===0n;
+    return e?.HookResult===3&&e.HookAccount===expectedAccount&&e.HookHash?.toUpperCase()===expectedHash.toUpperCase()&&/^[0-9a-fA-F]{1,16}$/.test(e.HookReturnCode??'')&&BigInt('0x'+e.HookReturnCode)===0n;
   }))throw new Error('Expected successful hook execution for account and hash is missing; inspect journal and read state');
 }

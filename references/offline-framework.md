@@ -19,7 +19,7 @@ The contact Hook accepts owner self-Invoke only. `op=01`, `name` is 1..28 non-NU
 
 ## Mock fixture contract
 
-Use `{ "initialState": { "HEX32_KEY": "HEX_VALUE" }, "cases": [...] }`. Each case has `name`, `fixture`, and optional `expect` containing exact top-level result values. See [the runnable fixture](../assets/contact-book.mock.json). Expectations use lowercase hex for state and 16 lowercase hex digits for return codes. Missing expectations still execute the case; an unhandled trap fails the CLI.
+Use `{ "initialState": { "HEX32_KEY": "HEX_VALUE" }, "cases": [...] }`. Each case has `name`, `fixture`, and optional `expect` containing exact top-level result values. See [the runnable fixture](../assets/contact-book.mock.json). Expectations use lowercase hex for state and 16 lowercase hex digits for return codes. Each case needs a nonempty expect object. Missing assertions and traps fail the CLI.
 
 Fixture fields:
 
@@ -32,9 +32,12 @@ Fixture fields:
 | `entry`, `argument` | `hook` (default) or `cbak`, uint32 argument; callback reason is explicit fixture data |
 | `metadata` | SField -> hex for `meta_slot`/`slot_subfield`; TransactionResult is `1048579` |
 | `preparedHex`, `emittedId` | Required explicit prepare/emit adapter outputs; no native serialization, fee or emission acceptance is simulated |
+| `accountFlags` | AccountID hex20 mapped to unsigned 32-bit flags. Only KEYLET_ACCOUNT, explicit numbered slots and sfFlags are modeled. |
+| `children` | One object per emit attempt with hex32 id, detailsHex (116 bytes, or 138 with callback), feeDrops decimal string, optional expectedHex or negative error. These are fixture values. |
+| `fix20261005` | Default true for the pinned XFL probe. Set false to use the older exponent error code. |
 | `faults` | API -> `{at: 1, code: -4}`; fail a selected call. Terminal/guard injection is refused |
 
-Supported APIs are enumerated in [mock-worker.mjs](../assets/toolchain/mock-worker.mjs). Unknown imports fail initialization. Byte copies enforce bounds; memory is capped (default 64 pages), state is isolated and capped at 256 bytes/value, guards are counted, and execution timeout terminates the worker including infinite WASM loops. State uses one local namespace; foreign state, chains, grants, reserves, fees, signatures, XFL arithmetic and consensus are unsupported. Weak invocation is explicitly refused. Calling `cbak` checks its C branches with an accept/rollback overlay; it **does not establish native weak callback semantics**.
+Supported APIs are enumerated in [mock-worker.mjs](../assets/toolchain/mock-worker.mjs). Unknown imports fail initialization. Byte copies enforce bounds; memory is capped (default 64 pages), state is isolated and capped at 256 bytes/value, guards are counted, and execution timeout terminates the worker including infinite WASM loops. State uses one local namespace; foreign state, chains, grants, ledger reserves, fee calculation, signatures and consensus are unsupported. The XFL subset includes float_set, float_int and float_sto for issued sfAmount with a 3- or 20-byte currency and a 20-byte issuer. Native and headerless serialization are outside this adapter. The [corpus probes](batch-build.md) exercise explicit Remit and AccountRoot fixtures. Weak invocation is explicitly refused. Calling `cbak` checks its C branches with an accept/rollback overlay; it **does not establish native weak callback semantics**.
 
 Successful `_g` calls return integer 1, matching the pinned node contract, so guards used in boolean conditions execute their loop bodies. The invocation count includes the final condition check; exceeding the budget rolls back with GUARD_VIOLATION. `tests/regressions.test.mjs` checks both success and overflow with a compiler-free WASM fixture.
 

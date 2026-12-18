@@ -84,6 +84,8 @@ test('shared mock executes production C contact and emitted lifecycle with rollb
     const params=client.encodeParameters('set',{name:'alice',addr:address}).map(p=>({name:p.HookParameter.HookParameterName,value:p.HookParameter.HookParameterValue}));
     const base={hookAccount:account,fields:{524289:account},parameters:params};
     await t.test('generated params -> C -> schema-decoded state; unauthorized and write fault preserve state',async()=>{
+      const other=await contact.run({...base,fields:{...base.fields,524291:'11'.repeat(20)}});
+      assert.deepEqual(other.state,{});assert.equal(other.calls.state_set,undefined);
       const saved=await contact.run(base),key=client.stateKey('contact',{name:'alice'}).toLowerCase();assert.equal(saved.outcome,'accept');assert.deepEqual(client.decodeState('contact',saved.state[key]),{version:1,account:address});
       for(const bad of [{...base,fields:{524289:'11'.repeat(20)}},{...base,faults:{state_set:{code:-4}}},{...base,parameters:params.slice(0,2)}]){const r=await contact.run(bad);assert.equal(r.outcome,'rollback');assert.deepEqual(r.state,saved.state);}
       assert.equal(saved.guards.find(g=>g.id===2).visits,21);
@@ -105,8 +107,14 @@ test('shared mock executes production C contact and emitted lifecycle with rollb
       const retry={...pay,type:99,fields:{524289:owner},parameters:[{name:'6F70',value:'7265747279'}],emittedId:'EF'.repeat(32)};
       assert.equal((await forward.run({...retry,fields:{524289:sender}})).outcome,'rollback');
       const p=await forward.run(retry);assert.equal(Buffer.from(p.state[key],'hex')[62],2);assert.equal((await forward.run(retry)).outcome,'rollback');
+      const stale=await forward.run({entry:'cbak',txId:child,metadata:{1048579:'00'}});
+      assert.deepEqual(stale.state,p.state);
       const expired=await forward.run({entry:'cbak',argument:1,txId:retry.emittedId});assert.equal(Buffer.from(expired.state[key],'hex')[1],3);
-      await forward.run(retry);await forward.run({entry:'cbak',argument:1,txId:retry.emittedId});assert.equal((await forward.run(retry)).outcome,'rollback');
+      const finalRetry={...retry,emittedId:'AA'.repeat(32)};
+      const pending=await forward.run(finalRetry);
+      const late=await forward.run({entry:'cbak',argument:1,txId:retry.emittedId});
+      assert.deepEqual(late.state,pending.state);
+      await forward.run({entry:'cbak',argument:1,txId:finalRetry.emittedId});assert.equal((await forward.run(retry)).outcome,'rollback');
     });
     await t.test('unsupported imports, excessive memory and timeout fail closed',async()=>{
       const unknown=Buffer.from(contactWasm);const at=unknown.indexOf(Buffer.from('state_set'));unknown.write('other_api',at);await assert.rejects(()=>createMockRuntime(unknown,{timeoutMs:3000}),/Unsupported mock import/);

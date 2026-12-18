@@ -8,6 +8,10 @@ int64_t hook(uint32_t context)
     if (otxn_type() != ttINVOKE)
         return accept((uint32_t)"pass", 4, 0);
 
+    uint8_t destination[20];
+    int64_t routing = otxn_field((uint32_t)destination, 20, sfDestination);
+    if (routing == 20) return accept(0, 0, 0);
+    if (routing != DOESNT_EXIST) return rollback(0, 0, 1007);
     uint8_t account[20], sender[20];
     if (hook_account((uint32_t)account, 20) != 20 ||
         otxn_field((uint32_t)sender, 20, sfAccount) != 20)

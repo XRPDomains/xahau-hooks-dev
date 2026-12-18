@@ -130,10 +130,19 @@ test('issuer C production builds and mocked WASM policy/error branches',{skip:!c
       const amount=(value='10',currency='TST',owner=issuer)=>{
         const data=Buffer.from(xahau.encode({Amount:{currency,issuer:owner,value}}).slice(2),'hex');account.copy(data,28);return data;
       };
-      reset();fields[field.URI]=Buffer.from('ipfs://x');fields[field.Amount]=amount();assert.equal(execute().accepted,true);
+      reset();fields[field.URI]=Buffer.from('\x08ipfs://x');fields[field.Amount]=amount();assert.equal(execute().accepted,true);
       if(kind==='uritoken'){
-        fields[field.URI]=Buffer.from('https://x');assert.equal(execute().code,2004n);
-        fields[field.URI]=Buffer.from('ipfs://x');fields[field.Flags]=Buffer.from([0,0,0,1]);assert.equal(execute().code,2006n);
+        for(const len of [8,191,192,193,199,200,201]){
+          const prefix=Buffer.from(len<=192?[len]:[193,len-193]);
+          fields[field.URI]=Buffer.concat([prefix,Buffer.from('ipfs://'+'x'.repeat(len-7))]);
+          assert.equal(execute().accepted,len<=200);
+        }
+        for(const prefix of [[7],[9],[193,0],[194,0],[255]]){
+          fields[field.URI]=Buffer.concat([Buffer.from(prefix),Buffer.from('ipfs://x')]);
+          assert.equal(execute().code,2003n);
+        }
+        fields[field.URI]=Buffer.from('\x09https://x');assert.equal(execute().code,2004n);
+        fields[field.URI]=Buffer.from('\x08ipfs://x');fields[field.Flags]=Buffer.from([0,0,0,1]);assert.equal(execute().code,2006n);
         fields[field.Flags]=-4;assert.equal(execute().code,2005n);
         delete fields[field.Flags];fields[field.URI]=Buffer.alloc(201);assert.equal(execute().code,2003n);
       }else{

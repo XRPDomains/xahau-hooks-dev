@@ -19,7 +19,7 @@ For first installation on a fresh issuer account, use the [unsigned SetHook prep
 
 ## URIToken issuer
 
-[uritoken-issuer.c](../assets/examples/uritoken-issuer.c) checks only mints originating from the Hook account: URI must be 8..200 bytes starting with `ipfs://`, and no transaction-specific mint flags are permitted. The common canonical signature flag is accepted. The initial example therefore does not opt into issuer burn authority. Other transaction types/minters pass; later sale/burn policy is not implemented by this Hook.
+[uritoken-issuer.c](../assets/examples/uritoken-issuer.c) checks only mints originating from the Hook account: the URI payload must be 8..200 bytes starting with `ipfs://` after decoding the serialized VL prefix (one byte through 192, two bytes for 193..200), and no transaction-specific mint flags are permitted. The common canonical signature flag is accepted. The initial example therefore does not opt into issuer burn authority. Other transaction types/minters pass; later sale/burn policy is not implemented by this Hook.
 
 The sample URI is illustrative. The prefix check neither validates an IPFS CID nor fetches/verifies content availability.
 

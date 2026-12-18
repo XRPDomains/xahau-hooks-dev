@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import {Client,encode} from 'xahau';
 import {loadWallet} from './wallet.mjs';
 import {args,required,jsonFile,main,print,hex} from '../../../scripts/lib.mjs';
-import {validateFirstInstall,validateSettingInvoke} from '../../../scripts/sethook-lib.mjs';
+import {checkInstallation,validateFirstInstall,validateSettingInvoke} from '../../../scripts/sethook-lib.mjs';
 
 // Intentionally limited to first install or the owner-setting example on testnet.
 main(async()=>{
@@ -64,9 +64,13 @@ main(async()=>{
       if(receipt.result.validated!==true)continue;
       fs.writeFileSync(journal,JSON.stringify({...record,stage:'VALIDATED',receipt:receipt.result},null,2)+'\n');
       if(receipt.result.meta?.TransactionResult!=='tesSUCCESS')throw new Error('Transaction validated with a non-success result; see journal');
-      if(!install && !(receipt.result.meta?.HookExecutions??[]).some(row=>row.HookExecution?.HookHash===expectedHookHash && BigInt('0x'+row.HookExecution.HookReturnCode)===0n))throw new Error('Expected successful hook execution is missing; inspect journal and state');
+      if(!install && !(receipt.result.meta?.HookExecutions??[]).some(row=>row.HookExecution?.HookResult===3 && row.HookExecution.HookAccount===tx.Account && row.HookExecution.HookHash===expectedHookHash && BigInt('0x'+row.HookExecution.HookReturnCode)===0n))throw new Error('Expected successful hook execution is missing; inspect journal and state');
       const installed=(await client.request({command:'account_objects',account:tx.Account,type:'hook',ledger_index:'validated'})).result;
       fs.writeFileSync(journal,JSON.stringify({...record,stage:'VALIDATED',receipt:receipt.result,installedHooks:installed.account_objects},null,2)+'\n');
+      if(install){
+        if(installed.marker || installed.validated===false)throw new Error('Incomplete installation readback');
+        checkInstallation(installed.account_objects,Buffer.from(tx.Hooks[0].Hook.CreateCode,'hex'));
+      }
       print({stage:'VALIDATED_REVIEW_READBACK',hash:signed.hash,installedHooks:installed.account_objects});return;
     }
     throw new Error('Validation wait ended with unknown outcome; use journal hash to recover, do not submit again blindly');

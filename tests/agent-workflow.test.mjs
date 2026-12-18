@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,7 +57,7 @@ function mockedClient({network=21338,fee='10',engine='tesSUCCESS',lookupError=fa
       if(q.command==='account_info')return {result:{validated:true,account_data:{Account:q.account,Balance:'100000000'}}};
       if(q.command==='account_objects')return {result:{account_objects:[{Hooks:[{Hook:{HookHash:hash}}]}]}};
       if(q.command==='fee')return {result:{drops:{base_fee:fee}}};
-      if(q.command==='tx'){if(lookupError)throw {data:{error:'disconnected'}};return {result:{validated:true,ledger_index:10,meta:{TransactionResult:'tesSUCCESS',HookExecutions:[{HookExecution:{HookAccount:account,HookHash:hash,HookReturnCode:returnCode}}]}}};}
+      if(q.command==='tx'){if(lookupError)throw {data:{error:'disconnected'}};return {result:{validated:true,ledger_index:10,meta:{TransactionResult:'tesSUCCESS',HookExecutions:[{HookExecution:{HookResult:3,HookAccount:account,HookHash:hash,HookReturnCode:returnCode}}]}}};}
       throw new Error('Unexpected RPC');
     },
     autofill:async input=>({...input,Sequence:1,LastLedgerSequence:50}),
@@ -118,10 +119,10 @@ test('pipeline stops on lint finding with evidence and refuses reuse before any 
 });
 
 let compiler=false;try{createRequire(path.join(root,'assets/toolchain/package.json')).resolve('hooks-compiler');compiler=true;}catch{}
-test('pipeline installs, smoke-checks and reads state using disposable keys and a local mock ledger only',{skip:!xahau||!compiler||!fs.existsSync(path.join(root,'build/guard/guard_checker'))},async()=>{
+for(const mismatch of [false,true])test(mismatch?'pipeline stops before Invoke when installed bytes have a different HookHash':'pipeline installs, smoke-checks and reads state using disposable keys and a local mock ledger only',{skip:!xahau||!compiler||!fs.existsSync(path.join(root,'build/guard/guard_checker'))},async()=>{
   const {WebSocketServer}=require('ws'),server=new WebSocketServer({host:'127.0.0.1',port:0});await new Promise(r=>server.once('listening',r));
   const dir=temporary(),work=path.join(dir,'run'),cache=path.join(dir,'testnet-wallet.json'),config=path.join(dir,'network.json');
-  const wallet=xahau.Wallet.generate('ecdsa-secp256k1'),receipts=new Map();let submitted=0;
+  const wallet=xahau.Wallet.generate('ecdsa-secp256k1'),receipts=new Map();let submitted=0,installedHash;
   fs.writeFileSync(cache,JSON.stringify({networkId:21338,address:wallet.classicAddress,seed:wallet.seed,funding:'VALIDATED'}),{mode:0o600});
   fs.writeFileSync(config,JSON.stringify({networkId:21338,websocket:`ws://127.0.0.1:${server.address().port}`}));
   server.on('connection',socket=>socket.on('message',bytes=>{
@@ -129,12 +130,13 @@ test('pipeline installs, smoke-checks and reads state using disposable keys and 
     if(q.command==='server_info')result={info:{network_id:21338,build_version:'2026.10.13'}};
     else if(q.command==='account_info')result={validated:true,account_data:{Account:wallet.classicAddress,Balance:'100000000',OwnerCount:0,Sequence:submitted+1}};
     else if(q.command==='server_state')result={state:{validated_ledger:{reserve_base:1000000,reserve_inc:200000}}};
-    else if(q.command==='account_objects')result={account_objects:submitted?[{Hooks:[{Hook:{HookHash:hash}}]}]:[]};
+    else if(q.command==='account_objects')result={account_objects:submitted?[{Hooks:[{Hook:{HookHash:installedHash}}]}]:[]};
     else if(q.command==='fee')result={drops:{base_fee:'10'}};
     else if(q.command==='ledger')result={validated:true,ledger_hash:hash,ledger_index:101};
     else if(q.command==='submit'){
       ++submitted;const transaction=xahau.decode(q.tx_blob),txHash=xahau.hashes.hashSignedTx(q.tx_blob);
-      receipts.set(txHash,{...transaction,hash:txHash,validated:true,ledger_index:101,meta:{TransactionResult:'tesSUCCESS',HookExecutions:transaction.TransactionType==='Invoke'?[{HookExecution:{HookAccount:wallet.classicAddress,HookHash:hash,HookReturnCode:'0000000000000000'}}]:[]}});
+      if(transaction.TransactionType==='SetHook')installedHash=mismatch?hash:crypto.createHash('sha512').update(Buffer.from(transaction.Hooks[0].Hook.CreateCode,'hex')).digest('hex').slice(0,64).toUpperCase();
+      receipts.set(txHash,{...transaction,hash:txHash,validated:true,ledger_index:101,meta:{TransactionResult:'tesSUCCESS',HookExecutions:transaction.TransactionType==='Invoke'?[{HookExecution:{HookResult:3,HookAccount:wallet.classicAddress,HookHash:installedHash,HookReturnCode:'0000000000000000'}}]:[]}});
       result={engine_result:'tesSUCCESS'};
     }else if(q.command==='tx')result=receipts.get(q.transaction);
     else if(q.command==='account_namespace')result={validated:true,ledger_hash:hash,ledger_index:101,namespace_entries:[{LedgerEntryType:'HookState',HookStateKey:'0'.repeat(63)+'1',HookStateData:'01000000000000002A'}]};
@@ -143,7 +145,15 @@ test('pipeline installs, smoke-checks and reads state using disposable keys and 
   }));
   try{
     const args=[path.join(root,'scripts/agent-pipeline.mjs'),'--source',path.join(root,'assets/examples/owner-setting.c'),'--policy',path.join(root,'assets/owner-setting-artifact-policy.json'),'--guard',path.join(root,'build/guard/guard_checker'),...(process.platform==='win32'?['--wsl','Ubuntu']:[]),'--work',work,'--testnet','--submit','--config',config,'--contract',path.join(root,'assets/owner-setting-pipeline.json'),'--wallet-cache',cache,'--max-fee-drops','1000'];
-    const r=await promisify(execFile)(process.execPath,args,{cwd:os.tmpdir(),timeout:60000,env:{...process.env,XAHAU_TESTNET_SEED:''}});
+    const invoke=()=>promisify(execFile)(process.execPath,args,{cwd:os.tmpdir(),timeout:90000,env:{...process.env,XAHAU_TESTNET_SEED:''}});
+    if(mismatch){
+      await assert.rejects(invoke,/Pipeline install failed/);
+      assert.equal(submitted,1);
+      assert.equal(jsonFile(path.join(work,'evidence.json')).stages.smoke,'NOT_RUN');
+      assert.match(fs.readFileSync(path.join(work,'install.log'),'utf8'),/Installed HookHash differs/);
+      return;
+    }
+    const r=await invoke();
     assert.equal(JSON.parse(r.stdout).result,'VERIFIED_PROJECT_POSTCONDITIONS');assert.equal(submitted,2);
     const evidence=jsonFile(path.join(work,'evidence.json'));assert.equal(evidence.stages.readback.result,'PASS');assert.equal(evidence.stages.install.result,'PASS');
     assert.equal(JSON.stringify(evidence).includes(wallet.seed),false);assert.equal(r.stdout.includes(wallet.seed),false);

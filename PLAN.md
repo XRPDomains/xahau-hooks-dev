@@ -1,0 +1,42 @@
+# Xahau Hooks development roadmap
+
+The goal is an agent that helps a first-time developer describe, build and verify a Hook and can maintain an existing project without discarding its conventions or ledger state. Keep the [verification record](VERIFICATION.md) separate from proposed work. Candidate versions describe code under test. Only an explicit release publishes a version.
+
+## Step 1 · Verify and report issue 1
+
+The [original feedback](https://github.com/XRPDomains/xahau-hooks-dev/issues/1) covers eight areas. Use the following evidence before updating the reporter. Leave the issue open for independent review.
+
+| Request | Delivered scope | Reproduction or boundary |
+|---|---|---|
+| XFL | float_set and float_int with exact integer operations, exponent amendment selection and error returns | [Native vectors and regression cases](tests/issue-one.test.mjs). Only issued sfAmount is supported by the additional [float_sto adapter](assets/toolchain/mock-xfl.mjs). |
+| Remit | Explicit etxn_details and etxn_fee_base fixtures, distinct child IDs and immediate emission failures | [Worked example](references/batch-build.md#worked-remit-example-and-recovery). Fees are supplied, not calculated. The [native recovery probe](references/auto-forward.md) exercises Payment, not Remit. |
+| Account flags | KEYLET_ACCOUNT, explicit slots and integer sfFlags | [Corpus scenarios](scripts/check-corpus.mjs) test clear and high-bit flags. Other keylet types are out of scope. |
+| URI | Decode serialized length and check payload size and prefix | [Issuer tests](tests/issuer-examples.test.mjs) and [standalone chain](assets/examples/deploy/probe-chain.mjs), including lengths 192 and 193. |
+| Installed identity | Compare SHA-512Half of exact CreateCode with the sole installed hash before smoke. Require matching account, hash, HookResult 3 and return code | [Loopback tests](tests/agent-workflow.test.mjs), including a deliberately different hash. Artifact SHA-256 remains a separate check. |
+| Self-Invoke | Both owner-setting and contact-book require absent Destination to mutate | [Owner fixtures](assets/owner-setting.mock.json), [contact tests](tests/framework.test.mjs) and native owner-state readback. |
+| Mock errors | Repeated reserve, exhausted quota and empty parameter semantics | [WASM regressions](tests/issue-one.test.mjs). Mock loading never counts as behavioral coverage. |
+| LF reproducibility | Track the clean LF lock digest and keep the old producer digest | [Provenance test](tests/prebuilt.test.mjs), clean checkout and unchanged 171-byte module. |
+
+Run the full configured suite, validate the packaged skill, review the publishable diff and push without force. Verify the remote commit before posting a single reply with reproducible commands and remaining limits. Compare the unchanged corpus separately from optional header compatibility and edited examples.
+
+## Steps 2–8 · Product work in order
+
+| Step | Workstream | Next useful increment | Acceptance evidence |
+|---|---|---|---|
+| 2 | Knowledge base | Connect API return contracts, amendments, routing, XFL and byte layouts to tested examples. Separate node rules from project conventions. | Each rule links to code and a failure case. A new agent can select the correct source for a target revision. |
+| 3 | Development environment | Diagnose missing prerequisites and verify clean installation on Windows/WSL, native Linux, macOS and Docker. Keep setup isolated from project dependencies. | Per-host results for installation, build, guard and repeat build. Record unavailable hosts explicitly. |
+| 4 | Beginner builder | Turn a plain-language requirement into an operation contract, editable source, activation, policy, fixtures and a local report. | A first-time agent builds a stateful Hook and demonstrates owner, wrong sender, invalid length, directed Invoke and write failure. |
+| 5 | Example library | Catalog reviewed examples by level, trigger, dependencies, policy and evidence. Keep the unedited [110-source corpus](references/batch-build.md) separate. | Each listed module has reproducible commands and limits. No unsupported deployment claims. |
+| 6 | Automated testing | Derive negative cases from the contract. Combine native helpers, production WASM, mock assertions, guard results and optional standalone receipts. | Failed assertions fail the run. Missing stages remain NOT_RUN. Distinguish late child failure, expiry and missing callback writes. |
+| 7 | Audit and debugging | Combine [build diagnostics](references/build-diagnostics.md) with manual authority, amount, state, routing and recovery review. | Each finding names a location, trigger, effect, evidence, correction and regression. A lint-only run cannot pass an audit. |
+| 8 | Deployment and maintenance | Inventory ordered handlers, hashes and namespaces. Rehearse upgrade, migration, readback and recovery on an isolated ledger before any public action. | Compare before and after state. Prove old callbacks cannot settle a new operation. Keep signing and public deployment separately authorized. |
+
+## Iteration rule
+
+Pick the first unfinished acceptance criterion. Reproduce it with a small case, change the smallest relevant part, run the focused tests and then the package checks. Record the command, environment, hashes and limitations. If an external host or amendment is unavailable, keep that check open and continue independent local work. Revisit the failed criterion before claiming completion. Do not auto-publish, submit transactions or retry ambiguous writes as part of this loop.
+
+## Baseline before the next iteration
+
+Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.
+
+Native standalone evidence covers three installed handlers, exact self-write and directed readback, URI mints and Payment recovery. Native expiry, weak-phase write fault injection, public network acceptance, GUI discovery and hosts without a recorded run remain open.

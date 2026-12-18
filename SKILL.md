@@ -2,12 +2,20 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.6.1"
+  version: "1.7.0-rc.3"
 ---
 
 # Xahau Hooks development
 
 Work within the requested project and operation. Inspect its instructions, authoritative protocol, source, tests, build pipeline, and deployment evidence first. Preserve the user's authorized scope: using this skill does not authorize a network deployment, signing, source rewrite, or external publication.
+
+## First priority for installation and local builds
+
+For project skill installation, compiler setup, or a C to WASM build, follow [Agent build workflow](references/agent-build.md). Resolve scripts relative to this SKILL.md and project paths relative to the caller. Inspect the project's build entrypoint and handler list first. Use the existing build for composed sources or custom flags. For a standalone C entry use `scripts/build-hook.mjs` with `--source` or a named example. Run setup only when needed. Keep lint findings visible while reporting compilation, artifact policy and guard separately. Return the final WASM path, SHA-256, bytes, checker evidence and any unverified stages. A local build requires no account, seed or transaction.
+
+For a new editable project use `scripts/init-project.mjs --template owner-setting` for a state-writing example with matching policy and six mock cases. The default minimal template only accepts. Follow the [first project example](README.md#start-with-an-editable-hook). For a failed build read the [compiler and guard diagnostics](references/build-diagnostics.md), check the log and reproduce on a fresh output before proposing edits.
+
+For multiple independent C entries use [ordered builds and compatibility](references/batch-build.md). Keep handler order explicit. For missing PREPARE_PAYMENT_SIMPLE or its trustline variant use the opt-in --legacy-payment workflow in that guide. Verify the header SHA-256, preserve local headers and keep compatibility results separate from the default baseline. Inspect each failed build, even after another passes. Use [offline fixtures](references/offline-framework.md) for focused probes. For self-only writes validate the absence of Destination. Decode serialized VL fields before matching content. Compare SHA-512Half of the actual CreateCode bytes with the installed HookHash before smoke testing. Require HookResult 3 on the matching execution as well as the configured return code.
 
 ## Quick path for agents without native skill discovery
 

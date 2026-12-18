@@ -1,4 +1,35 @@
-# Verification: 1.6.1
+# Verification for 1.7.0-rc.3
+
+The [issue 1 checklist](PLAN.md#step-1--verify-and-report-issue-1) covers the eight feedback areas. The configured Windows/Ubuntu WSL run passed 107 tests with zero skips, including additional decimal truncation vectors and a loopback installation mismatch. That mismatch produced one SetHook submission and no smoke Invoke. A clean Git checkout uses the LF lock hash.
+
+Fresh project exercise on Windows with Ubuntu WSL. An independent agent installed the rc.2 ZIP under a path containing spaces, created an editable owner-setting project, selected the matching policy and ran six offline tests. The same exercise with the new rc.3 template produced the same 683 bytes and SHA-256 `a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe`, structural PASS, 740 worst-case instructions, guard PASS and six successful cases. The test exercised direct scripts and project installation. Host UI discovery was not evaluated.
+
+Seven separate teaching adaptations addressed the remaining five compiler and two guard failures in the rc.2 compatibility benchmark. All seven passed each of the three checker builds and 24 focused mock assertions across the seven examples. The unchanged upstream result remains 105 compiled and 103 guard passes. The adaptations were not deployed. The two URI examples retain lexical review hints for their do/while(0) transaction macros. See [diagnostics](references/build-diagnostics.md).
+
+## Historical verification for 1.7.0-rc.2
+
+Local checks on 2026-12-18 using the same Windows, WSL, corpus and checker revisions as rc.1 below. No Testnet or Mainnet submissions.
+
+| Profile | Compiled | Passed all three checkers | Mock loaded | Behavioral scenarios |
+|---|---:|---:|---:|---:|
+| Default pinned headers | 92/110 | 90 | 90 | 11 |
+| Optional legacy Payment header | 105/110 | 103 | 103 | 11 |
+
+The default and compatibility builds produced identical bytes for the original 92 successful entries. The optional profile recovered 13 additional builds. The remaining five C errors include a second declaration of amount_xfl in Emit_IOU/invoke_multi_iou_emit.c. The same two Remit_URI entries failed guard validation. Loading alone does not verify execution. The additional scenarios check issued XPN serialization and failure handling in a Remit_IOU example. See [reproduction steps](references/batch-build.md).
+
+The disposable standalone node used the [recorded release binary identity](assets/auto-forward-evidence.json), independently rechecked against the upstream release digest. On network 2133900 with HooksUpdate2 enabled, the three-module chain passed installed hash order, two Invoke executions, state creation and directed Invoke preservation. Four mints at URI lengths 8, 192, 193 and 200 matched owner and bytes. The auto-forward probe verified success, tecDST_TAG_NEEDED and successful owner retry with a distinct child. No native expiry or weak callback-write fault was forced. The disposable node was stopped.
+
+## Historical verification for 1.7.0-rc.1
+
+Local Windows Node 26.13.1 and Ubuntu WSL, 2026-12-18. [Workflow and boundaries](references/batch-build.md). The candidate is unpublished.
+
+- Six bundled modules compiled and passed their own structural policies and the pinned checker. Cleaned sizes in sample order were 171, 683, 813, 2209, 984 and 829 bytes. Earlier hashes for modified examples below belong to older sources.
+- On XahauHooks101 revision `6a5b9b688630796c53d327bba47d304ae5ac713e`, 105/110 files raised lexical hints, 92 compiled and the same 90 passed three checker builds. Revisions were `5c05e107c0211dcedb7adcf73dab1f6012747fe7`, `22678ca539b5771a90ee84e7278730dfcfa09ad4` and `b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b`. The two December builds had identical binary SHA-256. WSL g++ emitted upstream format warnings while compiling them.
+- Fourteen failures referenced older Payment macros. Four other C files failed compilation. Guard failures were Remit_URI/invoke_multi_uri_remit.c (memcpy import) and Remit_URI/invoke_uri_remit.c (123735 worst-case instructions vs checker limit 65535).
+- Of the 90, mock loading rose from 32 to 83. Seven Remit_IOU examples still require float_sto. Nine targeted scenarios passed across sender flags, exact incoming XAH and multi-URI Remit. Other loaded examples have no behavioral claim.
+- Reported URI, self-routing, HookHash, HookResult, reservation, parameter and lockfile cases are covered offline. The deployment pipeline test used a loopback ledger. No public ledger, native expiry, native weak-phase fault injection or automatic agent UI discovery was tested.
+
+## Historical verification for 1.6.1
 
 Date: 2026-11-01. These are package verification results, not a live deployment certification. Historical release evidence is retained below with its original scope.
 

@@ -6,11 +6,12 @@ import {args,required,main,print} from '../../../scripts/lib.mjs';
 
 // Optional native integration test. No configurable remote endpoint or cached secrets.
 main(async()=>{
-  const a=args(process.argv.slice(2),['--wasm','--out'],['--help']);
-  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs --wasm final.wasm --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
+  const a=args(process.argv.slice(2),['--wasm','--chain-dir','--out'],['--help']);
+  if(a['--help'])return print({usage:'node probe-auto-forward-local.mjs (--wasm final.wasm | --chain-dir BATCH_DIR) --out new-evidence.json',requires:'Explicitly started standalone loopback node: ws://127.0.0.1:18275, NetworkID 2133900, HooksUpdate2 enabled in genesis config. Destructive only to this disposable ledger.'});
   const out=required(a['--out'],'--out');
   if(fs.existsSync(out))throw new Error('Evidence exists; choose a fresh path');
-  const wasm=fs.readFileSync(required(a['--wasm'],'--wasm'));
+  if(!!a['--wasm']===!!a['--chain-dir'])throw new Error('Select one --wasm or --chain-dir');
+  const wasm=a['--wasm']?fs.readFileSync(a['--wasm']):null;
   const client=new Client('ws://127.0.0.1:18275');
   const receipts=[];
   await client.connect();
@@ -39,6 +40,12 @@ main(async()=>{
       assert.equal(receipt.validated,true);assert.equal(receipt.meta.TransactionResult,'tesSUCCESS');
       return receipt;
     }
+    if(a['--chain-dir']){
+      const {probeChain}=await import('./probe-chain.mjs');
+      const verified=await probeChain({client,root,owner,submit,receipts,info,dir:a['--chain-dir']});
+      fs.writeFileSync(out,JSON.stringify(verified,null,2)+'\n','utf8');
+      return print({result:'PASS',scope:verified.scope,out});
+    }
     const balance=async account=>BigInt((await client.request({command:'account_info',account,ledger_index:'validated'})).result.account_data.Balance);
     const state=async()=>{
       const objects=(await client.request({command:'account_namespace',account:owner.classicAddress,namespace_id:'AF'.repeat(32),ledger_index:'validated'})).result;
@@ -54,7 +61,7 @@ main(async()=>{
     const hookHash=crypto.createHash('sha512').update(wasm).digest().subarray(0,32).toString('hex').toUpperCase();
     const callback=receipt=>{
       assert.equal(receipt.validated,true);assert.equal(receipt.Destination,savings.classicAddress);
-      assert.ok(receipt.meta.HookExecutions.some(({HookExecution:e})=>e.HookAccount===owner.classicAddress&&e.HookHash===hookHash&&e.HookReturnCode==='0'&&e.HookStateChangeCount===1&&(e.Flags&2)!==0),'Expected callback/state write missing');
+      assert.ok(receipt.meta.HookExecutions.some(({HookExecution:e})=>e.HookAccount===owner.classicAddress&&e.HookHash===hookHash&&e.HookResult===3&&e.HookReturnCode==='0'&&e.HookStateChangeCount===1&&(e.Flags&2)!==0),'Expected callback/state write missing');
     };
     await submit(owner,{TransactionType:'SetHook',Hooks:[{Hook:{CreateCode:wasm.toString('hex').toUpperCase(),HookOn:'0'.repeat(64),HookNamespace:'AF'.repeat(32),HookApiVersion:0,HookParameters:[{HookParameter:{HookParameterName:Buffer.from('savings').toString('hex').toUpperCase(),HookParameterValue:account20}}]}}]});
     const before=await balance(savings.classicAddress);

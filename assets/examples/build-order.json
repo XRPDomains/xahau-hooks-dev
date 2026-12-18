@@ -1,0 +1,8 @@
+[
+  "minimal.c",
+  "owner-setting.c",
+  "contact-book.c",
+  "auto-forward.c",
+  "issued-token-issuer.c",
+  "uritoken-issuer.c"
+]

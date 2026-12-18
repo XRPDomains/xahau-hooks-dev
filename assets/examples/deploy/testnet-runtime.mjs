@@ -35,7 +35,7 @@ export function validateGenericInvoke(tx,expectedAccount){
 export function successfulExecution(receipt,account,hash,returnCode='0'){
   if(receipt.validated!==true||receipt.meta?.TransactionResult!=='tesSUCCESS')throw new Error('Expected validated tesSUCCESS');
   if(!/^[0-9a-fA-F]{1,16}$/.test(returnCode))throw new Error('Expected return code must be uint64 hex');
-  if(!(receipt.meta.HookExecutions??[]).some(row=>{const e=row.HookExecution;return e?.HookAccount===account&&e.HookHash?.toUpperCase()===hash.toUpperCase()&&/^[0-9a-fA-F]{1,16}$/.test(e.HookReturnCode??'')&&BigInt('0x'+e.HookReturnCode)===BigInt('0x'+returnCode);}))throw new Error('Expected HookAccount/HookHash/return code execution is missing');
+  if(!(receipt.meta.HookExecutions??[]).some(row=>{const e=row.HookExecution;return e?.HookResult===3&&e.HookAccount===account&&e.HookHash?.toUpperCase()===hash.toUpperCase()&&/^[0-9a-fA-F]{1,16}$/.test(e.HookReturnCode??'')&&BigInt('0x'+e.HookReturnCode)===BigInt('0x'+returnCode);}))throw new Error('Expected HookAccount/HookHash/return code execution is missing');
 }
 export async function submitInvoke({client,wallet,tx,expectedAccount,expectedHash,returnCode='0',feeCap,journal,pause=sleep,attempts=40}){
   validateGenericInvoke(tx,expectedAccount);hex(expectedHash,32,'expected hook hash');

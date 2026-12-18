@@ -32,7 +32,8 @@
       "tx_flags.h": "49f66ba0a77743b36e182f6f7df28454b0893f6bc0ae31b5c7d320b7e99b8538",
       "variable-state.h": "670f456bbeb1676b95264aa671ec487928c7fa6679682aa98a4ee92241b3bf6c"
     },
-    "lockSha256": "8ae100fafa4fa93c656412f0d59a0837ee6ba8cd25f27759a26f09113d09926c"
+    "lockSha256": "9f8f720740eb81fc32658b51922d6c8e5de5d39bacacae49157112a04148b1eb",
+    "producerCrlfLockSha256": "8ae100fafa4fa93c656412f0d59a0837ee6ba8cd25f27759a26f09113d09926c"
   },
   "producerGuard": {
     "repository": "https://github.com/Xahau/xahaud",

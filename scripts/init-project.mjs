@@ -3,8 +3,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 main(() => {
-  const a=args(process.argv.slice(2),['--out','--name'],['--help']);
-  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook',
+  const a=args(process.argv.slice(2),['--out','--name','--template'],['--help']);
+  if(a['--help'])return print({usage:'node init-project.mjs --out /new/project/path --name my-hook [--template minimal|owner-setting]',
     note:'Creates a new source layout only; no toolchain installation, git initialization, network access or deployment. Refuses an existing destination. Parent directory must exist.'});
   const out=path.resolve(required(a['--out'],'--out'));
   const name=required(a['--name'],'--name');
@@ -14,12 +14,15 @@ main(() => {
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
   // Read bundled assets before creating anything, so a broken package fails cleanly.
   const contract=fs.readFileSync(path.join(root,'assets/project-contract.md'),'utf8');
-  const minimal=fs.readFileSync(path.join(root,'assets/examples/minimal.c'),'utf8');
+  const template=a['--template']??'minimal';
+  if(!['minimal','owner-setting'].includes(template))throw new Error('Expected minimal or owner-setting template');
+  const source=fs.readFileSync(path.join(root,'assets/examples',template+'.c'),'utf8');
   const files={
     'README.md':`# ${name}\n\nXahau Hook project scaffold. No production build or deployment has been performed.\n\n1. Complete protocol/contract.md.\n2. Select and pin headers, compiler, optimizer, cleaner and guard checker.\n3. Replace the teaching hook with the reviewed operations and tests.\n4. Verify the cleaned artifact and target network before any authorized deployment.\n\nSee docs/architecture/README.md and docs/review/README.md.\n`,
     '.gitignore':'hook/build/\nnode_modules/\n.env\n.env.*\n*.seed\n*.pem\n',
     'protocol/contract.md':contract,
-    'hook/src/hook.c':minimal,
+    'hook/src/hook.c':source,
+    'protocol/policy.json':fs.readFileSync(path.join(root,'assets',template+'-artifact-policy.json'),'utf8'),
     'hook/toolchain/README.md':'# Toolchain\n\nRecord immutable image/repository identities, headers, versions, commands, expected imports/exports and validator limits here. No compiler or checker is installed by this scaffold.\n',
     'tests/README.md':'# Verification\n\nOrganize native helper tests, production-WASM probes, node tests and live evidence separately. Begin with invariants from protocol/contract.md. Record NOT_RUN stages explicitly.\n',
     'scripts/README.md':'# Project operations\n\nAdd reviewed build and direct RPC scripts here. Keep signer configuration external. Require explicit target network and account for writes.\n',
@@ -27,10 +30,14 @@ main(() => {
     'docs/architecture/README.md':'# Architecture\n\nDocument execution routing, operation authority, state lifecycle, key/layout versions and recovery invariants. Use protocol/contract.md as the application contract.\n',
     'docs/review/README.md':'# Review evidence\n\nKeep actionable findings, reproductions, fixes, regression results and unresolved production gates here. Separate static, mocked and native evidence.\n'
   };
+  if(template==='owner-setting'){
+    files['tests/owner.json']=fs.readFileSync(path.join(root,'assets/owner-setting.mock.json'),'utf8');
+    files['README.md']+='\nOwner self-Invoke writes exactly eight bytes under setting. Build hook/src/hook.c with protocol/policy.json and run scripts/mock-hook.mjs from the skill against the cleaned WASM using tests/owner.json.\n';
+  }
   fs.mkdirSync(out);
   for(const [relative,content] of Object.entries(files)){
     const destination=path.join(out,relative);fs.mkdirSync(path.dirname(destination),{recursive:true});
     fs.writeFileSync(destination,content,{flag:'wx'});
   }
-  print({directory:out,files:Object.keys(files).length,result:'SOURCE_SCAFFOLD_CREATED',build:'NOT_RUN',deployment:'NOT_RUN'});
+  print({directory:out,template,files:Object.keys(files).length,result:'SOURCE_SCAFFOLD_CREATED',build:'NOT_RUN',deployment:'NOT_RUN'});
 });
