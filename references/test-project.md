@@ -14,11 +14,13 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 On the next run omit --new. A project with the skill installed locally can use `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs` from the project root. Other agents can locate the script relative to SKILL.md. An agent can run the command for you.
 
+For an explicitly requested [standalone deployment and test](isolated-ledger.md), add --ledger. This separate stage starts and stops a disposable node after local checks.
+
 ## First run
 
 Use Node 20.12 or newer, npm and g++ with C++17 support. On Windows install g++ inside Ubuntu on WSL. The runner uses the recorded distribution or Ubuntu by default. Set --wsl DISTRO for another distribution. Run only one initial setup per writable skill installation.
 
-Missing compiler dependencies are installed from the skill lockfile with npm ci and scripts disabled. Missing guard tools are built from pinned, checksum-verified sources. First setup needs network access. The runner does not install system packages, execute project npm scripts, sign, fund accounts or submit transactions.
+Missing compiler dependencies are installed from the skill lockfile with npm ci and scripts disabled. Missing guard tools are built from pinned, checksum-verified sources. First setup needs network access. The runner never installs system packages or executes project npm scripts. The default mode performs no signing, funding or submission.
 
 - Use --offline after setup to prevent downloads. Missing dependencies are reported.
 - Use --compile-only to request build and mock tests without guard. This mode reports COMPILED_AND_TESTED and guard NOT_RUN on success.

@@ -18,6 +18,7 @@ assets/examples/deploy/prepare-issuer.mjs
 assets/examples/deploy/probe-auto-forward-local.mjs
 assets/examples/deploy/probe-chain.mjs
 assets/examples/deploy/probe-contact-upgrade.mjs
+assets/examples/deploy/probe-emission.mjs
 assets/examples/deploy/probe-names.mjs
 assets/examples/deploy/probe-suite.mjs
 assets/examples/deploy/project-contract.mjs
@@ -102,6 +103,7 @@ references/first-run-errors.md
 references/funding-and-fees.md
 references/generate-chain.md
 references/hookon.md
+references/isolated-ledger.md
 references/issuer-examples.md
 references/multi-handler.md
 references/multi-hook-testing.md
@@ -157,6 +159,7 @@ scripts/prepare-setting.mjs
 scripts/prerequisites.mjs
 scripts/profile-guards.mjs
 scripts/project-cases.mjs
+scripts/project-ledger.mjs
 scripts/read-state.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
@@ -164,6 +167,8 @@ scripts/sequence.mjs
 scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
 scripts/source-lint.mjs
+scripts/standalone.mjs
+scripts/standalone.py
 scripts/summarize-tx.mjs
 scripts/test-async.mjs
 scripts/test-chain.mjs
@@ -185,6 +190,7 @@ tests/generate-chain.test.mjs
 tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
+tests/ledger.test.mjs
 tests/multi-hook.test.mjs
 tests/names-chain.test.mjs
 tests/names-sequence.test.mjs

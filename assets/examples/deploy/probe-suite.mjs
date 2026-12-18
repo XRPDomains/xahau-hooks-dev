@@ -4,13 +4,16 @@ import {blankState,checkStep,codeOf} from '../../../scripts/multi-hook.mjs';
 import {maskFor} from '../../../scripts/hookon-lib.mjs';
 import {hex} from '../../../scripts/lib.mjs';
 
-function install(suite){
+export function install(suite){
   return {TransactionType:'SetHook',Hooks:suite.modules.map(m=>({Hook:{
     CreateCode:m.bytes.toString('hex').toUpperCase(),HookNamespace:m.namespace.toUpperCase(),
-    HookOn:m.mask,HookApiVersion:0,HookCanEmit:maskFor([])
+    HookOn:m.mask,HookApiVersion:0,HookCanEmit:maskFor([]),
+    ...(m.hookParameters?.length?{HookParameters:m.hookParameters.map(p=>({HookParameter:{
+      HookParameterName:p.name.toUpperCase(),HookParameterValue:p.value.toUpperCase()
+    }}))}:{})
   }}))};
 }
-function transaction(c,account,peer){
+export function transaction(c,account,peer){
   const tx={TransactionType:c.type};
   if(c.route!=='self')tx.Destination=c.route==='incoming'?account:peer;
   if(c.amount)tx.Amount=c.amount;
@@ -92,20 +95,7 @@ export async function probeSuite({suite,client,root,owner,user,submit,receipts,o
   const data={scope:'LOCAL_SUITE',suiteSha256:suite.suiteSha256,account,peer,receipts,snapshots};
   for(const c of suite.cases){
     const r=await submit(c.route==='incoming'?user:owner,transaction(c,account,peer),c.rejected?'tecHOOK_REJECTED':'tesSUCCESS');
-    const next=blankState(suite.modules);
-    for(const ns of Object.keys(next)){
-      let result;
-      try{
-        result=(await client.request({command:'account_namespace',account,namespace_id:ns.toUpperCase(),ledger_index:r.ledger_index})).result;
-      }catch(e){
-        // An installed read-only handler can have no namespace directory yet.
-        if(e.data?.error==='namespaceNotFound')continue;
-        throw e;
-      }
-      assert.equal(result.marker,undefined,'Incomplete namespace read');
-      assert.equal(result.ledger_index,r.ledger_index);
-      for(const e of result.namespace_entries)next[ns][e.HookStateKey.toLowerCase()]=e.HookStateData.toLowerCase();
-    }
+    const next=await namespaceState(client,suite,account,r.ledger_index);
     snapshots.push({ledger:r.ledger_index,state:next});
     fs.writeFileSync(out,JSON.stringify({...data,scope:'LOCAL_SUITE_IN_PROGRESS'},null,2)+'\n');
     const check=verifyStep(suite,c,r,state,next,account,peer);
@@ -116,4 +106,22 @@ export async function probeSuite({suite,client,root,owner,user,submit,receipts,o
   assert.equal(result.result,'PASS');
   fs.writeFileSync(out,JSON.stringify(data,null,2)+'\n');
   return {scope:data.scope,result:'PASS',account,cases:suite.cases.length,out};
+}
+
+export async function namespaceState(client,suite,account,ledger){
+    const next=blankState(suite.modules);
+    for(const ns of Object.keys(next)){
+      let result;
+      try{
+        result=(await client.request({command:'account_namespace',account,namespace_id:ns.toUpperCase(),ledger_index:ledger})).result;
+      }catch(e){
+        // An installed read-only handler can have no namespace directory yet.
+        if(e.data?.error==='namespaceNotFound')continue;
+        throw e;
+      }
+      assert.equal(result.marker,undefined,'Incomplete namespace read');
+      assert.equal(result.ledger_index,ledger);
+      for(const e of result.namespace_entries)next[ns][e.HookStateKey.toLowerCase()]=e.HookStateData.toLowerCase();
+    }
+    return next;
 }

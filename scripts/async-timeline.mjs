@@ -91,7 +91,7 @@ export async function timeline(input,{wasm,build}){
         const r=await runtime.run({entry:'cbak',argument:expired?1:0,hookAccount:suite.account,txId:id,
           ledgerIndex:ledger,type:child.type,fields:child.fields,generation:1,faults:e.faults,
           hookParameters:origin.fixtures?.[mod.name]?.hookParameters??
-            origin.transaction.fixture?.hookParameters,
+            origin.transaction.fixture?.hookParameters??mod.hookParameters,
           metadata:expired?undefined:{1048579:child.result}});
         assert.ok(['accept','rollback'].includes(r.outcome),r.message||'Callback trapped');
         assert.ok(!r.emitted.length&&!r.discardedEmissions,'Nested callback emissions unsupported');

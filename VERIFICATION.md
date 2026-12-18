@@ -1,4 +1,18 @@
-# Verification for 1.7.0-rc.15
+# Verification for 1.7.0-rc.16
+
+The configured suite reported 152 passes, two failures and zero skips. Two build subprocesses returned null status after exceeding their time budgets. A serial rerun of both affected files passed all 21 tests, including the five nested cases missed on the first run. A clean extraction also built and settled the forwarding starter with the pinned binary.
+
+The [managed ledger runner](references/isolated-ledger.md) exercised three fresh standalone databases on Windows with Ubuntu WSL and xahaud 2026.10.13-release+4119. No public network transaction was submitted.
+
+| Starter | Validated transactions including setup | Observations |
+|---|---:|---|
+| owner-setting | 11 | Eight generated ledger cases, three expected rollbacks and matching final state |
+| shared-state | 7 | Clean tool and node installation, four project cases and one expected rollback |
+| auto-forward | 5 | One incoming Payment at ledger 7, one emitted Payment with callback at ledger 8 and matching pending and settled state |
+
+All three nodes reported STOPPED. An injected failure after startup also stopped the owned node. Mock-only expiry and retry cases are excluded from the native counts.
+
+## Verification for 1.7.0-rc.15
 
 The configured run passed 152 of 154 tests with two failures caused by a missing warning in the saved report. After moving the write after warning collection, all four pipeline tests passed on rerun. An installed Codex project passed guard, 16 existing contact tests and 18 generated cases from the project root.
 

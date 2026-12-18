@@ -8,6 +8,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Try the same project on an isolated ledger
+
+```sh
+node scripts/test-project.mjs --project ../my-first-hook --ledger
+```
+
+This signs and submits only on a temporary local node. Check [requirements and results](references/isolated-ledger.md) before running. No user wallet is needed.
+
 ## More testing options
 
 For a Hook with emit or cbak, follow the [offline timeline example](references/async-testing.md). It includes a working Payment input and retry parameters.

@@ -39,25 +39,45 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
   assert.equal(suite.version,1);
   assert.ok(Array.isArray(suite.hooks)&&suite.hooks.length>=(allowSingle?1:2),'Need at least two hooks');
   const names=handlerNames(suite.hooks.map(h=>h.name));
-  const batch=build?jsonFile(path.join(build,'handlers.json')):null;
+  const standalone=build&&allowSingle&&names.length===1&&!fs.existsSync(path.join(build,'handlers.json'));
+  const batch=build&&!standalone?jsonFile(path.join(build,'handlers.json')):null;
+  if(standalone){
+    const proof=jsonFile(path.join(build,'evidence.json'));
+    const check=jsonFile(path.join(build,'inspection.json'));
+    assert.ok(proof.build==='PASS'&&proof.structure==='PASS'&&check.structure==='PASS'&&proof.sha256===check.sha256,
+      'Single Hook needs a passing artifact policy');
+    if(native)assert.ok(proof.guard==='PASS'&&check.guard?.result==='PASS'&&proof.result==='BUILT_AND_GUARD_CHECKED',
+      'Single Hook requires checked guard evidence');
+  }
   if(batch){
     assert.equal(batch.format,'handlers-v1');
     assert.ok(batch.result==='CHECKED'||(!native&&batch.result==='COMPILED_ONLY'),'Require a successful handler build');
     assert.deepEqual(batch.items.map(i=>i.name),names,'Build order differs from suite');
-  }else assert.ok(!native,'Native runs require --build with checked artifacts');
+  }else assert.ok(!native||standalone,'Native runs require --build with checked artifacts');
   const modules=suite.hooks.map((h,i)=>{
-    keys(h,['name','types','namespace','wasm','sha256'],'hook');
+    keys(h,['name','types','namespace','wasm','sha256','hookParameters'],'hook');
     const namespace=normalize(h.namespace,32);
     assert.ok(Array.isArray(h.types)&&h.types.length&&h.types.every(t=>typeof t==='string'||Number.isInteger(t)),'Expected transaction types');
     const ids=typeIds(h.types.join(','));
     assert.equal(ids.length,h.types.length);
     const mask=maskFor(ids);
     const item=batch?.items[i];
+    const hookParameters=h.hookParameters??[];
+    assert.ok(Array.isArray(hookParameters)&&hookParameters.length<=16,'Invalid installation parameters');
+    const seenParams=new Set();
+    for(const p of hookParameters){
+      keys(p,['name','value'],'installation parameter');
+      integer(hex(p.name).length,1,32,'installation parameter name');
+      integer(hex(p.value).length,1,256,'installation parameter value');
+      assert.ok(!seenParams.has(p.name.toLowerCase()),'Repeated installation parameter');
+      seenParams.add(p.name.toLowerCase());
+    }
     if(item){
       assert.ok(!h.wasm&&item.build==='PASS'&&item.structure==='PASS'&&(!native||item.guard==='PASS'),'Check build evidence for '+h.name);
-    }else assert.ok(h.wasm&&h.sha256,'Provide --build or pinned wasm and sha256');
-    const bytes=fs.readFileSync(item?path.join(build,h.name,'artifact/hook.cleaned.wasm'):path.resolve(path.dirname(file),h.wasm));
+    }else if(!standalone)assert.ok(h.wasm&&h.sha256,'Provide --build or pinned wasm and sha256');
+    const bytes=fs.readFileSync(standalone?path.join(build,'artifact/hook.cleaned.wasm'):item?path.join(build,h.name,'artifact/hook.cleaned.wasm'):path.resolve(path.dirname(file),h.wasm));
     const hash=digest(bytes);
+    if(standalone)assert.equal(hash,jsonFile(path.join(build,'inspection.json')).sha256,'Single artifact digest mismatch');
     assert.ok(WebAssembly.validate(bytes),'Invalid WASM: '+h.name);
     if(item){
       assert.equal(hash,item.sha256,h.name+' build digest mismatch');
@@ -69,7 +89,7 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
       }
     }
     if(h.sha256!==undefined)assert.equal(hash,normalize(h.sha256,32),h.name+' pinned digest mismatch');
-    return {name:h.name,namespace,ids:ids.map(x=>x.id),mask,bytes,sha256:hash,
+    return {name:h.name,namespace,hookParameters,ids:ids.map(x=>x.id),mask,bytes,sha256:hash,
       hookHash:crypto.createHash('sha512').update(bytes).digest('hex').slice(0,64).toUpperCase()};
   });
   const initial=blankState(modules);
@@ -145,7 +165,7 @@ export function parseSuite(suite,file,build,{native=false,observe=false,allowSin
     }
     return {...c,active,typeId:type,params,rejected,expected:{runs,changes}};
   });
-  return {modules,cases,initial,account,peer,suiteSha256:digest(JSON.stringify(suite)),buildResult:batch?.result??'EXTERNAL_PINNED'};
+  return {modules,cases,initial,account,peer,suiteSha256:digest(JSON.stringify(suite)),buildResult:batch?.result??(standalone?jsonFile(path.join(build,'evidence.json')).result:'EXTERNAL_PINNED')};
 }
 
 export function checkStep(c,runs,prior,state){
@@ -167,7 +187,7 @@ export async function executeMock(suite,c,state,asyncOptions){
     for(const mod of c.active){
       const runner=await createMockRuntime(mod.bytes,{initialState:pending[mod.namespace],timeoutMs:3000});
       try{
-        const r=await runner.run({...c.fixture,...asyncOptions?.fixtures?.[mod.name],type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
+        const r=await runner.run({hookParameters:mod.hookParameters,...c.fixture,...asyncOptions?.fixtures?.[mod.name],type:c.typeId,hookAccount:suite.account,fields,parameters:c.params});
         if(!['accept','rollback'].includes(r.outcome))throw new Error(c.name+' / '+mod.name+': '+(r.message??'trap'));
         if(!asyncOptions&&(r.emitted.length||r.discardedEmissions))throw new Error(c.name+': emission settlement unsupported');
         for(const e of r.emitted)emissions.push({...e,handler:mod.name});

@@ -38,7 +38,7 @@ node scripts/profile-guards.mjs --source assets/examples/auto-forward.c --wasm b
 node --test tests/framework.test.mjs
 ```
 
-For native integration, independently obtain and verify the official node for the pinned release; no binary is bundled or downloaded automatically. On a disposable standalone ledger, enable HooksUpdate2 explicitly at genesis. Example config (replace every absolute data/log path, keep ports bound to loopback):
+The [managed ledger mode](isolated-ledger.md) downloads a pinned binary for one successful transfer. For the manual three-transfer integration below, independently obtain and verify the node for the pinned release. On a disposable standalone ledger, enable HooksUpdate2 explicitly at genesis. Example config (replace every absolute data/log path, keep ports bound to loopback):
 
 ```ini
 [server]

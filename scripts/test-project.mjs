@@ -21,10 +21,12 @@ function invoke(command,argv,log){
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
 
 main(async()=>{
-  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment'],
-    ['--offline','--compile-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
-    setup:'Installs missing pinned tools in the skill directory. No signing or ledger access.'});
+  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud'],
+    ['--ledger','--offline','--compile-only','--inline-helpers','--help']);
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+    setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
+  if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
+  if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
   const project=path.resolve(a['--project']??'.');
   const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
   if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
@@ -150,7 +152,9 @@ main(async()=>{
       const label='project-'+(i+1),input=path.join(tests,file),folder=dest(label);
       await check(label,()=>{
         const data=jsonFile(input);
-        if(multi&&(file==='context.json'||file==='routing.json')){
+        if(file==='ledger.json'){
+          stage(label,'CONFIG',{file});
+        }else if(multi&&(file==='context.json'||file==='routing.json')){
           if(file==='routing.json'&&!Array.isArray(data?.hooks))throw new Error('Expected hooks array for routing');
           stage(label,'CONFIG',{file});
         }else if(Array.isArray(data?.scenarios)){
@@ -238,16 +242,35 @@ main(async()=>{
     if(report.unreached.length||!report.generatedCases&&!report.projectCases)partial=true;
     if(report.unreached.length)report.warnings.push('No completed test reached '+report.unreached.join(', '));
     if(!multi)stage('dependencies','NOT_APPLICABLE',{reason:'Single module'});
+    if(a['--ledger']){
+      current='ledger';
+      report.ledger={node:'NOT_STARTED',networkId:2133900};
+      if(failed||partial||report.guard!=='PASS'||report.artifacts.some(r=>r.structure!=='PASS')){
+        stage('ledger','BLOCKED',{reason:'Resolve build, policy, guard and test failures before deployment.'});
+        failed=true;
+      }else{
+        try{
+          const {projectLedger}=await import('./project-ledger.mjs');
+          await projectLedger({project,out,build,modules,flags:a,wsl:wsl[1],invoke,status:report.ledger});
+          if(report.ledger.child)report.nativeSettlement='PASS';
+          stage('ledger','PASS',{cases:report.ledger.cases});
+        }finally{
+          if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
+        }
+      }
+    }
   }catch(error){
     failed=true;
     stage(current,'FAIL',{error:error.message});
   }
+  if(a['--ledger']&&!report.ledger)stage('ledger','BLOCKED',{reason:'Local checks did not complete.'});
   report.warnings=[...new Set(report.warnings)];
   report.result=failed?'FAIL':partial?'INCOMPLETE':a['--compile-only']?'COMPILED_AND_TESTED':'PASS';
   if(!report.projectCases&&report.generatedCases)report.warnings.push('No project assertions were run. Review generated expectations before using them for regression tests.');
   writeJSON(dest('report.json'),report);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
-    ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.cases&&s.cases+' cases',s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+    ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
+  if(report.ledger)lines.push('Isolated node  '+report.ledger.node+'  Deployment  '+report.deployment);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
   process.stderr.write(lines.join('\n')+'\n');
   print(report);

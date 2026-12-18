@@ -1,0 +1,88 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {pipeline} from 'node:stream/promises';
+import {createInterface} from 'node:readline';
+import {hashFile} from './handler-inputs.mjs';
+import {wslPath} from './wsl-path.mjs';
+
+export const pin={
+  version:'2026.10.13-release+4119',
+  sha256:'1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a'
+};
+const root=fileURLToPath(new URL('../',import.meta.url));
+export async function nodeBinary(file,offline){
+  const dest=file?path.resolve(file):path.join(root,'build/standalone',pin.version,'xahaud');
+  if(!fs.existsSync(dest)){
+    if(file||offline)throw new Error('Missing pinned Linux xahaud. Supply --xahaud FILE or allow setup.');
+    const version=encodeURIComponent(pin.version);
+    const url='https://github.com/Xahau/xahaud/releases/download/'+version+'/'+version;
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    const tmp=dest+'.'+randomUUID();
+    try{
+      process.stderr.write('[ledger] downloading pinned Linux xahaud (160 MB)\n');
+      const response=await fetch(url,{signal:AbortSignal.timeout(300000)});
+      if(!response.ok)throw new Error('Node download failed '+response.status);
+      await pipeline(response.body,fs.createWriteStream(tmp,{flags:'wx'}));
+      if(hashFile(tmp)!==pin.sha256)throw new Error('Downloaded node digest mismatch');
+      fs.renameSync(tmp,dest);
+    }finally{fs.rmSync(tmp,{force:true});}
+  }
+  if(hashFile(dest)!==pin.sha256)throw new Error('Refusing unverified xahaud binary');
+  return dest;
+}
+
+function checkPort(port){
+  return new Promise((resolve,reject)=>{
+    const server=net.createServer();
+    server.once('error',()=>reject(new Error('Local port '+port+' unavailable. No existing node will be used.')));
+    server.listen({host:'127.0.0.1',port,exclusive:true},()=>server.close(resolve));
+  });
+}
+
+export async function withStandalone(binary,wsl,status,work){
+  for(const port of [18274,18275])await checkPort(port);
+  const linux=process.platform==='linux',windows=process.platform==='win32';
+  if(!linux&&!windows)throw new Error('Standalone needs Linux x86_64 or Windows with WSL');
+  const file=path.join(root,'scripts/standalone.py');
+  const argv=windows?['-d',wsl,'--','python3','-u',wslPath(file),wslPath(binary)]:['-u',file,binary];
+  const proc=spawn(windows?'wsl.exe':'python3',[...argv,pin.sha256],{windowsHide:true,stdio:'pipe'});
+  let ready,aborted,stderr='',stopped=false;
+  const start=new Promise((ok,no)=>{ready=ok;aborted=no;});
+  proc.stderr.on('data',data=>{stderr=(stderr+data).slice(-1400);});
+  proc.stdin.on('error',()=>{});
+  const closed=new Promise(resolve=>{
+    proc.once('error',e=>{aborted(e);resolve(-1);});
+    proc.once('close',code=>{
+      aborted(new Error('Standalone failed to start. '+stderr));
+      resolve(code);
+    });
+  });
+  createInterface({input:proc.stdout}).on('line',line=>{
+    try{
+      const info=JSON.parse(line);
+      if(info.status==='READY'&&info.key&&info.version===pin.version)ready(info);
+      else if(info.status==='STOPPED')stopped=true;
+      else aborted(new Error('Unexpected standalone identity or version'));
+    }catch{aborted(new Error('Unexpected supervisor output'));}
+  });
+  status.node='STARTING';
+  const timeout=setTimeout(()=>aborted(new Error('Standalone startup timed out')),75000);
+  try{
+    const info=await start;
+    clearTimeout(timeout);
+    status.node='RUNNING';
+    status.version=info.version;
+    status.sha256=pin.sha256;
+    return await work(info.key);
+  }finally{
+    clearTimeout(timeout);
+    proc.stdin.end('stop\n');
+    const code=await closed;
+    status.node=stopped&&code===0?'STOPPED':'SUPERVISOR_FAILED';
+    if(status.version&&status.node!=='STOPPED')throw new Error('Standalone shutdown unconfirmed. '+stderr);
+  }
+}

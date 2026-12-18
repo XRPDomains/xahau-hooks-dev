@@ -89,6 +89,10 @@ The [timeline runner](references/async-testing.md) tracks parent emissions, simu
 
 The [Unified Hook Testing Pipeline](references/test-project.md) selects a builder and applicable test runners, preserves project assertions and reports coverage and missing evidence in a fresh directory. Project-specific deployments and native settlement remain separate.
 
+## Twelfth iteration after issue 1
+
+[Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. Custom asynchronous recovery and multiple emitted children remain separate native work.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

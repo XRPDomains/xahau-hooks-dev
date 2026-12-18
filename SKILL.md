@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.15"
+  version: "1.7.0-rc.16"
 ---
 
 # Xahau Hooks development
@@ -14,6 +14,8 @@ For a contact writer change with the same record layout, follow the [mixed-versi
 ## First priority for installation and local builds
 
 For a local project build and test, start with the [Unified Hook Testing Pipeline](references/test-project.md). Use `node scripts/test-project.mjs --project DIR` from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project's own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.
+
+When the user requests deployment and testing on a [disposable standalone ledger](references/isolated-ledger.md), use `node scripts/test-project.mjs --project DIR --ledger`. This explicit test stage uses disposable accounts on loopback only. Report installed hashes, validated cases, callback scope and node shutdown separately from mock coverage. Never infer authorization for a public network from a local rehearsal.
 
 For project skill installation, compiler setup, or a C to WASM build, follow [Agent build workflow](references/agent-build.md). Resolve scripts relative to this SKILL.md and project paths relative to the caller. Inspect the project's build entrypoint and handler list first. Use the existing build for composed sources or custom flags. For a standalone C entry use `scripts/build-hook.mjs` with `--source` or a named example. Run setup only when needed. Keep lint findings visible while reporting compilation, artifact policy and guard separately. Return the final WASM path, SHA-256, bytes, checker evidence and any unverified stages. A local build requires no account, seed or transaction.
 
@@ -31,7 +33,7 @@ When asked to test multiple Hooks without writing JSON, [generate cases from C a
 
 For multi-Hook testing on one account use the [Multi-Hook Testing Framework](references/multi-hook-testing.md). Start from `--template shared-state` or `multi-handler`, or adapt tests/chain.json to the project's real manifest. Run `scripts/test-chain.mjs --suite FILE --build DIR` offline first. Check the exact namespace changes and ordered outcomes. Use --replay FILE --compare for a saved generic standalone run. Never infer chain success from individual guard passes.
 
-For interactions on a single account, separate installation order from transaction-specific execution order. Check the trigger masks, shared namespace, operation discriminator, expected return codes and exact state before and after each transaction. A successful earlier handler can be rolled back by a later one. Prefer offline receipt review when evidence already exists. Never run a signing probe as part of a build.
+For interactions on a single account, separate installation order from transaction-specific execution order. Check the trigger masks, shared namespace, operation discriminator, expected return codes and exact state before and after each transaction. A successful earlier handler can be rolled back by a later one. Prefer offline receipt review when evidence already exists. Keep ordinary build commands unsigned.
 
 For multiple independent C entries use [ordered builds and compatibility](references/batch-build.md). Keep handler order explicit. For missing PREPARE_PAYMENT_SIMPLE or its trustline variant use the opt-in --legacy-payment workflow in that guide. Verify the header SHA-256, preserve local headers and keep compatibility results separate from the default baseline. Inspect each failed build, even after another passes. Use [offline fixtures](references/offline-framework.md) for focused probes. For self-only writes validate the absence of Destination. Decode serialized VL fields before matching content. Compare SHA-512Half of the actual CreateCode bytes with the installed HookHash before smoke testing. Require HookResult 3 on the matching execution as well as the configured return code.
 

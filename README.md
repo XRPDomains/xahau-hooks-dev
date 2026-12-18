@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.15** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.16** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 ## Build and test with one command
 
@@ -17,6 +17,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 ```
 
 Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by default. The first run downloads missing pinned build tools. No wallet or transaction is involved. Read summary.txt in the displayed output directory. Re-run without --new after editing the source.
+
+## Deploy and test on a disposable ledger
+
+```sh
+node scripts/test-project.mjs --project ../my-project --ledger
+```
+
+Add --new shared-state for a new two-Hook example. This explicit mode installs checked WASM on a fresh loopback node, submits test transactions with disposable accounts, verifies receipts and stops the node. It needs Python 3 on Linux x86_64 or inside WSL. First use downloads a pinned 160 MB binary. Read the [isolated ledger guide](references/isolated-ledger.md) for prerequisites, supported cases and cleanup.
 
 The pipeline selects [single and multi-Hook cases](references/generate-chain.md), [prerequisites](references/prerequisites.md), [sequences](references/sequences.md) and [asynchronous callbacks](references/async-testing.md) based on the project. Review generated expectations before adopting them as regression tests. See [setup and options](references/test-project.md), [verification](VERIFICATION.md) and the [roadmap](PLAN.md).
 

@@ -1,6 +1,6 @@
 # Test emitted transactions and callbacks offline
 
-Use the timeline runner when a Hook calls emit. It runs compiled WASM and supplies explicit child outcomes at later simulated ledgers. It uses no wallet, node or signing API. Treat successful recording as an observation requiring review.
+For a live test on a disposable local node see [managed ledger mode](isolated-ledger.md). Use the timeline runner when a Hook calls emit. It runs compiled WASM and supplies explicit child outcomes at later simulated ledgers. It uses no wallet, node or signing API. Treat successful recording as an observation requiring review.
 
 ## Generate without handwritten scenarios
 

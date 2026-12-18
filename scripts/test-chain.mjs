@@ -5,7 +5,7 @@ main(async()=>{
   const a=args(process.argv.slice(2),['--suite','--build','--out','--replay'],['--help','--compare']);
   if(a['--help'])return print({usage:'node scripts/test-chain.mjs --suite FILE [--build DIR] [--replay RECEIPTS [--compare]] [--out NEW_FILE]',scope:'Offline mock or saved standalone receipt review. No network or signing.'});
   if(a['--compare']&&!a['--replay'])throw new Error('Use --compare with --replay FILE');
-  const suite=loadSuite(required(a['--suite'],'--suite'),a['--build'],{native:!!a['--replay']});
+  const suite=loadSuite(required(a['--suite'],'--suite'),a['--build'],{native:!!a['--replay'],allowSingle:!!a['--build']});
   const result=a['--replay']?(await import('../assets/examples/deploy/probe-suite.mjs')).reviewSuite(suite,jsonFile(a['--replay'])):await mockSuite(suite);
   if(a['--compare']){
     const mock=await mockSuite(suite);

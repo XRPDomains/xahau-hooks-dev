@@ -49,7 +49,7 @@ Write version 1 and nonempty hooks and cases arrays. A minimal suite for the two
 
 ## Optional local network exercise
 
-Require explicit authorization for a disposable standalone rehearsal. Start a fresh isolated [node](auto-forward.md) with loopback only. The tested standalone configuration includes HooksUpdate2, HookCanEmit, fixGuardDepth32 and fix20250131. This command creates fresh wallets, funds two local accounts, installs the checked hashes on one account, signs and submits each JSON case once and advances the ledger. It has no remote endpoint option. Use new evidence paths. Do not rerun an ambiguous submission without inspecting its recorded hash.
+For automatic node setup, deployment and cleanup, use [managed ledger mode](isolated-ledger.md). The following manual rehearsal requires explicit authorization. Start a fresh isolated [node](auto-forward.md) with loopback only. The tested standalone configuration includes HooksUpdate2, HookCanEmit, fixGuardDepth32 and fix20250131. This command creates fresh wallets, funds two local accounts, installs the checked hashes on one account, signs and submits each JSON case once and advances the ledger. It has no remote endpoint option. Use new evidence paths. Do not rerun an ambiguous submission without inspecting its recorded hash.
 
 ```sh
 npm ci --prefix assets/examples/deploy --ignore-scripts --no-audit --no-fund
