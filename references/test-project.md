@@ -14,7 +14,7 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 On the next run omit --new. A project with the skill installed locally can use `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs` from the project root. Other agents can locate the script relative to SKILL.md. An agent can run the command for you.
 
-For an explicitly requested [standalone deployment and test](isolated-ledger.md), add --ledger. This separate stage starts and stops a disposable node after local checks.
+For an explicitly requested [standalone deployment and test](isolated-ledger.md), add --ledger. This separate stage starts and stops a disposable node after local checks. Eligible emitters without a network fixture use [automatic network discovery](network-discovery.md). Use --new relay-source to try it.
 
 ## First run
 

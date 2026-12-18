@@ -8,6 +8,14 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 
 First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
 
+## Discover a network from source
+
+```sh
+node scripts/test-project.mjs --new relay-source --project ../first-network --ledger
+```
+
+The [discovery guide](references/network-discovery.md) explains how to inspect network.candidate.json and compare the generated expectations with the contract.
+
 ## Try multiple accounts in one command
 
 ```sh

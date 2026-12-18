@@ -22,8 +22,8 @@ const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',na
 
 main(async()=>{
   const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud'],
-    ['--ledger','--offline','--compile-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+    ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--help']);
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
   if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
@@ -192,8 +192,31 @@ main(async()=>{
         else stage(label,'SKIPPED',{file,reason:'Unrecognized JSON format'});
       },file);
     }
-    if(networkFile){
-      stage('generation','SKIPPED',{reason:'Using project payment network with WASM replay.'});
+    let supplementalTimeline=false;
+    const explicit=a['--discover-network'];
+    const auto=!!a['--ledger']&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
+      (!m.hints.triggers.length&&m.imports.includes('prepare')))&&
+      !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!a['--retry-params'];
+    const discover=!networkFile&&(explicit||auto);
+    if(explicit&&(networkFile||files.includes('ledger.json')||routing||context||asyncSupplied||a['--retry-params']||a['--target']))
+      throw new Error('Discovery needs a project without declared network, ledger, routing, context or async fixtures and without retry or target options.');
+    if(discover&&!failed)await check('network-discovery',async()=>{
+      const {discoverNetwork}=await import('./discover-network.mjs');
+      const log={};
+      try{
+        const result=await discoverNetwork(modules,build,a,log);
+        supplementalTimeline=!explicit&&!multi&&result.trace.length===2&&modules[0].callback&&
+          modules[0].installation.parameters.some(p=>p.capacity===20)&&!result.plan.payments[0].params;
+        writeJSON(dest('network.json'),result);
+        writeJSON(dest('network.candidate.json'),result.plan);
+        for(const t of result.trace)for(const r of t.runs)reached.add(r.name);
+        report.generatedCases+=result.trace.length;
+        report.warnings.push('Discovered payment routes and amounts are observations. Review network.candidate.json before adopting it as tests/network.json.');
+        stage('network-discovery','OBSERVED',{cases:result.trace.length,attempts:log.attempts,accounts:log.accounts});
+      }finally{writeJSON(dest('network-discovery.json'),log);}
+    });
+    if(networkFile||(discover&&!supplementalTimeline)){
+      stage('generation','SKIPPED',{reason:networkFile?'Using project payment network with WASM replay.':'Network discovery selected.'});
     }else if(emitters.length){
       if(!asyncSupplied)await check('async',()=>{
         if(emitters.length>1)throw new Error('Provide tests/async-input.json with per-handler child IDs for multiple emitters.');

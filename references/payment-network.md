@@ -20,7 +20,7 @@ The two siblings can settle in either order. Each emitting installation stores 0
 
 Run `node scripts/test-project.mjs --project ../my-relay --ledger` to repeat. From the project root with the skill installed for Codex, use `node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger`. Omit --ledger for local WASM simulation. Each run gets a fresh evidence directory.
 
-When a project has no network plan, the agent can write tests/network.json from its contract and handler manifest. Confirm the intended recipients, amounts and state transitions with the project owner if unknown. Do not infer authorization or monetary rules from an observed execution. A simple example for a single forwarding module with one parameter follows.
+When a project has no network plan, try [automatic discovery](network-discovery.md) first. The agent can also prepare tests/network.json from its contract and handler manifest. Confirm the intended recipients, amounts and state transitions with the project owner if unknown. Do not infer authorization or monetary rules from an observed execution. A simple example for a single forwarding module with one parameter follows.
 
 ```json
 {

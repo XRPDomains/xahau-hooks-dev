@@ -1,3 +1,17 @@
+# Verification for 1.7.0-rc.18
+
+The configured regression run passed 164 tests without skips. The extracted package passed four focused discovery tests, including an additional pipeline test that reuses the candidate as a project fixture. A one-attempt search stopped before startup or deployment. An authored network remained byte-identical.
+
+With [automatic discovery](references/network-discovery.md) on Windows and Ubuntu WSL, three projects without tests/network.json passed guard, replay and local ledger checks. All reported matching final state and node shutdown.
+
+| Project | Accounts | Installations | Emitted Payments | Callbacks |
+|---|---:|---:|---:|---:|
+| Clean relay-source starter | 5 | 2 | 3 | 3 |
+| Two-module manifest with distinct emitting handlers | 4 | 2 | 2 | 2 |
+| Single forwarding module | 3 | 1 | 1 | 1 |
+
+The clean extraction installed dependencies and downloaded the pinned node in one command. Discovery found sibling payments and a second generation from dynamic parameter reads. The manifest run activated both emitters in one chain. The forwarding run also recorded six separate mock scenarios. These observations establish local execution and replay consistency. Business rules still require independent review.
+
 # Verification for 1.7.0-rc.17
 
 The configured suite passed 161 tests with zero skips. After the Windows readiness and input checks changed, all 11 focused tests passed on the extracted package. [Payment network](references/payment-network.md) checks include changes to installation, parent ID, generation, emitter hash, amount, destination, callbacks, duplicate or missing children and account state.

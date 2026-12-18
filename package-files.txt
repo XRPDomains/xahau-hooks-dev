@@ -110,6 +110,7 @@ references/issuer-examples.md
 references/multi-handler.md
 references/multi-hook-testing.md
 references/names-chain.md
+references/network-discovery.md
 references/offline-framework.md
 references/payment-network.md
 references/prerequisites.md
@@ -137,6 +138,7 @@ scripts/check-explorer-abi.mjs
 scripts/check-names-chain.mjs
 scripts/contact-cases.mjs
 scripts/decode-state.mjs
+scripts/discover-network.mjs
 scripts/doctor-lib.mjs
 scripts/doctor.mjs
 scripts/explorer-abi-lib.mjs
@@ -187,6 +189,7 @@ tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
 tests/contact-project.test.mjs
 tests/diagnostics.test.mjs
+tests/discover-network.test.mjs
 tests/environment.test.mjs
 tests/explorer-abi.test.mjs
 tests/framework.test.mjs

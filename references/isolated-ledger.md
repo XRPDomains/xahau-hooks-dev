@@ -38,6 +38,8 @@ A hook entry can include hookParameters as an array of hex name and value object
 node /path/to/skill/scripts/test-chain.mjs --suite ledger/suite.json --build build --replay ledger/receipts.json --compare
 ```
 
+Without a project plan, eligible Payment emitters use [automatic network discovery](network-discovery.md). A discovered network can include multiple handlers and generations. The original timeline runner remains available for other supported inputs.
+
 For a declared tree of native payments across accounts, use [multi-account and multi-emission testing](payment-network.md). The relay template generates tests/network.json automatically. This file selects the network runner in both mock and ledger mode.
 
 For an automatically generated single-emitter timeline the native stage exercises its first success scenario. It supports one child native Payment settling within eight ledger closes. It binds inferred 20-byte installation parameters to the disposable peer. Explicit --hook-params values remain unchanged. Check these assumptions before interpreting the results. The runner matches the child's parent ID, emitting hash, generation, result and callback executions. It reruns the timeline with the observed account IDs, transaction hashes and ledger indices, then compares pending and settled namespace bytes. Other [timeline scenarios](async-testing.md) stay in the mock. Custom timeline recipes, arbitrary child types and delayed recovery beyond that window need separate native adapters.

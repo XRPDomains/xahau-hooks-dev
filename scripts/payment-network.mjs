@@ -89,7 +89,8 @@ export function network(plan,build,names,native,addresses){
 }
 
 // Bind declared emissions to mock child IDs in emit order. Replay with ledger IDs and execution order after settlement.
-export async function simulate(net,receipts){
+export async function simulate(net,receipts,explore){
+  assert.ok(!explore||!receipts,'Discovery cannot modify a receipt replay');
   const {accounts,ids,rows,names}=net;
   const state=Object.fromEntries([...accounts].map(([a,list])=>[a,blankState(list)]));
   const hash=i=>receipts?receipts[i].hash.toLowerCase():id(i);
@@ -117,7 +118,9 @@ export async function simulate(net,receipts){
           type:0,txId:hash(p.index),generation:p.generation,ledgerIndex:receipts?.[p.index].ledger_index??10+p.generation,
           fields:{524289:ids.get(p.from),524291:ids.get(p.to),393217:(0x4000000000000000n+BigInt(p.amount)).toString(16)},
           parameters:p.parameters??[],hookParameters:m.hookParameters,metadata:callback?{1048579:'00'}:undefined,
-          preparedHex:'00',children:children.map(x=>({id:hash(x.index)}))});
+          preparedHex:'00',children:children.map(x=>({id:hash(x.index)})),
+          ...(explore?{discoverPayments:true,children:Array.from({length:32},(_,i)=>({id:hash(children[i]?.index??rows.length+i)}))}:{})});
+        if(explore&&explore({alias,m,p,r,ids,children,callback}))return null;
         assert.equal(r.outcome,'accept',alias+'/'+m.name+' '+r.outcome+' '+(r.message||r.code));
         assert.equal(r.emitted.length,children.length,'Unexpected emission count for '+alias+'/'+m.name);
         for(const [j,child] of children.entries()){
@@ -136,7 +139,7 @@ export async function simulate(net,receipts){
     trace.push({index:p.index,runs});
   }
   for(const [alias,list] of accounts)for(const m of list)assert.ok(seen.has(alias+'/'+m.name),'Unreached installation '+alias+'/'+m.name);
-  for(const name of names)assert.ok(trace.some(t=>t.runs.some(r=>r.name===name)),'Unreached handler '+name);
+  if(!explore)for(const name of names)assert.ok(trace.some(t=>t.runs.some(r=>r.name===name)),'Unreached handler '+name);
   for(const e of net.expectState){
     const {namespace}=accounts.get(e.account).find(m=>m.name===e.handler);
     const key=e.key?.toLowerCase()??hash(e.payment);

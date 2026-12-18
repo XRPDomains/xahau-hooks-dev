@@ -65,6 +65,22 @@ test('ordered manifest routes to generation and setup and preserves missing sear
   assert.equal(a.stages.find(s=>s.name==='sequence').status,'NO_SEQUENCE_FOUND');
   assert.equal(a.stages.find(s=>s.name==='async').status,'NOT_APPLICABLE');
 });
+test('source-only discovery writes a reviewable plan in evidence and preserves project tests',{skip},t=>{
+  const {project,run}=setup(t);
+  const data=result(run('--new','relay-source','--discover-network'));
+  const fixture=path.join(project,'tests/network.json');
+  assert.ok(!fs.existsSync(fixture));
+  assert.equal(data.projectCases,0);
+  assert.equal(data.generatedCases,4);
+  const candidate=fs.readFileSync(path.join(data.out,'network.candidate.json'),'utf8');
+  fs.writeFileSync(fixture,candidate);
+  const again=result(run());
+  assert.equal(again.projectCases,4);
+  assert.equal(again.generatedCases,0);
+  assert.equal(fs.readFileSync(fixture,'utf8'),candidate);
+  assert.ok(!fs.existsSync(path.join(again.out,'network.candidate.json')));
+});
+
 test('compiled emit import and callback export select asynchronous generation',{skip},t=>{
   const {run}=setup(t);
   const a=result(run('--new','auto-forward'));

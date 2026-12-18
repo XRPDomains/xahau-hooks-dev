@@ -41,7 +41,7 @@ export async function projectLedger({project,out,build,modules,flags,wsl,invoke,
   const networkFile=path.join(out,'network.json');
   const multiAccount=fs.existsSync(networkFile);
   if(multiAccount){
-    status.source='tests/network.json';
+    status.source=jsonFile(networkFile).origin==='DISCOVERED'?'network.candidate.json':'tests/network.json';
     fs.copyFileSync(networkFile,file('network.json'));
   }else if(emitters.length){
     assert.ok(!fs.existsSync(explicit),'Explicit synchronous ledger cases cannot settle emissions');

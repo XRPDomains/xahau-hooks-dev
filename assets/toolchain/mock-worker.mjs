@@ -13,7 +13,7 @@ parentPort.postMessage({scope:'MOCK_ONLY',originalSha256:probe.originalSha256,pr
 parentPort.on('message',async({fixture:f})=>{
   try{
     if(f.phase&&f.phase!=='strong')throw new Error('Only a strong-invocation state overlay is modeled; weak/consensus semantics are unsupported');
-    const partials=[],accesses=[],overlay=new Map(state),guards=new Map(),calls={},traces=[],emitted=[],slots=new Map();let instance,reserved=0,prepares=0;
+    const requests=[],partials=[],accesses=[],overlay=new Map(state),guards=new Map(),calls={},traces=[],emitted=[],slots=new Map();let instance,reserved=0,prepares=0;
     const fieldObject=Object.fromEntries(Object.entries(f.fields??{}).map(([k,v])=>[k,bytes(v)]));
     const terminal=(outcome,p,n,code)=>{throw {terminal:true,outcome,code:BigInt.asUintN(64,code).toString(16).padStart(16,'0'),message:read(p,n).toString('utf8')};};
     function read(p,n){p>>>=0;n>>>=0;const memory=instance.exports.__probe_memory.buffer;if(p>memory.byteLength||n>memory.byteLength-p)throw new Error('Mock memory bounds violation');return Buffer.from(new Uint8Array(memory,p,n));}
@@ -22,6 +22,8 @@ parentPort.on('message',async({fixture:f})=>{
       if((n>>>0)>32)return -3n;
       if(!n)return -4n;
       const name=read(k,n),value=(f[which]??[]).find(item=>bytes(item.name).equals(name))?.value;
+      if(f.discoverPayments&&value===undefined&&requests.length<32)
+        requests.push({which,name:name.toString('hex'),capacity:cap>>>0});
       return write(p,cap,value===undefined||value===''?undefined:bytes(value));
     };
     const key=(p,n)=>{if(n<1||n>32)throw new Error('Mock state key must be 1..32 bytes');return read(p,n).toString('hex').padStart(64,'0');};
@@ -86,7 +88,9 @@ parentPort.on('message',async({fixture:f})=>{
       util_raddr:(p,n,s,l)=>{if(l!==20)return -7n;return write(p,n,Buffer.from(encodeAccount(read(s,l))));},
       util_sha512h:(p,n,s,l)=>write(p,n,crypto.createHash('sha512').update(read(s,l)).digest().subarray(0,32)),
       etxn_reserve:count=>{if(reserved)return -8n;if(!count)return -4n;if((count>>>0)>255)return -3n;reserved=count;return BigInt(count);},
-      prepare:(p,n,s,l)=>{if(!reserved)return -9n;if(f.preparedHex===undefined)throw new Error('prepare requires explicit preparedHex fixture; mock does not implement native fee/preparation rules');partials.push(read(s,l).toString('hex'));++prepares;return write(p,n,bytes(f.preparedHex));},
+      prepare:(p,n,s,l)=>{if(!reserved)return -9n;if(f.preparedHex===undefined)throw new Error('prepare requires explicit preparedHex fixture; mock does not implement native fee/preparation rules');const partial=read(s,l);partials.push(partial.toString('hex'));++prepares;
+        // During discovery only, preserve the partial bytes to identify which prepared payment was emitted.
+        return write(p,n,f.discoverPayments?partial:bytes(f.preparedHex));},
       emit:(p,n,s,l)=>{if(!reserved)return -9n;if(emitted.length>=reserved)return -13n;const fixture=child();++attempt;
         const next=fixture?.id??(attempt===1?f.emittedId:undefined);
         if(next===undefined)throw new Error('emit requires explicit emittedId fixture or child id');
@@ -121,6 +125,6 @@ parentPort.on('message',async({fixture:f})=>{
       else result={outcome:'trap',message:error.message,code:null};
     }
     if(result.outcome==='accept')state=overlay;
-    parentPort.postMessage({scope:'MOCK_ONLY',...result,accesses,partials,committed:result.outcome==='accept',state:Object.fromEntries(state),emitted:result.outcome==='accept'?emitted:[],discardedEmissions:result.outcome==='accept'?0:emitted.length,guards:[...guards.values()],calls,traces,prepares});
+    parentPort.postMessage({scope:'MOCK_ONLY',...result,...(f.discoverPayments?{requests}:{}),accesses,partials,committed:result.outcome==='accept',state:Object.fromEntries(state),emitted:result.outcome==='accept'?emitted:[],discardedEmissions:result.outcome==='accept'?0:emitted.length,guards:[...guards.values()],calls,traces,prepares});
   }catch(error){parentPort.postMessage({error:error.message});}
 });
