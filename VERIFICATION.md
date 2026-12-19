@@ -1,3 +1,11 @@
+# Verification for 1.7.0
+
+Use the [archive check](references/release-check.md) on a fresh extraction and the [one-command example](QUICKSTART.md) for a first project. The accompanying release report records the tested ZIP checksum, host, suite totals and isolated ledger outcomes. Earlier candidate measurements below are historical.
+
+For a repository regression run use Node with --test and the test files under tests. Inspect skipped tests explicitly. Compiler, deployment client and reference fixtures are optional for contributors. A full release run includes the ABI checkout, comparison sources, prior receipts and the pinned standalone binary. These machine-local dependencies stay outside the ZIP.
+
+The tested scope covers CLI entry points on Windows with Ubuntu WSL. Agent GUI discovery, public network deployment, consensus across nodes and independent review of inferred business expectations are separate tasks.
+
 # Verification for 1.7.0-rc.23
 
 On Windows with Ubuntu WSL the [performance trial](references/test-project.md#faster-repeats-and-recovery) used a prepared toolchain and the same shared-state project with --ledger --offline. Each run used a fresh node.

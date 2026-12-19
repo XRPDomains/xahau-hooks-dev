@@ -1,32 +1,28 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.23** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Stable **1.7.0** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
 ## Build and test with one command
 
-From the extracted skill directory, run this for an existing project.
+From the extracted skill directory, run the following command to create a new project with two Hooks sharing state. Use a fresh destination.
 
 ```sh
-node scripts/test-project.mjs --project ../my-project
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
 ```
-
-Starting from scratch? This creates an editable example and runs its tests in one command.
-
-```sh
-node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
-```
-
-Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by default. The first run downloads missing pinned build tools. No wallet or transaction is involved. Read summary.txt in the displayed output directory. Re-run without --new after editing the source.
-
-Repeat the same command to reuse unchanged WASM. See [timings, cache and troubleshooting](references/test-project.md#faster-repeats-and-recovery). Add --summary for a short terminal report.
 
 ## Deploy and test on a disposable ledger
 
+For an existing project or repeat run, omit --new and use the project directory.
+
 ```sh
-node scripts/test-project.mjs --project ../my-project --ledger
+node scripts/test-project.mjs --project ../my-first-hook --ledger --summary
 ```
+
+Use Node 20.12+, npm, g++ with C++17 and Python 3 on Linux x86_64 or Windows with Ubuntu on WSL x86_64. On Windows run Node on the host and install g++ and Python in Ubuntu. The first run downloads pinned dependencies and a 160 MB node. The [isolated ledger](references/isolated-ledger.md) uses disposable local accounts. Check the exit code, Guard PASS, Isolated node STOPPED and the Evidence directory. See [timings and recovery](references/test-project.md#faster-repeats-and-recovery) on failure.
+
+Omit --ledger for build and mock checks only. Omit --summary to also print JSON for automated consumers. Both modes save report.json.
 
 Read [coverage.md and coverage.json](references/test-coverage.md) in the displayed run directory for handler execution, measured WASM branches, extra mock cases and verified ledger outcomes. Use --min-branch-coverage for an optional baseline threshold.
 
@@ -37,8 +33,6 @@ To [check business invariants](references/business-invariants.md) on two Hooks s
 To [discover a payment network](references/network-discovery.md) directly from a new starter without a test plan, run `node scripts/test-project.mjs --new relay-source --project ../first-network --ledger`.
 
 For a [multi-account payment tree](references/payment-network.md) with two emitting accounts and three callbacks, run `node scripts/test-project.mjs --new relay --project ../my-relay --ledger`.
-
-Add --new shared-state for a new two-Hook example. This explicit mode installs checked WASM on a fresh loopback node, submits test transactions with disposable accounts, verifies receipts and stops the node. It needs Python 3 on Linux x86_64 or inside WSL. First use downloads a pinned 160 MB binary. Read the [isolated ledger guide](references/isolated-ledger.md) for prerequisites, supported cases and cleanup.
 
 The pipeline selects [single and multi-Hook cases](references/generate-chain.md), [prerequisites](references/prerequisites.md), [sequences](references/sequences.md) and [asynchronous callbacks](references/async-testing.md) based on the project. Review generated expectations before adopting them as regression tests. See [setup and options](references/test-project.md), [verification](VERIFICATION.md) and the [roadmap](PLAN.md).
 
@@ -290,7 +284,7 @@ See [asset formats](assets/README.md) for configuration details. Tool tests use 
 
 Use [the report template](assets/report-template.md). Keep compilation, static guard validation, native tests, mocked probes, node validation, live transactions, and recovery tests separate. Unavailable tools or untested phases remain **NOT_RUN**, not PASS.
 
-This release has 56 locally passing Node tests. Its four small Hook examples have npm build and production guard evidence; the issuer examples also have mocked WASM policy tests and offline transaction/readback fixtures. They remain teaching examples, not independently network-certified contracts. The optional signer was not exercised with live transactions; Docker and target-node validation are separate evidence stages. No complete emitted-transaction serializer or callback implementation is shipped.
+The release checks cover project-local CLI installation, fresh and cached builds, guard, isolated ledger receipts and native Payment callbacks. A passing run can still have quality findings. Review generated expectations and coverage against your project contract. Public network behavior, GUI discovery and custom runtimes need separate verification.
 
 See [release verification](VERIFICATION.md) for the actual checks and untested stages of this release.
 

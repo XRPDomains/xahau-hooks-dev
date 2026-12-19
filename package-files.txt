@@ -177,6 +177,7 @@ scripts/project-ledger.mjs
 scripts/property-tests.mjs
 scripts/read-state.mjs
 scripts/release-check.mjs
+scripts/release-manifest.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
 scripts/run-feedback.mjs
@@ -224,6 +225,7 @@ tests/prebuilt.test.mjs
 tests/prerequisites.test.mjs
 tests/property-tests.test.mjs
 tests/regressions.test.mjs
+tests/release-manifest.test.mjs
 tests/sequence.test.mjs
 tests/test-project.test.mjs
 tests/tools.test.mjs

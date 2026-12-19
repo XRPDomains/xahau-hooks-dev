@@ -2,7 +2,7 @@
 
 For automatic local setup, build, guard and tests use the [one-command pipeline](test-project.md). The individual steps below are available for custom workflows.
 
-Use Node 20+ and npm. From the skill checkout run `node scripts/install-skill.mjs --project "<existing project>" --agent codex`. This copies the files listed in `package-files.txt` only. Maintain that list when adding runtime files, docs or tests. Never copy an existing node_modules, build directory, local configuration or wallet. Installation is exclusive. For an existing installation inspect the version and local edits before choosing an update strategy.
+Use Node 20.12+ and npm for the project pipeline. From the skill checkout run `node scripts/install-skill.mjs --project "<existing project>" --agent codex`. This copies the files listed in `package-files.txt` only. Maintain that list when adding runtime files, docs or tests. Never copy an existing node_modules, build directory, local configuration or wallet. Installation is exclusive. For an existing installation inspect the version and local edits before choosing an update strategy.
 
 | Agent | Builder relative to project root |
 |---|---|

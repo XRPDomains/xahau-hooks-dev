@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import {verifyRelease} from './release-manifest.mjs';
 import {args,main,print,required,jsonFile,writeJSON} from './lib.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -10,6 +11,10 @@ function run(cwd,script,...argv){
   const p=spawnSync(process.execPath,[script,...argv],{cwd,stdio:['ignore','pipe','inherit'],encoding:'utf8',maxBuffer:16*1024*1024});
   if(p.error)throw p.error;
   if(p.status!==0)throw new Error(path.basename(script)+' failed in '+cwd);
+  if(argv.includes('--summary')){
+    assert.equal(p.stdout,'');
+    return;
+  }
   return JSON.parse(p.stdout);
 }
 
@@ -51,6 +56,7 @@ main(()=>{
   fs.mkdirSync(out);
   const report={result:'FAIL',installs:[],runs:[]};
   try{
+    report.manifest=verifyRelease(root);
     report.package=run(root,'scripts/validate-package.mjs');
     const project=path.join(out,'first hook');
     run(root,'scripts/init-project.mjs','--template','shared-state','--out',project,'--name','first-hook');
@@ -59,6 +65,7 @@ main(()=>{
       const installed=run(root,'scripts/install-skill.mjs','--agent',agent,'--project',project);
       const base=path.join(project,folder,'skills','xahau-hooks-dev');
       assert.equal(installed.files,files.length);
+      assert.deepEqual(verifyRelease(base),report.manifest);
       for(const f of files)assert.ok(fs.readFileSync(path.join(root,f)).equals(fs.readFileSync(path.join(base,f))),f);
       run(project,path.join(base,'scripts/test-project.mjs'),'--help');
       report.installs.push(agent);
@@ -67,7 +74,18 @@ main(()=>{
       const start=Date.now(),network=name==='discovery';
       const options=network?['--new','relay-source','--project','../relay']:[];
       if(name!=='cold')options.push('--offline');
-      const r=run(project,'.agents/skills/xahau-hooks-dev/scripts/test-project.mjs','--ledger',...options);
+      const script='.agents/skills/xahau-hooks-dev/scripts/test-project.mjs';
+      let r;
+      if(network){
+        run(project,script,...options,'--ledger','--summary');
+        const build=path.join(out,'relay/hook/build');
+        const runs=fs.readdirSync(build).filter(n=>n.startsWith('test-'));
+        assert.equal(runs.length,1);
+        const evidence=path.join(build,runs[0]);
+        assert.match(fs.readFileSync(path.join(evidence,'summary.txt'),'utf8'),/Isolated node  STOPPED/);
+        r=jsonFile(path.join(evidence,'report.json'));
+        assert.equal(r.out,evidence);
+      }else r=run(project,script,'--ledger',...options);
       const saved=jsonFile(path.join(r.out,'report.json'));
       assert.deepEqual(saved,r);
       report.runs.push({name,seconds:(Date.now()-start)/1000,out:r.out,performance:r.performance,ledger:r.ledger,propertyLedger:r.propertyLedger,coverage:r.coverage});
@@ -83,6 +101,7 @@ main(()=>{
         assert.equal(r.ledger.cases,cold.ledger.cases);
       }
     }
+    assert.deepEqual(verifyRelease(root),report.manifest);
     report.result='PASS';
   }catch(e){report.error=e.message;throw e;}
   finally{writeJSON(path.join(out,'release.json'),report);}

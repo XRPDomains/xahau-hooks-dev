@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {verifyRelease} from '../scripts/release-manifest.mjs';
+
+test('release payload binds version, file names and bytes and rejects local data',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'release files '));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const write=(name,data)=>fs.writeFileSync(path.join(dir,name),data);
+  const list='package-files.txt\nREADME.md\nSKILL.md\n';
+  write('package-files.txt',list);
+  write('SKILL.md','---\nname: xahau-hooks-dev\nmetadata:\n  version: "1.2.3"\n---\n');
+  write('README.md','**1.2.3**');
+  const first=verifyRelease(dir);
+  assert.equal(first.version,'1.2.3');
+  write('README.md','**1.2.3** updated');
+  assert.notEqual(first.contentSha256,verifyRelease(dir).contentSha256);
+  write('README.md','**1.2.4**');
+  assert.throws(()=>verifyRelease(dir),/Version mismatch/);
+  write('README.md','**1.2.3**');
+  write('package-files.txt',list+'readme.md\n');
+  assert.throws(()=>verifyRelease(dir),/Duplicate path/);
+  write('package-files.txt',list);
+  write('.env','');
+  assert.throws(()=>verifyRelease(dir),/Archive contents/);
+  write('package-files.txt',list+'.env\n');
+  assert.throws(()=>verifyRelease(dir),/\.env/);
+});
