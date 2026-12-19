@@ -1,6 +1,10 @@
-# Post-1.7.1 local verification
+# Verification for 1.7.2
 
-The split pipeline passed the shared-state ledger gate on Ubuntu under WSL with Node 22.16.0 (27 cases and 61 checks). A fresh Codex session received the skill at 6ead97b and three prompts together. Its recorded answers matched 38 of 38 scored fields. This is one sample. The [CI guide](references/continuous-integration.md) explains replay and refresh. The hosted run below predates the PR path filter and recorded responses.
+[PR #2 on hosted Ubuntu](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50485873124) triggered the ledger job automatically for f17d15f. The source suite passed 124 tests and skipped 57 optional checks. The ledger gate passed 27 cases and 61 invariant checks with both handlers executed, final state matched and the standalone node stopped. Mock branch coverage remains REVIEW at 21/32 directions, rising to 29/32 with extra cases. The pin monitor is reserved for scheduled and manual runs.
+
+## Local rehearsal and agent evaluation
+
+The split pipeline passed the shared-state ledger gate on Ubuntu under WSL with Node 22.16.0 (27 cases and 61 checks). A fresh Codex session received the skill at 6ead97b and three prompts together. Its recorded answers matched 38 of 38 scored fields. This is one sample. The [CI guide](references/continuous-integration.md) explains replay and refresh. The release changes only the version field in SKILL.md. The checker still rejects changes to the instructions.
 
 # Verification for 1.7.1
 

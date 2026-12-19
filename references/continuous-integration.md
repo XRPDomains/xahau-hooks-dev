@@ -35,7 +35,7 @@ node .github/evals/check-record.mjs
 node scripts/eval-contracts.mjs --answers .github/evals/codex-answers.json
 ```
 
-The first command detects changes to the skill, prompts or answers. The second scores the recorded answers against current expectations. This replay does not call a model or measure variation between runs. When inputs change, repeat the blind exercise and preserve the raw JSON in .github/evals/codex-answers.json. Update record.json with the agent, source commit, method, inputs from `node .github/evals/check-record.mjs --inputs` and SHA-256 of the trimmed UTF-8 answer with LF line endings. Review the new answers and scores before merging. Do not refresh hashes alone.
+The first command detects changes to the skill, prompts or answers. The second scores the recorded answers against current expectations. This replay does not call a model or measure variation between runs. A version-only bump in the skill metadata is allowed. The checker restores the recorded version before comparing the original digest. When instructions or prompts change, repeat the blind exercise and preserve the raw JSON in .github/evals/codex-answers.json. Update record.json with the agent, source commit, method, skillVersion and inputs from `node .github/evals/check-record.mjs --inputs` and SHA-256 of the trimmed UTF-8 answer with LF line endings. Review the new answers and scores before merging. Do not refresh hashes alone.
 
 ## Trace a pipeline run
 
