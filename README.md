@@ -2,7 +2,7 @@
 
 Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Stable **1.7.0** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
-[First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
+[What 1.7.0 does for you](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
 ## Build and test with one command
 

@@ -92,6 +92,7 @@ references/architecture.md
 references/async-testing.md
 references/auto-forward.md
 references/batch-build.md
+references/benefits-1.7.0.md
 references/build-contracts.md
 references/build-diagnostics.md
 references/build.md
