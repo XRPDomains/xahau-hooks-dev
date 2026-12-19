@@ -1,0 +1,78 @@
+name: Linux verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Run tests without optional dependencies
+        shell: bash
+        run: |
+          set -eo pipefail
+          node --version
+          node --test --test-reporter=tap tests/*.mjs | tee "$RUNNER_TEMP/source.tap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-source
+          path: ${{ runner.temp }}/source.tap
+          if-no-files-found: error
+          retention-days: 14
+
+  ledger:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Build and exercise two Hooks on a disposable node
+        run: |
+          node scripts/test-project.mjs --new shared-state --project "$RUNNER_TEMP/demo" --ledger --out "$RUNNER_TEMP/evidence" --summary
+          node scripts/check-ledger-run.mjs "$RUNNER_TEMP/evidence/report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-shared-state
+          path: |
+            ${{ runner.temp }}/evidence/report.json
+            ${{ runner.temp }}/evidence/summary.txt
+            ${{ runner.temp }}/evidence/agent-summary.json
+            ${{ runner.temp }}/evidence/coverage.md
+            ${{ runner.temp }}/evidence/invariants-ledger.json
+          if-no-files-found: error
+          retention-days: 14
+
+  pin:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: node scripts/check-node-release.mjs

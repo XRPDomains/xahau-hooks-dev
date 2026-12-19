@@ -2,6 +2,10 @@
 
 The goal is an agent that helps a first-time developer describe, build and verify a Hook and can maintain an existing project without discarding its conventions or ledger state. Keep the [verification record](VERIFICATION.md) separate from proposed work. Candidate versions describe code under test. Only an explicit release publishes a version.
 
+## Linux evidence and agent evaluation
+
+Review [CI results and version warnings](references/continuous-integration.md) before releases. Record a hosted Ubuntu run separately from Linux Node on WSL. Compare actual agent responses on the same contract prompts. A portable offline bundle remains under consideration pending license and platform checks.
+
 ## Stable 1.7.0
 
 The [quickstart](QUICKSTART.md) covers a first local ledger run and a repeat after editing. The [archive check](references/release-check.md) verifies the shipped file set, installation layouts and isolated runs. Keep future changes compatible with the one-command path and verify upgrades on existing projects. Earlier iteration notes below describe the scope at the time of each change.

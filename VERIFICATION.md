@@ -1,6 +1,10 @@
+# Verification for 1.7.1-rc.2
+
+The [Linux workflow](references/continuous-integration.md) separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. A hosted Actions result is still pending. Agent contract scoring uses test fixtures until real responses are supplied.
+
 # Verification for 1.7.0
 
-Use the [archive check](references/release-check.md) on a fresh extraction and the [one-command example](QUICKSTART.md) for a first project. The accompanying release report records the tested ZIP checksum, host, suite totals and isolated ledger outcomes. Earlier candidate measurements below are historical.
+Use the [archive check](references/release-check.md) on a fresh extraction and the [one-command example](QUICKSTART.md) for a first project. The [release report](release-report.json) records the tested ZIP checksum, host, suite totals and isolated ledger outcomes. Earlier candidate measurements below are historical.
 
 For a repository regression run use Node with --test and the test files under tests. Inspect skipped tests explicitly. Compiler, deployment client and reference fixtures are optional for contributors. A full release run includes the ABI checkout, comparison sources, prior receipts and the pinned standalone binary. These machine-local dependencies stay outside the ZIP.
 

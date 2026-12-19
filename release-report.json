@@ -1,0 +1,376 @@
+{
+  "version": "1.7.0",
+  "archive": "xahau-hooks-dev-1.7.0.zip",
+  "sha256": "8008e37ce4c4458089efe10aa1eabadf8166c1139b83378ab76c8bc4d149635f",
+  "commit": "36541a6dd67c6d0272b55e4746ca97976c8c70ef",
+  "host": "Windows, Ubuntu WSL x86_64",
+  "node": "v26.13.1",
+  "npm": "11.20.0",
+  "fullSuite": {
+    "tests": 187.0,
+    "pass": 186.0,
+    "fail": 1.0,
+    "cancelled": 0.0,
+    "skipped": 0.0,
+    "todo": 0.0,
+    "duration_ms": 1139467.4368
+  },
+  "initialFailure": "compiled emit import and callback export select asynchronous generation. Build stage failed after 333 seconds. Root cause unconfirmed.",
+  "isolatedRetry": {
+    "tests": 1.0,
+    "pass": 1.0,
+    "fail": 0.0,
+    "cancelled": 0.0,
+    "skipped": 0.0,
+    "todo": 0.0,
+    "duration_ms": 15297.7957
+  },
+  "installedRetry": {
+    "tests": 1.0,
+    "pass": 1.0,
+    "fail": 0.0,
+    "cancelled": 0.0,
+    "skipped": 0.0,
+    "todo": 0.0,
+    "duration_ms": 19426.7509
+  },
+  "quickstart": {
+    "result": "PASS",
+    "guard": "PASS",
+    "businessRules": "DECLARED_CHECKS_PASS",
+    "projectCases": 4,
+    "generatedCases": 33,
+    "ledger": {
+      "node": "STOPPED",
+      "networkId": 2133900,
+      "source": "tests/chain.json",
+      "version": "2026.10.13-release+4119",
+      "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+      "transactions": 30,
+      "installHash": "78D77FBF69416EB2DC87F8E6AD9B6A790283B7F54EABE3F4F9B3ABC54513A14D",
+      "account": "rJRvJQwaN12a9GBnq4NfBfPgjURsghhuRi",
+      "cases": 27,
+      "finalStateMatches": true,
+      "rollbacks": 7
+    },
+    "coverage": {
+      "projectCases": 4,
+      "generatedCases": 33,
+      "contract": "DECLARED_CHECKS_PASS",
+      "baseline": {
+        "covered": 21,
+        "total": 32,
+        "percent": 65.62
+      },
+      "extended": {
+        "covered": 29,
+        "total": 32,
+        "percent": 90.62
+      },
+      "added": 8,
+      "mockHandlers": 2,
+      "ledgerHandlers": 2,
+      "handlers": 2,
+      "issues": [],
+      "actions": 2,
+      "minimum": null,
+      "gate": "NOT_REQUESTED",
+      "quality": "REVIEW"
+    },
+    "invariants": {
+      "mock": {
+        "file": "invariants-mock.json",
+        "result": "PASS",
+        "checks": 20,
+        "generated": 11
+      },
+      "ledger": {
+        "file": "invariants-ledger.json",
+        "result": "PASS",
+        "checks": 61,
+        "generated": 0
+      }
+    },
+    "performance": {
+      "totalMs": 178988,
+      "slowest": "ledger",
+      "hits": 0,
+      "summary": "Time  178.99s  Longest interval  ledger 71.63s  WASM cache hits  0/2"
+    }
+  },
+  "autoForwardForcedBuild": {
+    "result": "PASS",
+    "guard": "PASS",
+    "ledger": {
+      "node": "STOPPED",
+      "networkId": 2133900,
+      "source": "network.candidate.json",
+      "version": "2026.10.13-release+4119",
+      "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+      "transactions": 6,
+      "installHash": "0F165908A9476B7780FDDA6237AFE264297246D0EA9147F39DE4930F82A9EC31",
+      "scope": "LOCAL_NETWORK",
+      "accounts": 3,
+      "installations": 1,
+      "installs": {
+        "entry": "0F165908A9476B7780FDDA6237AFE264297246D0EA9147F39DE4930F82A9EC31"
+      },
+      "emissions": 1,
+      "generations": 1,
+      "callbacks": 1,
+      "cases": 2,
+      "finalStateMatches": true,
+      "result": "PASS"
+    },
+    "propertyLedger": {
+      "node": "STOPPED",
+      "networkId": 2133900,
+      "source": "property-network/network.json",
+      "version": "2026.10.13-release+4119",
+      "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+      "transactions": 6,
+      "installHash": "0C7C8AE602CDDA599319C3E74CE940122CE0118A77E10FAA0EB6D7A957CBEB23",
+      "scope": "LOCAL_NETWORK",
+      "accounts": 3,
+      "installations": 1,
+      "installs": {
+        "entry": "0C7C8AE602CDDA599319C3E74CE940122CE0118A77E10FAA0EB6D7A957CBEB23"
+      },
+      "emissions": 1,
+      "generations": 1,
+      "callbacks": 1,
+      "cases": 2,
+      "finalStateMatches": true,
+      "result": "PASS"
+    },
+    "coverage": {
+      "projectCases": 0,
+      "generatedCases": 12,
+      "contract": "REVIEW_REQUIRED",
+      "baseline": {
+        "covered": 51,
+        "total": 116,
+        "percent": 43.96
+      },
+      "extended": {
+        "covered": 65,
+        "total": 116,
+        "percent": 56.03
+      },
+      "added": 14,
+      "mockHandlers": 1,
+      "ledgerHandlers": 1,
+      "handlers": 1,
+      "issues": [],
+      "actions": 16,
+      "minimum": null,
+      "gate": "NOT_REQUESTED",
+      "quality": "REVIEW"
+    },
+    "performance": {
+      "totalMs": 31790,
+      "slowest": "build",
+      "hits": 0,
+      "summary": "Time  31.79s  Longest interval  build 9.86s  WASM cache hits  0/1"
+    }
+  },
+  "releaseCheck": {
+    "result": "PASS",
+    "installs": [
+      "codex",
+      "claude",
+      "cursor"
+    ],
+    "runs": [
+      {
+        "name": "cold",
+        "seconds": 191.19,
+        "performance": {
+          "totalMs": 190557,
+          "slowest": "ledger",
+          "hits": 0,
+          "summary": "Time  190.56s  Longest interval  ledger 74.24s  WASM cache hits  0/2"
+        },
+        "ledger": {
+          "node": "STOPPED",
+          "networkId": 2133900,
+          "source": "tests/chain.json",
+          "version": "2026.10.13-release+4119",
+          "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+          "transactions": 30,
+          "installHash": "52C2481474303249B7F0B98B1C7641C0AC85491DB4A6182AE9C193ABAB088E97",
+          "account": "rUDfhYTjBYTX4c9ntYtdyecV6VzKTTjMqV",
+          "cases": 27,
+          "finalStateMatches": true,
+          "rollbacks": 7
+        },
+        "coverage": {
+          "projectCases": 4,
+          "generatedCases": 33,
+          "contract": "DECLARED_CHECKS_PASS",
+          "baseline": {
+            "covered": 21,
+            "total": 32,
+            "percent": 65.62
+          },
+          "extended": {
+            "covered": 29,
+            "total": 32,
+            "percent": 90.62
+          },
+          "added": 8,
+          "mockHandlers": 2,
+          "ledgerHandlers": 2,
+          "handlers": 2,
+          "issues": [],
+          "actions": 2,
+          "minimum": null,
+          "gate": "NOT_REQUESTED",
+          "quality": "REVIEW"
+        }
+      },
+      {
+        "name": "offline",
+        "seconds": 71.9,
+        "performance": {
+          "totalMs": 71446,
+          "slowest": "ledger",
+          "hits": 2,
+          "summary": "Time  71.45s  Longest interval  ledger 28.19s  WASM cache hits  2/2"
+        },
+        "ledger": {
+          "node": "STOPPED",
+          "networkId": 2133900,
+          "source": "tests/chain.json",
+          "version": "2026.10.13-release+4119",
+          "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+          "transactions": 30,
+          "installHash": "A849426D612BDD85984FB8221F8C2854D3E2D6F22A2E894B5306066845244C62",
+          "account": "rMom3mU2iQL15J1TbKgREkL5KHfx6BmFv6",
+          "cases": 27,
+          "finalStateMatches": true,
+          "rollbacks": 7
+        },
+        "coverage": {
+          "projectCases": 4,
+          "generatedCases": 33,
+          "contract": "DECLARED_CHECKS_PASS",
+          "baseline": {
+            "covered": 21,
+            "total": 32,
+            "percent": 65.62
+          },
+          "extended": {
+            "covered": 29,
+            "total": 32,
+            "percent": 90.62
+          },
+          "added": 8,
+          "mockHandlers": 2,
+          "ledgerHandlers": 2,
+          "handlers": 2,
+          "issues": [],
+          "actions": 2,
+          "minimum": null,
+          "gate": "NOT_REQUESTED",
+          "quality": "REVIEW"
+        }
+      },
+      {
+        "name": "discovery",
+        "seconds": 61.385,
+        "performance": {
+          "totalMs": 60821,
+          "slowest": "build",
+          "hits": 0,
+          "summary": "Time  60.82s  Longest interval  build 25.39s  WASM cache hits  0/1"
+        },
+        "ledger": {
+          "node": "STOPPED",
+          "networkId": 2133900,
+          "source": "network.candidate.json",
+          "version": "2026.10.13-release+4119",
+          "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+          "transactions": 11,
+          "installHash": "B8CE0DBBD00577E87C6DDF206F3FABD291DC63166FC645EF43C958C0B1EE4675",
+          "scope": "LOCAL_NETWORK",
+          "accounts": 5,
+          "installations": 2,
+          "installs": {
+            "entry": "B8CE0DBBD00577E87C6DDF206F3FABD291DC63166FC645EF43C958C0B1EE4675",
+            "account4": "F059BEF4F20F36BE9291298EFF76CAEDD74C27FAEF6E4B12AC0A20D5C382D866"
+          },
+          "emissions": 3,
+          "generations": 2,
+          "callbacks": 3,
+          "cases": 4,
+          "finalStateMatches": true,
+          "result": "PASS"
+        },
+        "propertyLedger": {
+          "node": "STOPPED",
+          "networkId": 2133900,
+          "source": "property-network/network.json",
+          "version": "2026.10.13-release+4119",
+          "sha256": "1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a",
+          "transactions": 11,
+          "installHash": "65821FEC29151AB3D1BF0760F0BCD972F2959226F411600A93C3CC25DEBA2C2C",
+          "scope": "LOCAL_NETWORK",
+          "accounts": 5,
+          "installations": 2,
+          "installs": {
+            "entry": "65821FEC29151AB3D1BF0760F0BCD972F2959226F411600A93C3CC25DEBA2C2C",
+            "account4": "08A0DACAF39C204255759EC524B6180CF2B1EF4E232AA5EFB9071E8196AA07F0"
+          },
+          "emissions": 3,
+          "generations": 2,
+          "callbacks": 3,
+          "cases": 4,
+          "finalStateMatches": true,
+          "result": "PASS"
+        },
+        "coverage": {
+          "projectCases": 0,
+          "generatedCases": 8,
+          "contract": "REVIEW_REQUIRED",
+          "baseline": {
+            "covered": 20,
+            "total": 34,
+            "percent": 58.82
+          },
+          "extended": {
+            "covered": 30,
+            "total": 34,
+            "percent": 88.23
+          },
+          "added": 11,
+          "mockHandlers": 1,
+          "ledgerHandlers": 1,
+          "handlers": 1,
+          "issues": [],
+          "actions": 3,
+          "minimum": null,
+          "gate": "NOT_REQUESTED",
+          "quality": "REVIEW"
+        }
+      }
+    ],
+    "manifest": {
+      "version": "1.7.0",
+      "files": 233,
+      "contentSha256": "8820b2f46ca40dc77b78dda6dafc1caae1ca622759076ced3d7d2972ae90a1d8"
+    },
+    "package": {
+      "files": 233,
+      "localLinks": 401,
+      "javascriptModules": 129,
+      "result": "PASS",
+      "errors": []
+    }
+  },
+  "limits": [
+    "CLI only. GUI discovery unverified.",
+    "Standalone ledger only. No public deployment.",
+    "Review inferred scenarios and remaining coverage gaps."
+  ]
+}

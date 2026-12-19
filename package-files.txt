@@ -104,7 +104,9 @@ references/business-invariants.md
 references/c-essentials.md
 references/compatibility.md
 references/contact-upgrade.md
+references/continuous-integration.md
 references/deployment.md
+references/developer-guide.md
 references/emit.md
 references/environment-setup.md
 references/explorer-abi.md
@@ -132,6 +134,7 @@ references/test-project.md
 references/testing.md
 references/toolchain-setup.md
 references/windows-first-hook.md
+release-report.json
 scripts/account-codec.mjs
 scripts/agent-pipeline.mjs
 scripts/agent-report.mjs
@@ -147,7 +150,9 @@ scripts/chain-inputs.mjs
 scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
+scripts/check-ledger-run.mjs
 scripts/check-names-chain.mjs
+scripts/check-node-release.mjs
 scripts/compiler-cache.mjs
 scripts/compiler-key.mjs
 scripts/contact-cases.mjs
@@ -155,6 +160,7 @@ scripts/decode-state.mjs
 scripts/discover-network.mjs
 scripts/doctor-lib.mjs
 scripts/doctor.mjs
+scripts/eval-contracts.mjs
 scripts/explorer-abi-lib.mjs
 scripts/export-explorer-abi.mjs
 scripts/generate-chain.mjs
@@ -221,6 +227,7 @@ tests/handlers.test.mjs
 tests/issue-one.test.mjs
 tests/issuer-examples.test.mjs
 tests/ledger.test.mjs
+tests/maintenance.test.mjs
 tests/multi-hook.test.mjs
 tests/names-chain.test.mjs
 tests/names-sequence.test.mjs

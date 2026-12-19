@@ -1,3 +1,9 @@
+// Keep both the invocation context and the final compiler diagnostic.
+export function diagnosticExcerpt(details){
+  const text=details.trim();
+  return text.length<=700?text:text.slice(0,230)+'\n... [truncated] ...\n'+text.slice(-440);
+}
+
 export function finishRun(report,totalMs){
   const {stages,artifacts=[],coverage}=report;
   const slowest=stages.reduce((a,b)=>a.elapsedMs>=b.elapsedMs?a:b);

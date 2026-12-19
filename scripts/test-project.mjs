@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {finishRun} from './run-feedback.mjs';
+import {finishRun,diagnosticExcerpt} from './run-feedback.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -9,7 +9,6 @@ import {agentSummary,discover as discoverProject,preview} from './agent-report.m
 import {hashFile} from './handler-inputs.mjs';
 import {dependencyReport,npmCommand} from './doctor-lib.mjs';
 import {analyzeModule,installationSeeds,seedsFor,singleCases} from './project-cases.mjs';
-
 const root=fileURLToPath(new URL('../',import.meta.url));
 const exists=fs.existsSync;
 const read=p=>exists(p)?jsonFile(p):null;
@@ -18,45 +17,44 @@ function invoke(command,argv,log){
   const p=spawnSync(command,argv,{cwd:root,shell:false,windowsHide:true,encoding:'utf8',timeout:600000,maxBuffer:32*1024*1024});
   const details=[p.error?.message,p.stderr,p.stdout].filter(Boolean).join('\n');
   if(log)fs.writeFileSync(log,details);
-  if(p.error||p.status!==0)throw new Error(details.trim().slice(0,700)||'Command failed');
+  if(p.error||p.status!==0)throw new Error(diagnosticExcerpt([p.error?.message,p.stdout,p.stderr].filter(Boolean).join('\n'))||'Command failed');
 }
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
-
 async function execute(){
   const started=performance.now();
   delete process.env.XAHAU_BATCH_KEY;
   delete process.env.XAHAU_PIPELINE_CACHE;
-  const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs','--coverage-budget','--min-branch-coverage'],
+  const options=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs','--coverage-budget','--min-branch-coverage'],
     ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--no-cache','--summary','--agent-report','--source-only','--dry-run','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary | --agent-report] [--dry-run] [--source-only] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+  if(options['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary | --agent-report] [--dry-run] [--source-only] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
-  if(a['--agent-report']&&a['--summary'])throw new Error('Choose --summary or --agent-report');
-  if(a['--source-only']){
-    const bad=Object.keys(a).find(k=>!['--project','--source-only','--dry-run','--offline','--agent-report'].includes(k));
+  if(options['--agent-report']&&options['--summary'])throw new Error('Choose --summary or --agent-report');
+  if(options['--source-only']){
+    const bad=Object.keys(options).find(k=>!['--project','--source-only','--dry-run','--offline','--agent-report'].includes(k));
     if(bad)throw new Error('Cannot combine --source-only with '+bad);
   }
-  if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
-  if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
-  const coverageBudget=integer(Number(a['--coverage-budget']??16),0,64,'coverage budget');
-  const minimum=a['--min-branch-coverage']===undefined?null:integer(Number(a['--min-branch-coverage']),0,100,'minimum branch coverage');
-  const seed=integer(Number(a['--seed']??42),0,4294967295,'property seed');
-  const runs=a['--runs']===undefined?undefined:integer(Number(a['--runs']),0,64,'property runs');
-  const limit=integer(Number(a['--max-cases']??32),1,100,'max cases');
-  const project=path.resolve(a['--project']??'.');
+  if(options['--ledger']&&options['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
+  if(options['--xahaud']&&!options['--ledger'])throw new Error('Use --xahaud only with --ledger');
+  const coverageBudget=integer(Number(options['--coverage-budget']??16),0,64,'coverage budget');
+  const minimum=options['--min-branch-coverage']===undefined?null:integer(Number(options['--min-branch-coverage']),0,100,'minimum branch coverage');
+  const seed=integer(Number(options['--seed']??42),0,4294967295,'property seed');
+  const runs=options['--runs']===undefined?undefined:integer(Number(options['--runs']),0,64,'property runs');
+  const limit=integer(Number(options['--max-cases']??32),1,100,'max cases');
+  const project=path.resolve(options['--project']??'.');
   const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
-  if(a['--new']&&exists(project))throw new Error('Project already exists. Omit --new to test it or choose a fresh --project directory.');
-  if(!a['--new']&&!exists(project))throw new Error('Project directory missing. Check --project or use --new shared-state to create a starter.');
-  if(a['--dry-run']||a['--source-only']){
-    const result=preview(root,project,a);
+  if(options['--new']&&exists(project))throw new Error('Project already exists. Omit --new to test it or choose a fresh --project directory.');
+  if(!options['--new']&&!exists(project))throw new Error('Project directory missing. Check --project or use --new shared-state to create a starter.');
+  if(options['--dry-run']||options['--source-only']){
+    const result=preview(root,project,options);
     const exit=result.result==='BLOCKED'?1:0;
     process.exitCode=exit;
-    return print(a['--agent-report']?agentSummary(result,exit):result);
+    return print(options['--agent-report']?agentSummary(result,exit):result);
   }
-  if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
+  if(options['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',options['--new'],'--out',project]);
   if(!fs.statSync(project).isDirectory())throw new Error('Expected project directory');
   const local=(...p)=>path.join(project,...p);
   const base=local('hook','build');
-  const out=a['--out']?path.resolve(a['--out']):path.join(base,'test-'+randomUUID());
+  const out=options['--out']?path.resolve(options['--out']):path.join(base,'test-'+randomUUID());
   fs.mkdirSync(path.dirname(out),{recursive:true});
   fs.mkdirSync(out);
   const dest=(...p)=>path.join(out,...p);
@@ -71,10 +69,10 @@ async function execute(){
     last=now;
   };
   let current='discovery',failed=false,partial=false;
-  const run=(label,script,options)=>{
+  const run=(label,script,argv)=>{
     current=label;
     process.stderr.write('[hook] '+label+'\n');
-    node(script,options,dest(label+'.log'));
+    node(script,argv,dest(label+'.log'));
   };
   async function check(name,work,file){
     current=name;
@@ -92,17 +90,21 @@ async function execute(){
       stage(name,'FAIL',{file,error:message,log:name+'.log',counted:failures.length>0});
     }
   }
-  try{
-    const {manifest,batch,names,multi,src,single,source}=discoverProject(project);
+  function discoverSources(){
+    const layout=discoverProject(project);
+    const {names,multi,batch,source}=layout;
     report.kind=multi?'MULTI':'SINGLE';
     report.handlers=names;
-    if(a['--target']&&!names.includes(a['--target']))throw new Error('Target must be a manifest handler');
-    if(a['--inline-helpers']&&!batch)throw new Error('Inlining requires a handler manifest');
+    if(options['--target']&&!names.includes(options['--target']))throw new Error('Target must be a manifest handler');
+    if(options['--inline-helpers']&&!batch)throw new Error('Inlining requires a handler manifest');
     stage('discovery','PASS',{sources:names.map(source)});
+    return layout;
+  }
+  function prepareCompiler(){
     current='compiler';
     const compilerReady=()=>dependencyReport(root,'assets/toolchain').every(d=>d.available);
     if(!compilerReady()){
-      if(a['--offline'])throw new Error('Compiler missing. Run once without --offline.');
+      if(options['--offline'])throw new Error('Compiler missing. Run once without --offline.');
       const npm=npmCommand();
       if(!npm)throw new Error('Install Node and npm first');
       process.stderr.write('[hook] installing pinned compiler\n');
@@ -110,14 +112,18 @@ async function execute(){
       if(!compilerReady())throw new Error('Compiler dependencies unavailable after setup');
     }
     stage('compiler','PASS');
+  }
+  // A missing guard permits mock diagnostics but blocks ledger execution.
+  function prepareGuard(){
+    current='guard-setup';
     const guardDir=path.join(root,'build/guard'),proof=path.join(guardDir,'provenance.json'),checker=path.join(guardDir,'guard_checker');
-    let skip=!!a['--compile-only'];
+    let skip=!!options['--compile-only'];
     const windows=process.platform==='win32';
-    if(!windows&&a['--wsl'])throw new Error('--wsl requires Windows Node');
-    const wsl=windows?['--wsl',a['--wsl']??read(proof)?.wsl??'Ubuntu']:[];
+    if(!windows&&options['--wsl'])throw new Error('--wsl requires Windows Node');
+    const wsl=windows?['--wsl',options['--wsl']??read(proof)?.wsl??'Ubuntu']:[];
     if(!skip&&(!exists(checker)||!exists(proof))){
       try{
-        if(a['--offline'])throw new Error('Checker missing. Run once without --offline.');
+        if(options['--offline'])throw new Error('Checker missing. Run once without --offline.');
         run('guard-setup','setup-guard',['--out',guardDir,...wsl]);
         stage('guard-setup','PASS');
       }catch(error){
@@ -126,11 +132,15 @@ async function execute(){
         report.warnings.push('Tests continue without guard. Check g++ and, on Windows, the WSL distribution.');
       }
     }
+    return {skip,wsl};
+  }
+  async function buildHooks({manifest,batch,names,multi,src,single,source},{skip,wsl}){
+    current='build';
     const build=dest('build'),projectPolicy=local('protocol/policy.json');
     const configured=!batch&&fs.lstatSync(projectPolicy,{throwIfNoEntry:false});
     if(configured&&!exists(projectPolicy))throw new Error('Cannot read protocol/policy.json');
     const {explore,hasRegressions}=await import('./property-tests.mjs');
-    const properties=!!a['--ledger']||runs!==undefined||a['--seed']!==undefined||hasRegressions(project);
+    const properties=!!options['--ledger']||runs!==undefined||options['--seed']!==undefined||hasRegressions(project);
     const fallback=!batch&&!configured&&properties;
     const policy=fallback?path.join(root,'assets/local-test-policy.json'):projectPolicy;
     if(fallback){
@@ -139,8 +149,8 @@ async function execute(){
     }
     const flags=skip?['--compile-only']:wsl;
     const buildArgs=batch?['--source',src,'--manifest',manifest,'--policies',local('hook/config/policies'),
-      ...(a['--inline-helpers']?['--inline-helpers']:[])]:['--source',single,...(exists(policy)?['--policy',policy]:[])];
-    if(!a['--no-cache'])process.env.XAHAU_PIPELINE_CACHE=JSON.stringify([fs.realpathSync(project),batch?'handlers':single]);
+      ...(options['--inline-helpers']?['--inline-helpers']:[])]:['--source',single,...(exists(policy)?['--policy',policy]:[])];
+    if(!options['--no-cache'])process.env.XAHAU_PIPELINE_CACHE=JSON.stringify([fs.realpathSync(project),batch?'handlers':single]);
     try{run('build',batch?'build-handlers':'build-hook',[...buildArgs,'--out',build,...flags]);}
     finally{
       delete process.env.XAHAU_PIPELINE_CACHE;
@@ -149,24 +159,28 @@ async function execute(){
         report.artifacts=(batch?evidence.items:[{...evidence,name:'main'}]).map(({name,build,structure,guard,errors,findings,bytes})=>({name,build,structure,guard,errors,findings,bytes}));
         for(const row of report.artifacts){
           const record=read(path.join(build,batch?row.name:'','artifact/build.json'));
-          row.cache=record?.cache??(a['--no-cache']?'DISABLED':'NOT_RUN');
+          row.cache=record?.cache??(options['--no-cache']?'DISABLED':'NOT_RUN');
         }
         for(const row of report.artifacts)if(row.findings)report.warnings.push(row.name+' has '+row.findings+' lint findings to review.');
-        report.guard=skip?'NOT_RUN':report.artifacts.every(m=>m.guard==='PASS')?'PASS':report.artifacts.some(m=>m.guard==='FAIL')?'FAIL':'NOT_RUN';
+        if(!skip){
+          if(report.artifacts.every(item=>item.guard==='PASS'))report.guard='PASS';
+          else if(report.artifacts.some(item=>item.guard==='FAIL'))report.guard='FAIL';
+        }
       }
     }
     stage('build','PASS',{guard:report.guard});
     if(!batch&&!exists(policy))report.warnings.push('No protocol/policy.json. Project import/export policy was not checked.');
     const modules=names.map(name=>analyzeModule(name,source(name),path.join(build,batch?name:'','artifact/hook.cleaned.wasm')));
     const emitters=modules.filter(m=>m.emits);
-    if(a['--target']&&(!multi||emitters.length||!modules.some(m=>m.imports.includes('state'))||!modules.some(m=>m.imports.includes('state_set')))){
+    if(options['--target']&&(!multi||emitters.length||!modules.some(m=>m.imports.includes('state'))||!modules.some(m=>m.imports.includes('state_set')))){
       partial=true;
       report.warnings.push('Target preparation requires synchronous handlers with state reads and writes.');
     }
     report.modules=modules.map(m=>({name:m.name,wasm:m.wasm,sha256:hashFile(m.wasm),emit:m.emits,cbak:m.callback}));
-    measured=modules;
-    fs.writeFileSync(journal,'',{flag:'wx'});
-    process.env.XAHAU_TEST_CAPTURE=journal;
+    return {modules,build,emitters,properties,explore};
+  }
+  async function runMockTests({names,multi},{modules,build,emitters,properties}){
+    current='mock';
     const wasm=modules[0].wasm,asyncBuild=multi?['--build',build]:['--wasm',wasm];
     const tests=local('tests'),files=exists(tests)?fs.readdirSync(tests).filter(f=>f.endsWith('.json')).sort():[];
     const networkFile=files.includes('network.json');
@@ -189,11 +203,11 @@ async function execute(){
       await check(label,async()=>{
         const data=jsonFile(input);
         if(file==='network.json'){
-          if(['--payment','--params','--hook-params','--retry-params','--target'].some(k=>a[k]!==undefined))
+          if(['--payment','--params','--hook-params','--retry-params','--target'].some(k=>options[k]!==undefined))
             throw new Error('Set routes and parameters in tests/network.json instead of passing generator overrides');
           if(files.includes('ledger.json'))throw new Error('Select either network.json or ledger.json');
           const {network,simulate}=await import('./payment-network.mjs');
-          const result=await simulate(network(data,build,names,!!a['--ledger']));
+          const result=await simulate(network(data,build,names,!!options['--ledger']));
           writeJSON(dest('network.json'),{plan:data,names,...result});
           for(const t of result.trace)for(const r of t.runs)reached.add(r.name);
           report.projectCases+=result.trace.length;
@@ -227,15 +241,16 @@ async function execute(){
         else stage(label,'SKIPPED',{file,reason:'Unrecognized JSON format'});
       },file);
     }
+    current='invariants-mock';
     const ruleFile=local('protocol','invariants.json');
     const rules=exists(ruleFile)?jsonFile(ruleFile):undefined;
     let supplementalTimeline=false;
-    const explicit=a['--discover-network'];
+    const explicit=options['--discover-network'];
     const auto=(properties||!!rules?.payments)&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
       (!m.hints.triggers.length&&m.imports.includes('prepare')))&&
-      !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!a['--retry-params'];
+      !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!options['--retry-params'];
     const discover=!networkFile&&(explicit||auto);
-    if(explicit&&(networkFile||files.includes('ledger.json')||routing||context||asyncSupplied||a['--retry-params']||a['--target']))
+    if(explicit&&(networkFile||files.includes('ledger.json')||routing||context||asyncSupplied||options['--retry-params']||options['--target']))
       throw new Error('Discovery needs a project without declared network, ledger, routing, context or async fixtures and without retry or target options.');
     if(discover&&!failed)await check('network-discovery',async()=>{
       const {discoverNetwork}=await import('./discover-network.mjs');
@@ -244,10 +259,10 @@ async function execute(){
         // Speculative search attempts do not count toward the baseline.
         delete process.env.XAHAU_TEST_CAPTURE;
         let result;
-        try{result=await discoverNetwork(modules,build,a,log);}
+        try{result=await discoverNetwork(modules,build,options,log);}
         finally{process.env.XAHAU_TEST_CAPTURE=journal;}
         const {network,simulate}=await import('./payment-network.mjs');
-        await simulate(network(result.plan,build,names,!!a['--ledger']));
+        await simulate(network(result.plan,build,names,!!options['--ledger']));
         supplementalTimeline=!explicit&&!multi&&result.trace.length===2&&modules[0].callback&&
           modules[0].installation.parameters.some(p=>p.capacity===20)&&!result.plan.payments[0].params;
         writeJSON(dest('network.json'),result);
@@ -263,22 +278,22 @@ async function execute(){
     }else if(emitters.length){
       if(!asyncSupplied)await check('async',()=>{
         if(emitters.length>1)throw new Error('Provide tests/async-input.json with per-handler child IDs for multiple emitters.');
-        const m=emitters[0],installation=installationSeeds(m,a['--hook-params']);
-        const {cases}=seedsFor(m,a['--params'],limit);
-        const payment=a['--payment']??(m.hints.triggers.includes('PAYMENT')?'1000000':undefined);
-        const seed=payment?a['--params']:Object.entries(cases[0]?.params??{}).map(([k,v])=>k+'='+v).join(',');
+        const m=emitters[0],installation=installationSeeds(m,options['--hook-params']);
+        const {cases}=seedsFor(m,options['--params'],limit);
+        const payment=options['--payment']??(m.hints.triggers.includes('PAYMENT')?'1000000':undefined);
+        const seed=payment?options['--params']:Object.entries(cases[0]?.params??{}).map(([k,v])=>k+'='+v).join(',');
         const folder=dest('async');
         run('async','test-async',[...asyncBuild,'--generate',...(multi?['--emitter',m.name,...option('--routing',routing)]:[]),
           ...option('--params',seed),...option('--hook-params',installation),...option('--payment',payment),
-          ...option('--retry-params',a['--retry-params']),'--out',folder]);
+          ...option('--retry-params',options['--retry-params']),'--out',folder]);
         stage('async','OBSERVED',asyncStats(folder,'generatedCases'));
       });
       stage('generation','SKIPPED',{reason:'Emissions require timeline fixtures. Synchronous project suites still run.'});
     }else{
       if(!asyncSupplied)stage('async','NOT_APPLICABLE',{reason:'No emit import'});
-      if(multi&&a['--hook-params'])report.warnings.push('Synchronous multi-Hook generation uses transaction parameters. Supply hookParameters in project fixtures for installation values.');
+      if(multi&&options['--hook-params'])report.warnings.push('Synchronous multi-Hook generation uses transaction parameters. Supply hookParameters in project fixtures for installation values.');
       if(!multi)await check('generation',async()=>{
-        const m=modules[0],generated=await singleCases(m,a['--params'],limit,installationSeeds(m,a['--hook-params']));
+        const m=modules[0],generated=await singleCases(m,options['--params'],limit,installationSeeds(m,options['--hook-params']));
         const input=dest('generated.json');
         writeJSON(input,{cases:generated.cases});
         run('generation','mock-hook',['--wasm',wasm,'--cases',input,'--out',dest('verification.json'),'--timeout-ms','3000']);
@@ -288,7 +303,7 @@ async function execute(){
         stage('generation','OBSERVED',{cases:generated.cases.length});
       });
       else{
-        const common=['--project',project,'--build',build,'--max-cases',String(limit),...option('--routing',routing),...option('--params',a['--params'])];
+        const common=['--project',project,'--build',build,'--max-cases',String(limit),...option('--routing',routing),...option('--params',options['--params'])];
         const dependent=modules.some(m=>m.imports.includes('state'))&&modules.some(m=>m.imports.includes('state_set'));
         for(const name of ['generation','prepare','sequence']){
           const search=name!=='generation';
@@ -298,14 +313,14 @@ async function execute(){
           }
           await check(name,()=>{
             const folder=dest(name);
-            const options=search?['--'+name,...option('--context',context),...option('--depth',a['--depth']),...option('--budget',a['--budget']),
-              ...(name==='prepare'?option('--target',a['--target']):[])]:[];
-            try{run(name,'generate-chain',[...common,...options,'--out',folder]);}
+            const searchArgs=search?['--'+name,...option('--context',context),...option('--depth',options['--depth']),...option('--budget',options['--budget']),
+              ...(name==='prepare'?option('--target',options['--target']):[])]:[];
+            try{run(name,'generate-chain',[...common,...searchArgs,'--out',folder]);}
             catch(error){
               const r=read(path.join(folder,'report.json'));
               if(!['NO_SETUP_FOUND','NO_SEQUENCE_FOUND'].includes(r?.result))throw error;
               stage(name,r.result,{discovery:r.discovery});
-              if(r.discovery.exhausted||name==='prepare'&&a['--target'])partial=true;
+              if(r.discovery.exhausted||name==='prepare'&&options['--target'])partial=true;
               return;
             }
             const r=jsonFile(path.join(folder,'report.json'));
@@ -321,36 +336,39 @@ async function execute(){
     if(report.unreached.length||!report.generatedCases&&!report.projectCases)partial=true;
     if(report.unreached.length)report.warnings.push('No completed test reached '+report.unreached.join(', '));
     if(!multi)stage('dependencies','NOT_APPLICABLE',{reason:'Single module'});
-    async function invariants(phase,work){
-      const evidence={phase,policy:rules??null,checks:[],observations:[],result:'FAIL'};
-      current='invariants-'+phase;
-      try{
-        await work(evidence);
-        evidence.result=evidence.checks.length?'PASS':'OBSERVED';
-      }catch(error){
-        evidence.error=error.message;
-        throw error;
-      }finally{
-        const file=current+'.json';
-        writeJSON(dest(file),evidence);
-        report.invariants??={};
-        report.invariants[phase]={file,result:evidence.result,checks:evidence.checks.length,generated:evidence.generated??0};
-        if(evidence.result!=='FAIL')stage(current,evidence.result,{checks:evidence.checks.length,cases:evidence.generated});
-        if(evidence.candidate)report.warnings.push('Review '+evidence.candidate+' against the contract. Inferred rules are not enforced.');
-        if(evidence.generated)report.generatedCases+=evidence.generated;
-        if(rules!==undefined)report.businessRules=evidence.result==='PASS'?
-          (phase==='mock'&&a['--ledger']?'MOCK_ONLY':'DECLARED_CHECKS_PASS'):evidence.result;
-      }
+    return rules;
+  }
+  async function invariants(phase,rules,work){
+    const evidence={phase,policy:rules??null,checks:[],observations:[],result:'FAIL'};
+    current='invariants-'+phase;
+    try{
+      await work(evidence);
+      evidence.result=evidence.checks.length?'PASS':'OBSERVED';
+    }catch(error){
+      evidence.error=error.message;
+      throw error;
+    }finally{
+      const file=current+'.json';
+      writeJSON(dest(file),evidence);
+      report.invariants??={};
+      report.invariants[phase]={file,result:evidence.result,checks:evidence.checks.length,generated:evidence.generated??0};
+      if(evidence.result!=='FAIL')stage(current,evidence.result,{checks:evidence.checks.length,cases:evidence.generated});
+      if(evidence.candidate)report.warnings.push('Review '+evidence.candidate+' against the contract. Inferred rules are not enforced.');
+      if(evidence.generated)report.generatedCases+=evidence.generated;
+      if(rules!==undefined)report.businessRules=evidence.result==='PASS'?
+        (phase==='mock'&&options['--ledger']?'MOCK_ONLY':'DECLARED_CHECKS_PASS'):evidence.result;
     }
+  }
+  async function runProperties({build,modules,properties,explore},rules){
     if(!failed&&!partial&&(properties||rules!==undefined)){
       const {prepareBusiness}=await import('./business-invariants.mjs');
-      await invariants('mock',e=>prepareBusiness({project,out,build,modules,rules,report:e}));
+      await invariants('mock',rules,e=>prepareBusiness({project,out,build,modules,rules,report:e}));
     }
     if(properties&&!failed&&!partial){
       current='properties';
       const p=report.properties={result:'FAIL',seed};
       try{
-        await explore({project,out,build,modules,rules,seed,runs,native:!!a['--ledger'],report:p});
+        await explore({project,out,build,modules,rules,seed,runs,native:!!options['--ledger'],report:p});
         p.result=p.cases||p.regressions?(p.checks?'PASS':'OBSERVED'):'SKIPPED';
         report.generatedCases+=p.cases??0;
         if(p.requested>p.cases)report.warnings.push('Explored '+p.cases+' of '+p.requested+' requested inputs. See properties.json for coverage limits.');
@@ -361,49 +379,62 @@ async function execute(){
         throw error;
       }finally{writeJSON(dest('properties.json'),p);}
     }
-    delete process.env.XAHAU_TEST_CAPTURE;
-    if(a['--ledger']){
-      current='ledger';
-      report.ledger={node:'NOT_STARTED',networkId:2133900};
-      if(failed||partial||report.guard!=='PASS'||report.artifacts.some(r=>r.structure!=='PASS')){
-        stage('ledger','BLOCKED',{reason:'Resolve build, policy, guard and test failures before deployment.'});
-        failed=true;
-      }else{
-        try{
-          const {projectLedger}=await import('./project-ledger.mjs');
-          await projectLedger({project,out,build,modules,flags:a,wsl:wsl[1],invoke,status:report.ledger});
-          if(report.ledger.child||report.ledger.emissions)report.nativeSettlement='PASS';
-          stage('ledger','PASS',{cases:report.ledger.cases});
-          const {verifyBusiness}=await import('./business-invariants.mjs');
-          await invariants('ledger',e=>verifyBusiness(out,e,rules));
-          if(report.properties?.selected){
-            current='property-ledger';
-            const folder=dest('property-network');
-            const status=report.propertyLedger={node:'NOT_STARTED',networkId:2133900};
-            await projectLedger({project,out:folder,build,modules,flags:a,wsl:wsl[1],invoke,status,
-              afterShutdown:report.ledger.node==='STOPPED'});
-            const evidence={checks:[],observations:[]};
-            try{verifyBusiness(folder,evidence,rules);evidence.result='PASS';}
-            catch(error){
-              evidence.result='FAIL';
-              evidence.error=error.message;
-              if(rules)report.businessRules='FAIL';
-              throw error;
-            }finally{writeJSON(path.join(folder,'invariants-ledger.json'),evidence);}
-            stage(current,'PASS',{cases:status.cases,checks:evidence.checks.length});
-          }
-        }finally{
-          if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
+  }
+  async function runLedger({modules,build},wsl,rules){
+    current='ledger';
+    report.ledger={node:'NOT_STARTED',networkId:2133900};
+    if(failed||partial||report.guard!=='PASS'||report.artifacts.some(r=>r.structure!=='PASS')){
+      stage('ledger','BLOCKED',{reason:'Resolve build, policy, guard and test failures before deployment.'});
+      failed=true;
+    }else{
+      try{
+        const {projectLedger}=await import('./project-ledger.mjs');
+        await projectLedger({project,out,build,modules,flags:options,wsl:wsl[1],invoke,status:report.ledger});
+        if(report.ledger.child||report.ledger.emissions)report.nativeSettlement='PASS';
+        stage('ledger','PASS',{cases:report.ledger.cases});
+        const {verifyBusiness}=await import('./business-invariants.mjs');
+        await invariants('ledger',rules,e=>verifyBusiness(out,e,rules));
+        if(report.properties?.selected){
+          current='property-ledger';
+          const folder=dest('property-network');
+          const status=report.propertyLedger={node:'NOT_STARTED',networkId:2133900};
+          await projectLedger({project,out:folder,build,modules,flags:options,wsl:wsl[1],invoke,status,
+            afterShutdown:report.ledger.node==='STOPPED'});
+          const evidence={checks:[],observations:[]};
+          try{verifyBusiness(folder,evidence,rules);evidence.result='PASS';}
+          catch(error){
+            evidence.result='FAIL';
+            evidence.error=error.message;
+            if(rules)report.businessRules='FAIL';
+            throw error;
+          }finally{writeJSON(path.join(folder,'invariants-ledger.json'),evidence);}
+          stage(current,'PASS',{cases:status.cases,checks:evidence.checks.length});
         }
+      }finally{
+        if(report.ledger.installHash)report.deployment='LOCAL_STANDALONE';
       }
     }
+  }
+  try{
+    const layout=discoverSources();
+    prepareCompiler();
+    const guard=prepareGuard();
+    const built=await buildHooks(layout,guard);
+    measured=built.modules;
+    // Only mock executions enter the coverage journal. Never replay ledger traffic as a mock baseline.
+    fs.writeFileSync(journal,'',{flag:'wx'});
+    process.env.XAHAU_TEST_CAPTURE=journal;
+    const rules=await runMockTests(layout,built);
+    await runProperties(built,rules);
+    delete process.env.XAHAU_TEST_CAPTURE;
+    if(options['--ledger'])await runLedger(built,guard.wsl,rules);
   }catch(error){
     failed=true;
     stage(current,'FAIL',{error:error.message});
   }
-  if(a['--ledger']&&!report.ledger)stage('ledger','BLOCKED',{reason:'Local checks did not complete.'});
+  if(options['--ledger']&&!report.ledger)stage('ledger','BLOCKED',{reason:'Local checks did not complete.'});
   report.warnings=[...new Set(report.warnings)];
-  report.result=failed?'FAIL':partial?'INCOMPLETE':a['--compile-only']?'COMPILED_AND_TESTED':'PASS';
+  report.result=failed?'FAIL':partial?'INCOMPLETE':options['--compile-only']?'COMPILED_AND_TESTED':'PASS';
   if(!report.projectCases&&report.generatedCases)report.warnings.push('No project assertions were run. Review generated expectations before using them for regression tests.');
   delete process.env.XAHAU_TEST_CAPTURE;
   if(measured&&exists(journal)){
@@ -440,7 +471,7 @@ async function execute(){
   lines.push(...report.nextSteps.map(step=>'Next  '+step),report.performance.summary);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
   process.stderr.write(lines.join('\n')+'\n');
-  if(!a['--summary'])print(a['--agent-report']?compact:report);
+  if(!options['--summary'])print(options['--agent-report']?compact:report);
   if(failed||partial)process.exitCode=1;
 }
 main(async()=>{
