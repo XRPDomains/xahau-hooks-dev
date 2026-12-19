@@ -22,6 +22,14 @@ On the next run omit --new. A project with the skill installed locally can use `
 
 For an explicitly requested [standalone deployment and test](isolated-ledger.md), add --ledger. This separate stage starts and stops a disposable node after local checks. Eligible emitters without a network fixture use [automatic network discovery](network-discovery.md). Use --new relay-source to try it.
 
+## Faster repeats and recovery
+
+Use the same command after editing. Add --summary to keep the human summary on stderr and omit the full JSON on stdout. Both modes save report.json and summary.txt. A nonzero exit still requires attention. Look at nextSteps and the failed stage first. Omit --new when retrying an existing starter and choose a fresh --out if you supplied one.
+
+The skill stores one compiler result per project and source or handler in build/compile-cache inside the skill folder. The key covers C and header contents, entry name, compiler fingerprint, runtime and helper mode. HIT reuses WASM. MISS and CHANGED compile from source. An INVALID entry is rebuilt. UNCACHED indicates a storage problem. Use --no-cache to bypass reads and writes, including on an untrusted cache or to verify a release. Checksums detect accidental corruption. Treat this directory as trusted local build data and keep it out of version control.
+
+Lint, policy, guard when requested, mocks and isolated deployments run again. Each ledger starts fresh. The runner never reuses a previous test verdict. Inspect artifacts[].cache and performance in report.json. Each stages[].elapsedMs measures the interval since the previous stage finished, including intervening setup. The first interval includes starter creation. totalMs ends before writing the final reports. Compare the same project, options and machine load. Ledger startup and tests can dominate even with all cache hits.
+
 ## First run
 
 Use Node 20.12 or newer, npm and g++ with C++17 support. On Windows install g++ inside Ubuntu on WSL. The runner uses the recorded distribution or Ubuntu by default. Set --wsl DISTRO for another distribution. Run only one initial setup per writable skill installation.

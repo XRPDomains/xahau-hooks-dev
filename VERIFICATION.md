@@ -1,3 +1,19 @@
+# Verification for 1.7.0-rc.23
+
+On Windows with Ubuntu WSL the [performance trial](references/test-project.md#faster-repeats-and-recovery) used a prepared toolchain and the same shared-state project with --ledger --offline. Each run used a fresh node.
+
+| Mode | Build interval | Total | Cache hits |
+|---|---:|---:|---:|
+| First compile | 23.74 s | 79.81 s | 0/2 |
+| Unchanged repeat | 7.40 s | 52.57 s | 2/2 |
+| Forced --no-cache | 25.99 s | 67.53 s | 0/2 |
+
+All three produced identical handler hashes, guard PASS, 27 ledger cases, 61 ledger checks, 21/32 baseline mock branch directions and a stopped node. These are individual observations with variable concurrent load. Reuse does not eliminate guard checks, scenario execution or node startup.
+
+The targeted handler, performance and project suites passed 14 tests with no skips. The three performance tests also passed from a fresh installed package with a stricter policy fixture. The full repository suite was not repeated this round.
+
+The [release check](references/release-check.md) passed from the extracted candidate. It checked the three CLI installation layouts, fresh setup, offline reuse and a source-only network with a second settlement order. Both shared-state runs rechecked guard and policy. All four nodes stopped. Quality findings remain separate from pipeline success.
+
 # Verification for 1.7.0-rc.22
 
 The [release check](references/release-check.md) passed from a fresh archive on Windows with Ubuntu WSL. Codex, Claude Code and Cursor installations matched all 227 manifest files and launched CLI help. The Codex path ran the full starter trials. GUI skill selection was not tested.

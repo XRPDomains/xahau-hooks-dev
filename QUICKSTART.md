@@ -5,7 +5,7 @@ Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm
 From the extracted skill folder, choose a project path that does not exist yet.
 
 ```sh
-node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
 ```
 
 This creates two Hooks sharing state, builds and checks them, runs local tests, installs them on a disposable node and verifies transactions. It uses temporary accounts on loopback. No personal wallet is needed.
@@ -13,10 +13,12 @@ This creates two Hooks sharing state, builds and checks them, runs local tests, 
 **For an existing project or a repeat run**, omit --new and point to the project directory.
 
 ```sh
-node scripts/test-project.mjs --project ../my-first-hook --ledger
+node scripts/test-project.mjs --project ../my-first-hook --ledger --summary
 ```
 
 For build and mock tests only, omit --ledger. See the [pipeline guide](references/test-project.md) for supported layouts and local artifact policies.
+
+Repeat the command after edits. Unchanged Hooks reuse compiled WASM. A fresh node runs every time. Check Time and WASM cache hits in the summary. On failure, follow the Next lines and inspect the recorded evidence. See [recovery and timings](references/test-project.md#faster-repeats-and-recovery).
 
 ## Read the result
 

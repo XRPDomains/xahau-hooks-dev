@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {finishRun} from './run-feedback.mjs';
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -21,9 +22,12 @@ function invoke(command,argv,log){
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
 
 main(async()=>{
+  const started=performance.now();
+  delete process.env.XAHAU_BATCH_KEY;
+  delete process.env.XAHAU_PIPELINE_CACHE;
   const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs','--coverage-budget','--min-branch-coverage'],
-    ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+    ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--no-cache','--summary','--help']);
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
   if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
@@ -33,6 +37,8 @@ main(async()=>{
   const runs=a['--runs']===undefined?undefined:integer(Number(a['--runs']),0,64,'property runs');
   const project=path.resolve(a['--project']??'.');
   const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
+  if(a['--new']&&exists(project))throw new Error('Project already exists. Omit --new to test it or choose a fresh --project directory.');
+  if(!a['--new']&&!exists(project))throw new Error('Project directory missing. Check --project or use --new shared-state to create a starter.');
   if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
   if(!fs.statSync(project).isDirectory())throw new Error('Expected project directory');
   const local=(...p)=>path.join(project,...p);
@@ -45,7 +51,12 @@ main(async()=>{
   let measured;
   const report={project,out,scope:'LOCAL',deployment:'NOT_RUN',nativeSettlement:'NOT_RUN',
     stages:[],warnings:[],projectCases:0,failedProjectCases:0,generatedCases:0,guard:'NOT_RUN',businessRules:'REVIEW_REQUIRED'};
-  const stage=(name,status,detail={})=>report.stages.push({name,status,...detail});
+  let last=started;
+  const stage=(name,status,detail={})=>{
+    const now=performance.now();
+    report.stages.push({name,status,...detail,elapsedMs:Math.round(now-last)});
+    last=now;
+  };
   let current='discovery',failed=false,partial=false;
   const run=(label,script,options)=>{
     current=label;
@@ -130,11 +141,17 @@ main(async()=>{
     const flags=skip?['--compile-only']:wsl;
     const buildArgs=batch?['--source',src,'--manifest',manifest,'--policies',local('hook/config/policies'),
       ...(a['--inline-helpers']?['--inline-helpers']:[])]:['--source',single,...(exists(policy)?['--policy',policy]:[])];
+    if(!a['--no-cache'])process.env.XAHAU_PIPELINE_CACHE=JSON.stringify([fs.realpathSync(project),batch?'handlers':single]);
     try{run('build',batch?'build-handlers':'build-hook',[...buildArgs,'--out',build,...flags]);}
     finally{
+      delete process.env.XAHAU_PIPELINE_CACHE;
       const evidence=read(path.join(build,batch?'handlers.json':'evidence.json'));
       if(evidence){
         report.artifacts=(batch?evidence.items:[{...evidence,name:'main'}]).map(({name,build,structure,guard,errors,findings,bytes})=>({name,build,structure,guard,errors,findings,bytes}));
+        for(const row of report.artifacts){
+          const record=read(path.join(build,batch?row.name:'','artifact/build.json'));
+          row.cache=record?.cache??(a['--no-cache']?'DISABLED':'NOT_RUN');
+        }
         for(const row of report.artifacts)if(row.findings)report.warnings.push(row.name+' has '+row.findings+' lint findings to review.');
         report.guard=skip?'NOT_RUN':report.artifacts.every(m=>m.guard==='PASS')?'PASS':report.artifacts.some(m=>m.guard==='FAIL')?'FAIL':'NOT_RUN';
       }
@@ -406,6 +423,7 @@ main(async()=>{
       if(minimum!==null){failed=true;report.result='FAIL';}
     }finally{fs.rmSync(journal,{force:true});}
   }
+  finishRun(report,Math.round(performance.now()-started));
   writeJSON(dest('report.json'),report);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
     ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.checks&&s.checks+' checks',s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
@@ -418,8 +436,9 @@ main(async()=>{
   if(report.invariants)lines.push('Business rules  '+report.businessRules);
   if(report.ledger)lines.push('Isolated node  '+report.ledger.node+'  Deployment  '+report.deployment);
   if(report.ledger?.scope==='LOCAL_NETWORK')lines.push('Accounts  '+report.ledger.accounts+'  Installations  '+report.ledger.installations+'  Emissions  '+report.ledger.emissions+'  Generations  '+report.ledger.generations+'  Callbacks  '+report.ledger.callbacks);
+  lines.push(...report.nextSteps.map(step=>'Next  '+step),report.performance.summary);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
   process.stderr.write(lines.join('\n')+'\n');
-  print(report);
+  if(!a['--summary'])print(report);
   if(failed||partial)process.exitCode=1;
 });

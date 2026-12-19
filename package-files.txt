@@ -142,6 +142,8 @@ scripts/check-contact-upgrade.mjs
 scripts/check-corpus.mjs
 scripts/check-explorer-abi.mjs
 scripts/check-names-chain.mjs
+scripts/compiler-cache.mjs
+scripts/compiler-key.mjs
 scripts/contact-cases.mjs
 scripts/decode-state.mjs
 scripts/discover-network.mjs
@@ -177,6 +179,7 @@ scripts/read-state.mjs
 scripts/release-check.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
+scripts/run-feedback.mjs
 scripts/sequence.mjs
 scripts/sethook-lib.mjs
 scripts/setup-guard.mjs
@@ -216,6 +219,7 @@ tests/names-sequence.test.mjs
 tests/optional-examples.test.mjs
 tests/payment-compat.test.mjs
 tests/payment-network.test.mjs
+tests/performance.test.mjs
 tests/prebuilt.test.mjs
 tests/prerequisites.test.mjs
 tests/property-tests.test.mjs

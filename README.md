@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.22** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.23** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
@@ -19,6 +19,8 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
 ```
 
 Use Node 20.12+, npm and g++ with C++17 support. Windows uses Ubuntu on WSL by default. The first run downloads missing pinned build tools. No wallet or transaction is involved. Read summary.txt in the displayed output directory. Re-run without --new after editing the source.
+
+Repeat the same command to reuse unchanged WASM. See [timings, cache and troubleshooting](references/test-project.md#faster-repeats-and-recovery). Add --summary for a short terminal report.
 
 ## Deploy and test on a disposable ledger
 

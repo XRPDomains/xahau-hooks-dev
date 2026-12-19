@@ -3,30 +3,13 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {args,main,required,print,jsonFile,writeJSON} from './lib.mjs';
-import {digest,hashFile,handlerNames,handlerInputs} from './handler-inputs.mjs';
-import {dependencyReport} from './doctor-lib.mjs';
+import {hashFile,handlerNames,handlerInputs} from './handler-inputs.mjs';
+import {fingerprint} from './compiler-key.mjs';
 import {lintSource} from './source-lint.mjs';
 import {diagnoseBuild} from './build-diagnostics.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const tools=path.join(root,'assets/toolchain');
-function fingerprint(inline){
-  if(!dependencyReport(root,'assets/toolchain').every(d=>d.available))
-    throw new Error('Install the pinned compiler first. See references/multi-handler.md');
-  const sdk=path.join(tools,'node_modules/@xahau/hooks-cli/dist/npm/src/init/c/contracts/include');
-  const headers=fs.readdirSync(sdk).filter(x=>x.endsWith('.h')).sort();
-  const files=['compile.mjs','package-lock.json','node_modules/hooks-compiler/dist/core.js',
-    'node_modules/hooks-compiler/dist/hook-cleaner.wasm','../../scripts/handler-inputs.mjs',
-    '../../scripts/build-handlers.mjs',...(inline?['inline-helpers.mjs']:[])];
-  const runtime=path.join(tools,'node_modules/@live-codes/clang-wasm/assets');
-  for(const item of fs.readdirSync(runtime,{recursive:true}).sort()){
-    const file=path.join(runtime,item);
-    if(fs.statSync(file).isFile())files.push(path.relative(tools,file));
-  }
-  files.push('node_modules/binaryen/index.js','node_modules/hooks-compiler/dist/index.node.js');
-  const hashes=[...files.map(f=>hashFile(path.join(tools,f))),...headers.map(h=>[h,hashFile(path.join(sdk,h))])];
-  return {sdk:new Set(headers),compiler:digest(JSON.stringify([process.version,inline,hashes]))};
-}
 function previous(file){
   if(!file)return new Map();
   const batch=jsonFile(file);
@@ -116,7 +99,8 @@ main(async()=>{
         }else{
           // Each compiler gets a fresh virtual filesystem, including after a failed build.
           const result=spawnSync(process.execPath,[path.join(tools,'compile.mjs'),'--source',path.join(src,'handler.c'),
-            '--out',artifact,...(inline?['--inline-helpers']:[])],{encoding:'utf8',windowsHide:true,timeout:180000,shell:false});
+            '--out',artifact,...(inline?['--inline-helpers']:[])],{encoding:'utf8',windowsHide:true,timeout:180000,shell:false,
+              env:{...process.env,XAHAU_BATCH_KEY:compiler,...(process.env.XAHAU_PIPELINE_CACHE?{XAHAU_PIPELINE_CACHE:process.env.XAHAU_PIPELINE_CACHE+'/'+name}:{})}});
           if(result.error||result.status!==0)throw new Error(result.error?.message||result.stderr||'Compilation failed');
           row.sha256=jsonFile(path.join(artifact,'build.json')).sha256;
         }

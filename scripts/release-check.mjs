@@ -70,11 +70,14 @@ main(()=>{
       const r=run(project,'.agents/skills/xahau-hooks-dev/scripts/test-project.mjs','--ledger',...options);
       const saved=jsonFile(path.join(r.out,'report.json'));
       assert.deepEqual(saved,r);
-      report.runs.push({name,seconds:(Date.now()-start)/1000,out:r.out,ledger:r.ledger,propertyLedger:r.propertyLedger,coverage:r.coverage});
+      report.runs.push({name,seconds:(Date.now()-start)/1000,out:r.out,performance:r.performance,ledger:r.ledger,propertyLedger:r.propertyLedger,coverage:r.coverage});
       check(saved,network);
       if(name==='offline'){
         const cold=jsonFile(path.join(report.runs[0].out,'report.json'));
         assert.notEqual(r.out,cold.out);
+        assert.equal(cold.performance.hits,0);
+        assert.equal(r.performance.hits,r.modules.length);
+        assert.ok(r.artifacts.every(m=>m.guard==='PASS'&&m.structure==='PASS'));
         assert.deepEqual(r.modules.map(m=>m.sha256),cold.modules.map(m=>m.sha256));
         assert.deepEqual(r.coverage.baseline,cold.coverage.baseline);
         assert.equal(r.ledger.cases,cold.ledger.cases);
