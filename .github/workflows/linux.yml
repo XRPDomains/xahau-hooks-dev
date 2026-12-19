@@ -79,6 +79,28 @@ jobs:
         run: |
           node scripts/test-project.mjs --new shared-state --project "$RUNNER_TEMP/demo" --ledger --out "$RUNNER_TEMP/evidence" --summary
           node scripts/check-ledger-run.mjs "$RUNNER_TEMP/evidence/report.json"
+      - name: Run installed regression suite with fresh ledger receipts
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XAHAU_LEDGER_REPLAY="$RUNNER_TEMP/owner-evidence"
+          export XAHAU_NETWORK_REPLAY="$RUNNER_TEMP/relay-evidence"
+          export XAHAU_MULTI_REPLAY="$RUNNER_TEMP/multi.json"
+          XAHAU_LEDGER_BINARY=$(node --input-type=module -e "import {nodeBinary} from './scripts/standalone.mjs'; console.log(await nodeBinary(null,true))")
+          export XAHAU_LEDGER_BINARY
+          node scripts/test-project.mjs --new owner-setting --project "$RUNNER_TEMP/owner" --ledger --offline --out "$XAHAU_LEDGER_REPLAY" --summary
+          node scripts/test-project.mjs --new relay --project "$RUNNER_TEMP/relay" --ledger --offline --out "$XAHAU_NETWORK_REPLAY" --summary
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const base = process.env.RUNNER_TEMP + '/evidence';
+          fs.writeFileSync(process.env.XAHAU_MULTI_REPLAY, JSON.stringify([{
+            file: base + '/ledger/suite.json',
+            build: base + '/build',
+            receipts: base + '/ledger/receipts.json'
+          }]));
+          JS
+          node --test --test-concurrency=2 --test-reporter=tap tests/*.mjs | tee "$RUNNER_TEMP/regression.tap"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -89,6 +111,16 @@ jobs:
             ${{ runner.temp }}/evidence/agent-summary.json
             ${{ runner.temp }}/evidence/coverage.md
             ${{ runner.temp }}/evidence/invariants-ledger.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && github.event_name == 'workflow_dispatch'
+        with:
+          name: linux-regression
+          path: |
+            ${{ runner.temp }}/regression.tap
+            ${{ runner.temp }}/owner-evidence/agent-summary.json
+            ${{ runner.temp }}/relay-evidence/agent-summary.json
           if-no-files-found: error
           retention-days: 14
 

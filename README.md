@@ -26,7 +26,7 @@ For an existing project or repeat run, omit --new and use the project directory.
 node scripts/test-project.mjs --project ../my-first-hook --ledger --summary
 ```
 
-Use Node 20.12+, npm, g++ with C++17 and Python 3 on Linux x86_64 or Windows with Ubuntu on WSL x86_64. On Windows run Node on the host and install g++ and Python in Ubuntu. The first run downloads pinned dependencies and a 160 MB node. The [isolated ledger](references/isolated-ledger.md) uses disposable local accounts. Check the exit code, Guard PASS, Isolated node STOPPED and the Evidence directory. See [timings and recovery](references/test-project.md#faster-repeats-and-recovery) on failure.
+Use Node 20.12+, npm, g++ with C++17 and Python 3 on Linux x86_64 or Windows with Ubuntu on WSL x86_64. On Windows run Node on the host and install g++ and Python in Ubuntu. The first run downloads pinned dependencies and a 184 MB node. The [isolated ledger](references/isolated-ledger.md) uses disposable local accounts. Check the exit code, Guard PASS, Isolated node STOPPED and the Evidence directory. See [timings and recovery](references/test-project.md#faster-repeats-and-recovery) on failure.
 
 Omit --ledger for build and mock checks only. Omit --summary to also print JSON for automated consumers. Both modes save report.json.
 

@@ -20,6 +20,8 @@ node scripts/check-ledger-run.mjs ../evidence/report.json
 
 The second command checks the Linux run on the same Linux host. WSL results must be identified as WSL. Only a completed hosted job establishes a GitHub-hosted runner result. Use the [archive check](release-check.md) separately before publishing.
 
+Manual dispatch also runs the full Node test suite after setup, with fresh owner-setting, shared-state and relay receipts and the verified node for shutdown recovery. Review regression.tap for optional tests that still require external fixtures.
+
 ## Review the node pin
 
 Review warnings weekly and before each release. Compare upstream release notes and amendment changes with the features in scripts/standalone.py. Check replay compatibility, transaction metadata, guard behavior and the download asset name. Verify the binary checksum against trusted release evidence before updating scripts/standalone.mjs. Test the proposed change in a branch on Linux and Windows with WSL. Run the ledger gate, the relay example and recovery fixtures. Record versions, hashes, amendments and limitations. Keep the previous pin if results diverge until reviewed.

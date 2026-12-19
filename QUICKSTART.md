@@ -4,7 +4,7 @@ To check downloads before you start, append --dry-run to the command below. For 
 
 [See how 1.7.0 helps you test a change](references/benefits-1.7.0.md), from checking a rejected update to following payments across accounts.
 
-Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 160 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
+Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 184 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
 
 From the extracted skill folder, choose a project path that does not exist yet.
 

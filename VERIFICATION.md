@@ -1,3 +1,7 @@
+# Standalone pin compatibility after 1.7.2
+
+The [4453 release](https://github.com/Xahau/xahaud/releases/tag/2026.12.7-release%2B4453) passed a clean archive trial on Ubuntu WSL x86_64 with Node 22.16.0. The Linux binary matched SHA-256 `7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c`. The four configured amendments were unchanged. Shared-state passed 27 cases including seven rollbacks on both cold and offline runs. Owner-setting passed 30 cases. Both explicit and discovered relay networks completed three emissions and three callbacks. A forced job failure confirmed shutdown. These checks cover standalone operation only.
+
 # Verification for 1.7.2
 
 [PR #2 on hosted Ubuntu](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50485873124) triggered the ledger job automatically for f17d15f. The source suite passed 124 tests and skipped 57 optional checks. The ledger gate passed 27 cases and 61 invariant checks with both handlers executed, final state matched and the standalone node stopped. Mock branch coverage remains REVIEW at 21/32 directions, rising to 29/32 with extra cases. The pin monitor is reserved for scheduled and manual runs.

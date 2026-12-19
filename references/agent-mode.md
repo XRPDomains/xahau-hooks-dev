@@ -17,7 +17,7 @@ The first command discovers existing entry points and lints their C source. It s
 
 The second command previews a new project. Remove --dry-run to proceed. It lists likely downloads, steps and the planned evidence path. The UUID is allocated at execution. Supply --out NEW_DIR to preview a specific path. This is a local metadata check. Installed versions and file presence cannot guarantee a working compiler, verified binary, open ports or a successful run. With --offline, missing dependencies appear under blocked and cause exit 1.
 
-For ledger runs the pinned Linux node is about 160 MB. To reuse an existing copy, pass --xahaud FILE. Execution checks the pinned digest. After setup add --offline to prevent downloads. See [supported hosts and ledger limits](isolated-ledger.md). The skill archive excludes the node.
+For ledger runs the pinned Linux node is about 184 MB. To reuse an existing copy, pass --xahaud FILE. Execution checks the pinned digest. After setup add --offline to prevent downloads. See [supported hosts and ledger limits](isolated-ledger.md). The skill archive excludes the node.
 
 ## Exercise a stateful Hook without a compiler
 

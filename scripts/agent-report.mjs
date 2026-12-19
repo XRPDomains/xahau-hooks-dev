@@ -77,7 +77,7 @@ export function preview(root,project,a){
     if(ledger){
       need('Locked ledger client dependencies',ready('assets/examples/deploy'));
       const file=a['--xahaud']?path.resolve(a['--xahaud']):path.join(root,'build/standalone',pin.version,'xahaud');
-      need('Linux xahaud '+pin.version+' (~160 MB)',exists(file),!a['--xahaud']);
+      need('Linux xahaud '+pin.version+' (~'+Math.round(pin.bytes/1e6)+' MB)',exists(file),!a['--xahaud']);
       steps.push('Explore scenarios and check invariants','Verify node, install, sign and submit on disposable loopback ledger(s), check receipts and stop');
     }
     steps.push('Measure mock coverage and write evidence');

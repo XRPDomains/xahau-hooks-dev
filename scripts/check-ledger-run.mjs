@@ -9,6 +9,7 @@ assert.equal(run.guard,'PASS');
 assert.equal(run.deployment,'LOCAL_STANDALONE');
 assert.equal(run.ledger.node,'STOPPED');
 assert.equal(run.ledger.networkId,2133900);
+assert.equal(run.ledger.version,pin.version);
 assert.equal(run.ledger.sha256,pin.sha256);
 assert.equal(run.ledger.finalStateMatches,true);
 assert.equal(run.businessRules,'DECLARED_CHECKS_PASS');

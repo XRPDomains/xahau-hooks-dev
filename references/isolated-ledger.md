@@ -16,9 +16,9 @@ Omit --new when repeating. The shared-state template exercises two handlers and 
 
 ## Environment
 
-Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. Install Node 20.12+, npm, g++ with C++17 support and Python 3 (g++ and Python inside WSL on Windows). The first run needs a writable skill folder, internet access and temporary disk space for compiler dependencies, the ledger client, a 160 MB node binary, a private copy and a new database.
+Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. Install Node 20.12+, npm, g++ with C++17 support and Python 3 (g++ and Python inside WSL on Windows). The first run needs a writable skill folder, internet access and temporary disk space for compiler dependencies, the ledger client, a 184 MB node binary, a private copy and a new database.
 
-First use downloads [the pinned Linux release](https://github.com/Xahau/xahaud/releases/tag/2026.10.13-release%2B4119) into build/standalone in the skill. The SHA-256 must match scripts/standalone.mjs. The supervisor verifies the private copy again. Use --xahaud FILE to supply the same verified binary from the host filesystem. Use --offline after setup to prevent downloads. Loopback communication still runs in ledger mode. The binary is excluded from the package.
+First use downloads [the pinned Linux release](https://github.com/Xahau/xahaud/releases/tag/2026.12.7-release%2B4453) into build/standalone in the skill. The SHA-256 must match scripts/standalone.mjs. The supervisor verifies the private copy again. Use --xahaud FILE to supply the same verified binary from the host filesystem. Use --offline after setup to prevent downloads. Loopback communication still runs in ledger mode. The binary is excluded from the package.
 
 ## What the runner does
 

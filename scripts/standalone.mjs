@@ -10,8 +10,9 @@ import {hashFile} from './handler-inputs.mjs';
 import {wslPath} from './wsl-path.mjs';
 
 export const pin={
-  version:'2026.10.13-release+4119',
-  sha256:'1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a'
+  version:'2026.12.7-release+4453',
+  bytes:183772368,
+  sha256:'7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c'
 };
 const root=fileURLToPath(new URL('../',import.meta.url));
 export async function nodeBinary(file,offline){
@@ -23,7 +24,7 @@ export async function nodeBinary(file,offline){
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     const tmp=dest+'.'+randomUUID();
     try{
-      process.stderr.write('[ledger] downloading pinned Linux xahaud (160 MB)\n');
+      process.stderr.write('[ledger] downloading pinned Linux xahaud ('+Math.round(pin.bytes/1e6)+' MB)\n');
       const response=await fetch(url,{signal:AbortSignal.timeout(300000)});
       if(!response.ok)throw new Error('Node download failed '+response.status);
       await pipeline(response.body,fs.createWriteStream(tmp,{flags:'wx'}));
