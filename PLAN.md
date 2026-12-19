@@ -4,7 +4,7 @@ The goal is an agent that helps a first-time developer describe, build and verif
 
 ## Linux evidence and agent evaluation
 
-Review [CI results and version warnings](references/continuous-integration.md) before releases. The [hosted Ubuntu rehearsal](VERIFICATION.md) covers source tests and the shared-state ledger. Keep that evidence separate from Linux Node on WSL. Compare actual agent responses on the same contract prompts. A portable offline bundle remains under consideration pending license and platform checks.
+Review [CI results and version warnings](references/continuous-integration.md) before releases. The [hosted Ubuntu rehearsal](VERIFICATION.md) covers source tests and the shared-state ledger. Keep that evidence separate from Linux Node on WSL. Refresh blind agent responses when the skill or prompts change. Review ledger results on pipeline and toolchain PRs. A portable offline bundle remains under consideration pending license and platform checks.
 
 ## Stable 1.7.0
 

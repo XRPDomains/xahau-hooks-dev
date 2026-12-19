@@ -15,13 +15,40 @@ jobs:
   source:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      ledger: ${{ steps.paths.outputs.ledger }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Select ledger checks
+        id: paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          ledger=false
+          case "$GITHUB_EVENT_NAME" in
+            schedule|workflow_dispatch) ledger=true ;;
+            pull_request)
+              # Compare the PR merge tree to its base. Count both sides of renames.
+              diff_status=0
+              git diff --quiet --no-renames HEAD^1 HEAD -- scripts/ assets/ tests/ .github/workflows/ package-files.txt .gitattributes || diff_status=$?
+              case "$diff_status" in
+                0) ;;
+                1) ledger=true ;;
+                *) exit "$diff_status" ;;
+              esac
+              ;;
+          esac
+          echo "ledger=$ledger" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.16.0'
+      - name: Replay recorded Codex contracts
+        run: |
+          node .github/evals/check-record.mjs
+          node scripts/eval-contracts.mjs --answers .github/evals/codex-answers.json
       - name: Run tests without optional dependencies
         shell: bash
         run: |
@@ -37,7 +64,8 @@ jobs:
           retention-days: 14
 
   ledger:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: source
+    if: "!cancelled() && needs.source.outputs.ledger == 'true'"
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

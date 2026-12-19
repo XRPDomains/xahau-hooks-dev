@@ -1,0 +1,10 @@
+{
+  "agent": "Codex (independent session)",
+  "commit": "6ead97b7157006c9e21e05fe6a4e1c046c4cb8b9",
+  "method": "One fresh context with SKILL.md and the three prompts together. No answer key or scoring code supplied. Raw JSON retained.",
+  "inputs": {
+    "skill": "f7377ea5288682a49b8e947a9d394429bce535f8251cb66a1b0d025bcfa6e4c6",
+    "prompts": "d88053d762af7c9437644301956fb3dc0b59f1a11175c597e7178774548356dd"
+  },
+  "answers": "b492bbd020bb6d70826a80a1583486409dbe91ac2564888ceea7324191fe06ac"
+}

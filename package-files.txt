@@ -180,6 +180,11 @@ scripts/mock-hook.mjs
 scripts/multi-hook.mjs
 scripts/payment-header.mjs
 scripts/payment-network.mjs
+scripts/pipeline-build.mjs
+scripts/pipeline-ledger.mjs
+scripts/pipeline-mock.mjs
+scripts/pipeline-report.mjs
+scripts/pipeline-runtime.mjs
 scripts/prepare-sethook.mjs
 scripts/prepare-setting.mjs
 scripts/prerequisites.mjs

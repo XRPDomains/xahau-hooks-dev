@@ -1,3 +1,7 @@
+# Post-1.7.1 local verification
+
+The split pipeline passed the shared-state ledger gate on Ubuntu under WSL with Node 22.16.0 (27 cases and 61 checks). A fresh Codex session received the skill at 6ead97b and three prompts together. Its recorded answers matched 38 of 38 scored fields. This is one sample. The [CI guide](references/continuous-integration.md) explains replay and refresh. The hosted run below predates the PR path filter and recorded responses.
+
 # Verification for 1.7.1
 
 The [GitHub-hosted Ubuntu run](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50482944583) on candidate aebb662 passed all three jobs. The source suite passed 124 tests and skipped 57 optional checks. The disposable shared-state node verified 27 cases including seven rollbacks, 61 ledger checks and matching final state. Both handlers executed and the node stopped. Mock branch coverage remained REVIEW at 21/32 directions before additional probes and 29/32 after them.
@@ -6,7 +10,7 @@ The pin monitor reported a newer upstream release (2026.12.7-release+4453). The 
 
 ## Local Linux rehearsal
 
-The [Linux workflow](references/continuous-integration.md) separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. Agent contract scoring uses test fixtures until real responses are supplied.
+The [Linux workflow](references/continuous-integration.md) separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. The 1.7.1 scorer tests used hand-authored fixtures.
 
 # Verification for 1.7.0
 

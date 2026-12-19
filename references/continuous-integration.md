@@ -6,7 +6,7 @@ The Linux verification workflow runs on pull requests and pushes to main. The so
 node --test --test-reporter=tap tests/*.mjs
 ```
 
-Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. Nightly at 03:23 UTC and on manual dispatch, two additional jobs run independently.
+Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. On pull requests, the source job compares the merge result with its first parent. Changes to scripts/, assets/ (including toolchain), tests/, .github/workflows/, package-files.txt or .gitattributes enable the ledger job. Deletions and moves out of those paths count. A missing base fails the check. Documentation-only PRs and pushes to main run source only. Nightly at 03:23 UTC and on manual dispatch, both ledger and pin checks run.
 
 * The ledger job installs pinned tools through the normal shared-state starter and verifies two handlers, guard, local installation, the pinned node digest, accepted and reverted cases, final state, invariant checks and node shutdown. It retains only the named reports for 14 days. Review coverage and any missing paths separately.
 * The pin job checks the latest upstream stable release tag against the pinned date and build number. A newer or unrecognized tag produces a workflow warning. A failed API request fails the job. Neither changes the pin.
@@ -26,9 +26,28 @@ Review warnings weekly and before each release. Compare upstream release notes a
 
 ## Compare agent responses
 
-Run `node scripts/eval-contracts.mjs` to print three operation prompts. Send each prompt to a fresh agent with the candidate SKILL.md and no answer key. Save a JSON object keyed by the prompt IDs, each value the agent's flat JSON answer. Run `node scripts/eval-contracts.mjs --answers responses.json`. The exit status is nonzero when required fields are missing or differ. Scores cover routing, authority, layout, failure behavior and allowed effects. The scorer ignores extra fields. Review contradictions and code separately.
+Run `node scripts/eval-contracts.mjs` to print three operation prompts. Send all three prompts together to a fresh agent with the candidate SKILL.md and no answer key. Save a JSON object keyed by the prompt IDs, each value the agent's flat JSON answer. Run `node scripts/eval-contracts.mjs --answers responses.json`. The exit status is nonzero when required fields are missing or differ. Scores cover routing, authority, layout, failure behavior and allowed effects. The scorer ignores extra fields. Review contradictions and code separately.
 
-Record agent, model, skill commit, prompt IDs, raw outputs and field scores. Compare the same prompts before and after changes. The CI tests use hand-authored answers to check the scorer. They do not measure live agent quality.
+Record agent, model, skill commit, prompt IDs, raw outputs and field scores. Compare the same prompts before and after changes. Unit tests use hand-authored answers to check the scorer. In a repository checkout, CI also replays a recorded Codex response.
+
+```sh
+node .github/evals/check-record.mjs
+node scripts/eval-contracts.mjs --answers .github/evals/codex-answers.json
+```
+
+The first command detects changes to the skill, prompts or answers. The second scores the recorded answers against current expectations. This replay does not call a model or measure variation between runs. When inputs change, repeat the blind exercise and preserve the raw JSON in .github/evals/codex-answers.json. Update record.json with the agent, source commit, method, inputs from `node .github/evals/check-record.mjs --inputs` and SHA-256 of the trimmed UTF-8 answer with LF line endings. Review the new answers and scores before merging. Do not refresh hashes alone.
+
+## Trace a pipeline run
+
+Start with `execute()` in scripts/test-project.mjs. The following modules live under scripts/.
+
+| Module | Review here |
+| --- | --- |
+| pipeline-runtime.mjs | Process logs, stage state and shared run context |
+| pipeline-build.mjs | Source discovery, compiler setup, guard and build |
+| pipeline-mock.mjs | Fixtures, network scenarios and generated cases |
+| pipeline-ledger.mjs | Property runs, invariants and isolated ledger execution |
+| pipeline-report.mjs | Coverage, final status and evidence output |
 
 ## Restricted networks
 
