@@ -1,5 +1,7 @@
 # Unified Hook Testing Pipeline
 
+See [agent options](agent-mode.md) for --dry-run, --source-only, --agent-report and the agent-summary.json schema.
+
 [Coverage and quality reports](test-coverage.md) are automatic after build. Add --coverage-budget 0 to disable extra mock probes, or --min-branch-coverage N for an explicit baseline threshold.
 
 [Property-based testing](property-testing.md) runs by default with --ledger. Set --runs 0 to disable new variations, or pass --seed and --runs without --ledger for mock-only exploration.

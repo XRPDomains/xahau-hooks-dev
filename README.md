@@ -1,8 +1,10 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Stable **1.7.0** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. The **1.7.1-rc.1** preview builds on stable [1.7.0](https://github.com/XRPDomains/xahau-hooks-dev/tree/v1.7.0) and includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
 [What 1.7.0 does for you](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
+
+**In a sandbox?** Start with `node scripts/doctor.mjs --source-only`. [Review source, preview downloads or run six prebuilt mock cases](references/agent-mode.md) without npm setup.
 
 ## Build and test with one command
 
@@ -12,7 +14,11 @@ From the extracted skill directory, run the following command to create a new pr
 node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
 ```
 
+Add `--dry-run` to preview setup, downloads and evidence paths without creating the project. Replace `--summary` with `--agent-report` for compact JSON.
+
 ## Deploy and test on a disposable ledger
+
+An isolated ledger is a single local standalone node without multi-validator consensus. It can verify Hook logic, rollback, state, emissions and callbacks. Testnet and mainnet behavior requires separate verification.
 
 For an existing project or repeat run, omit --new and use the project directory.
 
@@ -93,6 +99,7 @@ Clone/extract the complete folder into a readable location; native skill discove
 
 ```text
 Read /path/to/xahau-hooks-dev/SKILL.md and follow it.
+From the skill folder, start with node scripts/doctor.mjs --source-only.
 Task: review /path/to/project/hook.c for pointer/length safety and guard budget.
 Only load the references needed for this review. Do not edit, sign or deploy.
 Use source-only mode if the compiler/checker is unavailable.
@@ -126,7 +133,7 @@ Clone this repository, download its source, or extract a release archive. Instal
 | Claude Code | `.claude/skills/xahau-hooks-dev/` | `~/.claude/skills/xahau-hooks-dev/` | `/xahau-hooks-dev` |
 | Cursor | `.cursor/skills/xahau-hooks-dev/` | `~/.cursor/skills/xahau-hooks-dev/` | Type `/` in Agent chat and select `xahau-hooks-dev` |
 | Codex | `.agents/skills/xahau-hooks-dev/` | `~/.agents/skills/xahau-hooks-dev/` | `$xahau-hooks-dev` |
-| Grok / other file-and-terminal agents | Clone/extract into a readable directory | No special discovery path assumed | Use the direct-file prompt above |
+| Grok / other file-and-terminal agents | Clone/extract into a readable directory | No special discovery path assumed | [Short prompts for review or ledger tests](references/agent-mode.md) |
 
 Choose one installation per agent/scope to avoid conflicting copies. Some existing Codex installations also use `~/.codex/skills/`; keep a working installation there if your host discovers it. Do not assume one agent reads another agent's directories.
 

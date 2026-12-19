@@ -1,4 +1,8 @@
-# Prebuilt minimal Hook: compiler-free teaching sample
+# Compiler-free teaching samples
+
+For a stateful example, [inspect and mock owner-setting](../../../references/agent-mode.md) using [the compiled module](owner-setting.wasm), [producer validation](owner-setting.inspection.json) and [build provenance](owner-setting.provenance.json).
+
+## Minimal Hook
 
 This is the compiled [minimal.c](../minimal.c) pass-through Hook, **not** owner-setting or a replacement artifact for new/modified C. It accepts without storing application state. Use it to learn artifact inspection and unsigned first-install preparation on a machine without the optional compiler. Nothing in this walkthrough signs, funds or submits.
 

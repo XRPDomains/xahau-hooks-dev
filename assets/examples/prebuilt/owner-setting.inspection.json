@@ -1,0 +1,28 @@
+{
+  "bytes": 683,
+  "sha256": "a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe",
+  "wasmValid": true,
+  "imports": [
+    "env._g:function",
+    "env.accept:function",
+    "env.hook_account:function",
+    "env.otxn_field:function",
+    "env.otxn_param:function",
+    "env.otxn_type:function",
+    "env.rollback:function",
+    "env.state_set:function"
+  ],
+  "exports": [
+    "hook:function"
+  ],
+  "structure": "PASS",
+  "guard": {
+    "result": "PASS",
+    "checker": "guard_checker",
+    "exitCode": 0,
+    "log": "Read 683 bytes from owner-setting.wasm successfully...\nHookSet(50)[]: GuardCheck Total worse-case execution count: 740\n\nHook validation successful!\n",
+    "sha256": "4cb88dca0c815289be9b2193bfaa15e2e91db758a7d104ee4168d2780fe7963a",
+    "wsl": "Ubuntu"
+  },
+  "failures": []
+}

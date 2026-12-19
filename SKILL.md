@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0"
+  version: "1.7.1-rc.1"
 ---
 
 # Xahau Hooks development
@@ -12,6 +12,10 @@ Work within the requested project and operation. Inspect its instructions, autho
 For a contact writer change with the same record layout, follow the [mixed-version rehearsal](references/contact-upgrade.md). Install compatible readers first. Keep the local build, isolated ledger rehearsal and offline receipt review separate. Never run the signing probe as part of a regular build.
 
 ## First priority for installation and local builds
+
+In a restricted sandbox, start with `node scripts/doctor.mjs --source-only`. For a review use `node scripts/test-project.mjs --project DIR --source-only`. For a preview add --dry-run to the intended command. Neither mode installs tools or creates evidence. Follow the [agent guide](references/agent-mode.md) for prebuilt mock tests and --agent-report. Check exit, result and failedStage before claiming success.
+
+An isolated ledger runs one local standalone node without multi-validator consensus. It checks Hook logic, rollback, state, emissions and callbacks. Public testnet and mainnet behavior requires separate verification.
 
 For a local project build and test, start with the [Unified Hook Testing Pipeline](references/test-project.md). Use `node scripts/test-project.mjs --project DIR` from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project's own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Read nextSteps on failure and performance plus artifacts[].cache on repeats. A cache hit reuses compiler output only. Use --no-cache for an independent rebuild or when the skill cache is untrusted. Preserve project assertions and guard checks during recovery. Flag LOCAL_TEST_DEFAULT when a single source has no project artifact policy. Report all-rollback runs as missing acceptance evidence. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.
 

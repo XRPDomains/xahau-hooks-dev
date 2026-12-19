@@ -1,0 +1,53 @@
+{
+  "scope": "PREBUILT_TEACHING_ARTIFACT",
+  "source": {
+    "path": "assets/examples/owner-setting.c",
+    "sha256": "f2f35a36032f26bccdc4215f26c8724ed432c5a667b1b39538bf75e9dc725197"
+  },
+  "artifact": {
+    "file": "owner-setting.wasm",
+    "bytes": 683,
+    "sha256": "a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe"
+  },
+  "build": {
+    "node": "v26.13.1",
+    "dependencies": {
+      "@xahau/hooks-cli": "3.0.0",
+      "hooks-compiler": "0.2.0"
+    },
+    "versions": {
+      "clangWasm": "0.3.0",
+      "binaryen": "132.0.0",
+      "hookCleaner": "0.2.2"
+    },
+    "inputs": {
+      "error.h": "df39d53a0960c195b1bf3162b52552047eb3605f0e82f7137248861c4a1313bb",
+      "extern.h": "c750f232767f1e9123ffd9f53f1de888dc0d9d7f5ed9fad3ed95ca38f7ee9321",
+      "hookapi.h": "ce391617562424fded125c1d5626cf81558348686702945b77c4abdc113e3e77",
+      "ls_flags.h": "733bd02a19ee7bef7ea0d74192999142f501e60efe1928656ee699f7ca3a933b",
+      "macro.h": "4e7c6f4142476ef022f92b4428b5298f653a81147472e140764981fc5dcc9d25",
+      "owner-setting.c": "f2f35a36032f26bccdc4215f26c8724ed432c5a667b1b39538bf75e9dc725197",
+      "safe-bytes.h": "1da1e9b4ba57cb79a051421103cba2d0c52ed7af930092e1f898d0c41c80a449",
+      "sfcodes.h": "2331c554a1e8d7d45fe84808ae0e9c6ad6128580cd24d24804baa61ec7890aeb",
+      "tts.h": "fa048d14026f5fa56a0e114deb0115ce2f37800ebbd221efeb417f74202ebce8",
+      "tx_flags.h": "49f66ba0a77743b36e182f6f7df28454b0893f6bc0ae31b5c7d320b7e99b8538",
+      "variable-state.h": "670f456bbeb1676b95264aa671ec487928c7fa6679682aa98a4ee92241b3bf6c"
+    },
+    "lockSha256": "9f8f720740eb81fc32658b51922d6c8e5de5d39bacacae49157112a04148b1eb"
+  },
+  "producerGuard": {
+    "revision": "5c05e107c0211dcedb7adcf73dab1f6012747fe7",
+    "sha256": "4cb88dca0c815289be9b2193bfaa15e2e91db758a7d104ee4168d2780fe7963a",
+    "result": "PASS",
+    "worstCaseInstructions": 740,
+    "route": "Ubuntu WSL"
+  },
+  "inspection": {
+    "file": "owner-setting.inspection.json",
+    "sha256": "7637fc0be12b70deecdcb5d93f5f259e38bfaf3ad8a36a994ec37c20d380bf50",
+    "scope": "Producer guard evidence with local paths removed"
+  },
+  "consumerGuardExecution": "NOT_RUN",
+  "nodeAcceptance": "NOT_RUN",
+  "deployment": "NOT_RUN"
+}

@@ -40,6 +40,9 @@ assets/examples/owner-setting.c
 assets/examples/prebuilt/minimal.inspection.json
 assets/examples/prebuilt/minimal.provenance.json
 assets/examples/prebuilt/minimal.wasm
+assets/examples/prebuilt/owner-setting.inspection.json
+assets/examples/prebuilt/owner-setting.provenance.json
+assets/examples/prebuilt/owner-setting.wasm
 assets/examples/prebuilt/README.md
 assets/examples/README.md
 assets/examples/relay.c
@@ -87,6 +90,7 @@ PLAN.md
 QUICKSTART.md
 README.md
 references/agent-build.md
+references/agent-mode.md
 references/agent-workflow.md
 references/architecture.md
 references/async-testing.md
@@ -130,6 +134,7 @@ references/toolchain-setup.md
 references/windows-first-hook.md
 scripts/account-codec.mjs
 scripts/agent-pipeline.mjs
+scripts/agent-report.mjs
 scripts/async-receipts.mjs
 scripts/async-timeline.mjs
 scripts/build-contact-upgrade.mjs
@@ -198,6 +203,7 @@ scripts/validate-package.mjs
 scripts/wasm-branches.mjs
 scripts/wsl-path.mjs
 SKILL.md
+tests/agent-report.test.mjs
 tests/agent-workflow.test.mjs
 tests/async.test.mjs
 tests/beginner-tools.test.mjs

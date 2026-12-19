@@ -5,7 +5,8 @@ import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {args,integer,jsonFile,main,print,writeJSON} from './lib.mjs';
-import {handlerNames,hashFile} from './handler-inputs.mjs';
+import {agentSummary,discover as discoverProject,preview} from './agent-report.mjs';
+import {hashFile} from './handler-inputs.mjs';
 import {dependencyReport,npmCommand} from './doctor-lib.mjs';
 import {analyzeModule,installationSeeds,seedsFor,singleCases} from './project-cases.mjs';
 
@@ -21,24 +22,36 @@ function invoke(command,argv,log){
 }
 const node=(name,argv,log)=>invoke(process.execPath,[path.join(root,'scripts',name+'.mjs'),...argv],log);
 
-main(async()=>{
+async function execute(){
   const started=performance.now();
   delete process.env.XAHAU_BATCH_KEY;
   delete process.env.XAHAU_PIPELINE_CACHE;
   const a=args(process.argv.slice(2),['--project','--out','--new','--wsl','--params','--hook-params','--retry-params','--target','--max-cases','--budget','--depth','--payment','--xahaud','--seed','--runs','--coverage-budget','--min-branch-coverage'],
-    ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--no-cache','--summary','--help']);
-  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+    ['--discover-network','--ledger','--offline','--compile-only','--inline-helpers','--no-cache','--summary','--agent-report','--source-only','--dry-run','--help']);
+  if(a['--help'])return print({usage:'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary | --agent-report] [--dry-run] [--source-only] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
     setup:'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.'});
+  if(a['--agent-report']&&a['--summary'])throw new Error('Choose --summary or --agent-report');
+  if(a['--source-only']){
+    const bad=Object.keys(a).find(k=>!['--project','--source-only','--dry-run','--offline','--agent-report'].includes(k));
+    if(bad)throw new Error('Cannot combine --source-only with '+bad);
+  }
   if(a['--ledger']&&a['--compile-only'])throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if(a['--xahaud']&&!a['--ledger'])throw new Error('Use --xahaud only with --ledger');
   const coverageBudget=integer(Number(a['--coverage-budget']??16),0,64,'coverage budget');
   const minimum=a['--min-branch-coverage']===undefined?null:integer(Number(a['--min-branch-coverage']),0,100,'minimum branch coverage');
   const seed=integer(Number(a['--seed']??42),0,4294967295,'property seed');
   const runs=a['--runs']===undefined?undefined:integer(Number(a['--runs']),0,64,'property runs');
+  const limit=integer(Number(a['--max-cases']??32),1,100,'max cases');
   const project=path.resolve(a['--project']??'.');
   const slug=path.basename(project).toLowerCase().replace(/[^a-z0-9-]+/g,'-').slice(0,63);
   if(a['--new']&&exists(project))throw new Error('Project already exists. Omit --new to test it or choose a fresh --project directory.');
   if(!a['--new']&&!exists(project))throw new Error('Project directory missing. Check --project or use --new shared-state to create a starter.');
+  if(a['--dry-run']||a['--source-only']){
+    const result=preview(root,project,a);
+    const exit=result.result==='BLOCKED'?1:0;
+    process.exitCode=exit;
+    return print(a['--agent-report']?agentSummary(result,exit):result);
+  }
   if(a['--new'])node('init-project',['--name',/^[a-z]/.test(slug)?slug:'my-hook','--template',a['--new'],'--out',project]);
   if(!fs.statSync(project).isDirectory())throw new Error('Expected project directory');
   const local=(...p)=>path.join(project,...p);
@@ -70,33 +83,19 @@ main(async()=>{
       failed=true;
       const details=read(dest(name+'.json'));
       const rows=details?.cases??details?.results??[];
-      const failures=rows.filter(c=>c.assertions==='FAIL'||c.result==='FAIL');
+      const failures=rows.filter(c=>c.assertions==='FAIL'||c.result==='FAIL'||c.result?.outcome==='trap');
       if(file){
         report.projectCases+=rows.length;
         report.failedProjectCases+=failures.length;
       }
       const message=failures.length?failures.map(c=>c.name+' ['+(c.mismatches??[]).join(', ')+']').join(', '):error.message;
-      stage(name,'FAIL',{file,error:message,log:name+'.log'});
+      stage(name,'FAIL',{file,error:message,log:name+'.log',counted:failures.length>0});
     }
   }
   try{
-    const manifest=local('hook/config/handlers.json'),batch=exists(manifest);
-    const names=batch?handlerNames(jsonFile(manifest)):['main'];
-    const multi=names.length>1;
-    const src=local('hook/src');
-    let single=[local('hook/src/hook.c'),local('src/hook.c'),local('hook.c')].find(exists);
-    if(!batch&&!single){
-      const entries=[src,local('src'),project].filter(exists).flatMap(p=>fs.readdirSync(p,{withFileTypes:true})
-        .filter(e=>e.isFile()&&e.name.endsWith('.c')).map(e=>path.join(p,e.name)));
-      if(entries.length===1)single=entries[0];
-      else if(entries.length>1)throw new Error('Multiple C files. Provide hook.c or an ordered handler manifest.');
-    }
-    const source=name=>batch?path.join(src,'handlers',name+'.c'):single;
-    if(!batch&&!single)throw new Error('Expected hook/src/hook.c, src/hook.c, hook.c or hook/config/handlers.json');
-    for(const name of names)if(!exists(source(name)))throw new Error('Missing handler '+name);
+    const {manifest,batch,names,multi,src,single,source}=discoverProject(project);
     report.kind=multi?'MULTI':'SINGLE';
     report.handlers=names;
-    const limit=integer(Number(a['--max-cases']??32),1,100,'max cases');
     if(a['--target']&&!names.includes(a['--target']))throw new Error('Target must be a manifest handler');
     if(a['--inline-helpers']&&!batch)throw new Error('Inlining requires a handler manifest');
     stage('discovery','PASS',{sources:names.map(source)});
@@ -424,7 +423,9 @@ main(async()=>{
     }finally{fs.rmSync(journal,{force:true});}
   }
   finishRun(report,Math.round(performance.now()-started));
+  const compact=agentSummary(report,failed||partial?1:0);
   writeJSON(dest('report.json'),report);
+  writeJSON(dest('agent-summary.json'),compact);
   const lines=[report.result+'  '+project,'Guard  '+report.guard,'Project cases  '+report.projectCases+'  Failed cases  '+report.failedProjectCases,'Generated cases  '+report.generatedCases,
     ...report.stages.map(s=>s.name+'  '+s.status+'  '+[s.file,s.reason,s.error,s.checks&&s.checks+' checks',s.cases&&s.cases+(s.cases===1?' case':' cases'),s.controls&&s.controls+' controls',s.scenarios&&s.scenarios+' scenarios',s.callbacks&&s.callbacks+' callbacks'].filter(Boolean).join('  ')),...report.warnings,'Evidence  '+out];
   if(report.coverage){
@@ -439,6 +440,14 @@ main(async()=>{
   lines.push(...report.nextSteps.map(step=>'Next  '+step),report.performance.summary);
   fs.writeFileSync(dest('summary.txt'),lines.join('\n')+'\n');
   process.stderr.write(lines.join('\n')+'\n');
-  if(!a['--summary'])print(report);
+  if(!a['--summary'])print(a['--agent-report']?compact:report);
   if(failed||partial)process.exitCode=1;
+}
+main(async()=>{
+  try{await execute();}
+  catch(error){
+    if(!process.argv.slice(2).includes('--agent-report'))throw error;
+    process.exitCode=1;
+    print(agentSummary({result:'FAIL',error:error.message},1));
+  }
 });
