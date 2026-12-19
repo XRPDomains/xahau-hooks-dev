@@ -1,56 +1,33 @@
-# First Hook
+# First Hook on a disposable ledger
 
-From the skill directory with Node 20.12+, npm and g++ available, create and test your first project. Windows uses g++ in Ubuntu on WSL by default.
+Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 160 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
 
-```sh
-node scripts/test-project.mjs --new owner-setting --project ../my-first-hook
-```
-
-First use downloads missing tools. For an existing project omit --new owner-setting and use its directory. Check the displayed summary and the [pipeline guide](references/test-project.md). This completes the local workflow without a wallet.
-
-## Read your coverage report
-
-Run `node scripts/test-project.mjs --new shared-state --project ../coverage-demo --ledger` from the skill folder. Open coverage.md under the printed evidence path. The [coverage guide](references/test-coverage.md) explains missing branches, proposed cases and accepted, rejected or emitted transactions.
-
-## Explore sequences with one command
+From the extracted skill folder, choose a project path that does not exist yet.
 
 ```sh
-node scripts/test-project.mjs --new shared-state --project ../property-demo --ledger
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger
 ```
 
-Check properties.json for the seed and inputs. [Reproduce a sequence or replay a reduced failure](references/property-testing.md).
+This creates two Hooks sharing state, builds and checks them, runs local tests, installs them on a disposable node and verifies transactions. It uses temporary accounts on loopback. No personal wallet is needed.
 
-## Check limits, account permissions and rollback
-
-```sh
-node scripts/test-project.mjs --new shared-state --project ../first-rules --ledger
-```
-
-Inspect the [business invariant reports](references/business-invariants.md) for the accepted value nine, rejection of ten, unchanged state after rejection and fee deltas.
-
-## Discover a network from source
-
-```sh
-node scripts/test-project.mjs --new relay-source --project ../first-network --ledger
-```
-
-The [discovery guide](references/network-discovery.md) explains how to inspect network.candidate.json and compare the generated expectations with the contract.
-
-## Try multiple accounts in one command
-
-```sh
-node scripts/test-project.mjs --new relay --project ../my-relay --ledger
-```
-
-The [relay starter](references/payment-network.md) creates its own network plan. Check for three emitted payments, two generations, three callbacks and a stopped node.
-
-## Try the same project on an isolated ledger
+**For an existing project or a repeat run**, omit --new and point to the project directory.
 
 ```sh
 node scripts/test-project.mjs --project ../my-first-hook --ledger
 ```
 
-This signs and submits only on a temporary local node. Check [requirements and results](references/isolated-ledger.md) before running. No user wallet is needed.
+For build and mock tests only, omit --ledger. See the [pipeline guide](references/test-project.md) for supported layouts and local artifact policies.
+
+## Read the result
+
+1. Check the exit code, PASS, Guard PASS and Isolated node STOPPED. Open summary.txt under Evidence for warnings and failed steps.
+2. Read [coverage.md](references/test-coverage.md) for missing scenarios. Branch counts come from mock replays. Confirm actual ledger cases and rollbacks in report.json. A run with only rollbacks still needs an accepted example.
+3. For this starter, check [business rules](references/business-invariants.md) for acceptance of nine and rejection of ten. See [properties.json](references/property-testing.md) to repeat a sequence.
+
+## Try another project
+
+Use a fresh path with --new relay-source to [discover a network](references/network-discovery.md) from source or --new relay to [check a declared payment tree](references/payment-network.md). Both use the same --ledger command above.
+
 
 ## More testing options
 

@@ -54,6 +54,7 @@ assets/explorer-abi/contact-book.abi.json
 assets/explorer-abi/contact-book.check.json
 assets/explorer-abi/contact-book.metadata.json
 assets/issued-token-issuer-artifact-policy.json
+assets/local-test-policy.json
 assets/minimal-artifact-policy.json
 assets/multi-hook-suite.json
 assets/name-chain-fixture.c
@@ -117,6 +118,7 @@ references/payment-network.md
 references/prerequisites.md
 references/property-testing.md
 references/read-write.md
+references/release-check.md
 references/runtime.md
 references/sequences.md
 references/state.md
@@ -172,6 +174,7 @@ scripts/project-cases.mjs
 scripts/project-ledger.mjs
 scripts/property-tests.mjs
 scripts/read-state.mjs
+scripts/release-check.mjs
 scripts/review-handlers.mjs
 scripts/rpc.mjs
 scripts/sequence.mjs

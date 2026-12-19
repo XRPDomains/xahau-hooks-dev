@@ -37,7 +37,7 @@ Missing compiler dependencies are installed from the skill lockfile with npm ci 
 | Detected input | Action |
 |---|---|
 | hook/config/handlers.json | Build the ordered list using hook/src/handlers/NAME.c, shared headers and hook/config/policies/NAME.json. Missing policies block the batch. |
-| Single source | Look for hook/src/hook.c, src/hook.c or hook.c in order. A unique C file directly in those three directories also works. Apply protocol/policy.json if present and report missing policy. |
+| Single source | Look for hook/src/hook.c, src/hook.c or hook.c in order. A unique C file directly in those three directories also works. Apply protocol/policy.json when present. For property or ledger tests without one, apply the [local test policy](../assets/local-test-policy.json) and mark LOCAL_TEST_DEFAULT. This fixed 16 KiB allowlist covers common Hook functions. Unsupported imports fail the build. Review the project contract before adding your own policy. No policy file is written into the project. |
 | tests/*.json | Replay recognized mock cases, chain suites and asynchronous suites before generation. Plain mock cases are for a single module. An async recipe without expected results is recorded separately. |
 | Single synchronous module | Try source-derived parameters and routes and replay observed outcomes, return codes and state. |
 | Multiple synchronous modules | [Generate cases](generate-chain.md). When local state reads and writes are present, try [prerequisite setup](prerequisites.md) and [ordered sequences](sequences.md) independently. |

@@ -1,6 +1,8 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.21** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Candidate **1.7.0-rc.22** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+
+[First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
 ## Build and test with one command
 

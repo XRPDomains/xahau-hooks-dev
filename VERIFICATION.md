@@ -1,3 +1,13 @@
+# Verification for 1.7.0-rc.22
+
+The [release check](references/release-check.md) passed from a fresh archive on Windows with Ubuntu WSL. Codex, Claude Code and Cursor installations matched all 227 manifest files and launched CLI help. The Codex path ran the full starter trials. GUI skill selection was not tested.
+
+Cold setup took 151 seconds and cached offline replay took 71 seconds on this host with concurrent tests. Both produced matching WASM hashes, 27 ledger cases, 7 rollbacks and 61 ledger checks. Source-only payment discovery took 46 seconds. Each of two runs had two installations, three emitted payments across two generations and three callbacks. All four disposable nodes stopped.
+
+An unchanged invoke_parameter_exact.c from Handy4ndy/XahauHooks101 in an otherwise empty project used the local test policy and automatic inputs. The Cursor CLI path exercised 31 cases including 18 rollbacks with 49 ledger checks. Two lint findings and the absence of authored assertions still require review.
+
+An overnight interruption affected the initial install and regression pass (177 of 182 passed). After the source hint changes all five affected test files including generator coverage were run again. All 34 tests passed including the new numeric trigger and SBUF case. These were separate runs. The clean install was repeated in a fresh directory.
+
 # Verification for 1.7.0-rc.21
 
 The configured regression run passed 181 tests without skips. The four [coverage tests](references/test-coverage.md) also passed from the extracted package after the final probe and reporting refinements. Tests cover both conditional opcodes, nonzero and negative predicates, source byte preservation, receipt accounting, replay with existing state, unsupported input and threshold behavior.

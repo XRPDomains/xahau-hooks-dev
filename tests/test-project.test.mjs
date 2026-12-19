@@ -26,6 +26,23 @@ function result(r){
   assert.deepEqual(read(path.join(data.out,'report.json')),data);
   return data;
 }
+test('source-only properties use a fixed policy and preserve stricter project limits',{skip},t=>{
+  const {project,run}=setup(t);
+  fs.mkdirSync(project);
+  fs.copyFileSync(path.join(root,'assets/examples/owner-setting.c'),path.join(project,'hook.c'));
+  const a=result(run('--runs','2'));
+  assert.equal(a.artifactPolicy,'LOCAL_TEST_DEFAULT');
+  assert.equal(a.artifacts[0].structure,'PASS');
+  assert.equal(a.properties.result,'PASS');
+  const policy=path.join(project,'protocol/policy.json');
+  assert.ok(!fs.existsSync(policy));
+  fs.mkdirSync(path.dirname(policy));
+  fs.copyFileSync(path.join(root,'assets/minimal-artifact-policy.json'),policy);
+  const b=run('--runs','2');
+  assert.equal(b.status,1);
+  assert.equal(JSON.parse(b.stdout).artifactPolicy,undefined);
+  assert.equal(JSON.parse(b.stdout).artifacts[0].structure,'FAIL');
+});
 test('unknown source layout and existing output fail without overwrites',t=>{
   const {project,run}=setup(t);
   fs.mkdirSync(project);

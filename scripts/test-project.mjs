@@ -116,7 +116,17 @@ main(async()=>{
         report.warnings.push('Tests continue without guard. Check g++ and, on Windows, the WSL distribution.');
       }
     }
-    const build=dest('build'),policy=local('protocol/policy.json');
+    const build=dest('build'),projectPolicy=local('protocol/policy.json');
+    const configured=!batch&&fs.lstatSync(projectPolicy,{throwIfNoEntry:false});
+    if(configured&&!exists(projectPolicy))throw new Error('Cannot read protocol/policy.json');
+    const {explore,hasRegressions}=await import('./property-tests.mjs');
+    const properties=!!a['--ledger']||runs!==undefined||a['--seed']!==undefined||hasRegressions(project);
+    const fallback=!batch&&!configured&&properties;
+    const policy=fallback?path.join(root,'assets/local-test-policy.json'):projectPolicy;
+    if(fallback){
+      report.artifactPolicy='LOCAL_TEST_DEFAULT';
+      report.warnings.push('No protocol/policy.json. Applying the bundled local test policy. Review imports and exports before release.');
+    }
     const flags=skip?['--compile-only']:wsl;
     const buildArgs=batch?['--source',src,'--manifest',manifest,'--policies',local('hook/config/policies'),
       ...(a['--inline-helpers']?['--inline-helpers']:[])]:['--source',single,...(exists(policy)?['--policy',policy]:[])];
@@ -205,8 +215,6 @@ main(async()=>{
     const rules=exists(ruleFile)?jsonFile(ruleFile):undefined;
     let supplementalTimeline=false;
     const explicit=a['--discover-network'];
-    const {explore,hasRegressions}=await import('./property-tests.mjs');
-    const properties=!!a['--ledger']||runs!==undefined||a['--seed']!==undefined||hasRegressions(project);
     const auto=(properties||!!rules?.payments)&&emitters.some(m=>m.hints.triggers.includes('PAYMENT')||
       (!m.hints.triggers.length&&m.imports.includes('prepare')))&&
       !asyncSupplied&&!routing&&!context&&!files.includes('ledger.json')&&!a['--retry-params'];

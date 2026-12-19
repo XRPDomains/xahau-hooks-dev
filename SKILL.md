@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, write, build, test, review, debug, deploy, and upgrade C/WASM Hooks on Xahau, including direct RPC state reads, transaction-based writes, and optional explorer ABI/manifest preparation. Use for Hook C safety, guards, binary state layouts, emitted transactions, callbacks, and deployment failures. Includes guidance for developers new to C; excludes building application SDKs and indexers.
 metadata:
-  version: "1.7.0-rc.21"
+  version: "1.7.0-rc.22"
 ---
 
 # Xahau Hooks development
@@ -13,7 +13,7 @@ For a contact writer change with the same record layout, follow the [mixed-versi
 
 ## First priority for installation and local builds
 
-For a local project build and test, start with the [Unified Hook Testing Pipeline](references/test-project.md). Use `node scripts/test-project.mjs --project DIR` from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project's own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.
+For a local project build and test, start with the [Unified Hook Testing Pipeline](references/test-project.md). Use `node scripts/test-project.mjs --project DIR` from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project's own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Flag LOCAL_TEST_DEFAULT when a single source has no project artifact policy. Report all-rollback runs as missing acceptance evidence. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.
 
 When the user requests deployment and testing on a [disposable standalone ledger](references/isolated-ledger.md), use `node scripts/test-project.mjs --project DIR --ledger`. This explicit test stage uses disposable accounts on loopback only. Report installed hashes, validated cases, callback scope and node shutdown separately from mock coverage. Never infer authorization for a public network from a local rehearsal.
 

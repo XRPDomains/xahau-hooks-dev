@@ -93,6 +93,10 @@ The [Unified Hook Testing Pipeline](references/test-project.md) selects a builde
 
 [Managed standalone testing](references/isolated-ledger.md) adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. [Payment networks](references/payment-network.md) extend this stage to multiple installations, sibling payments, later generations, callbacks and per-account state assertions. [Automatic network discovery](references/network-discovery.md) uses observed parameter reads and emitted Payment fields to propose a replayable plan. [Business invariant testing](references/business-invariants.md) adds account balance reconciliation, rollback checks, contract probes and reviewable proposals. [Seeded scenario exploration](references/property-testing.md) adds longer stateful sequences, alternative sibling settlement orders and replay of reduced mock failures. [Coverage and quality reports](references/test-coverage.md) measure conditional WASM directions on mock replays and summarize independent ledger and business evidence. Native failure recovery remains open.
 
+## Release readiness
+
+Use the [release check](references/release-check.md) on a fresh archive. Verify all three installation layouts, a cold and cached run with identical artifacts and an automatically discovered network. Repeat on unchanged external sources. A project with no declared expectations still requires human review. Record host details and any interrupted tests alongside the candidate.
+
 ## Baseline before the next iteration
 
 Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.

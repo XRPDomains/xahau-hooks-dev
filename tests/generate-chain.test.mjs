@@ -12,6 +12,15 @@ const read=p=>JSON.parse(fs.readFileSync(p));
 function run(dir,script,...args){
   return spawnSync(process.execPath,[path.join(root,'scripts',script+'.mjs'),...args],{cwd:dir,encoding:'utf8',timeout:180000});
 }
+test('SBUF parameter arrays and numeric transaction type comparisons are hints',()=>{
+  const h=inspectC(`uint8_t key[3]={'B','I','D'}; uint8_t amount[8];
+    int64_t tx=otxn_type(); if(tx==99) otxn_param(SBUF(amount),SBUF(key));
+    if (count==0) return 1; // tx==0
+    `,'auction.c');
+  assert.deepEqual(h.triggers,['INVOKE']);
+  assert.equal(h.parameters[0].name,'BID');
+  assert.equal(h.parameters[0].capacity,8);
+});
 function project(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'generated suite '));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));

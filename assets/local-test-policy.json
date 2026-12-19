@@ -1,0 +1,41 @@
+{
+  "maxBytes": 16384,
+  "allowedImports": [
+    "env._g:function",
+    "env.accept:function",
+    "env.rollback:function",
+    "env.otxn_type:function",
+    "env.otxn_id:function",
+    "env.otxn_field:function",
+    "env.otxn_param:function",
+    "env.otxn_generation:function",
+    "env.hook_account:function",
+    "env.hook_param:function",
+    "env.state:function",
+    "env.state_set:function",
+    "env.trace:function",
+    "env.trace_num:function",
+    "env.trace_float:function",
+    "env.float_compare:function",
+    "env.float_int:function",
+    "env.float_set:function",
+    "env.float_sto_set:function",
+    "env.util_sha512h:function",
+    "env.emit:function",
+    "env.etxn_reserve:function",
+    "env.prepare:function",
+    "env.meta_slot:function",
+    "env.slot:function",
+    "env.slot_subfield:function"
+  ],
+  "requiredImports": [
+    "env._g:function"
+  ],
+  "allowedExports": [
+    "hook:function",
+    "cbak:function"
+  ],
+  "requiredExports": [
+    "hook:function"
+  ]
+}

@@ -27,6 +27,10 @@ export function inspectC(text,file){
   const constants=new Map(),sizes=new Map(),strings=new Map();
   for(const m of source.matchAll(/^\s*#\s*define\s+(\w+)\s+\(?(\d+)[uU]?\)?\s*$/gm))constants.set(m[1],Number(m[2]));
   for(const m of source.matchAll(/\b(\w+)\s*\[\s*(\w*)\s*\]\s*=\s*"([a-zA-Z0-9_.:-]+)"/g))strings.set(m[1],m[3]);
+  for(const m of source.matchAll(/\b(\w+)\s*\[\s*(\d*)\s*\]\s*=\s*\{((?:\s*'[a-zA-Z0-9_.:-]'\s*,?){1,32})\s*\}/g)){
+    const key=m[3].replace(/[\s',]/g,'');
+    if(!m[2]||Number(m[2])===key.length)strings.set(m[1],key);
+  }
   function number(s){
     const n=/^\d+[uU]?$/.test(s)?parseInt(s,10):constants.get(s);
     return Number.isSafeInteger(n)?n:undefined;
@@ -35,7 +39,10 @@ export function inspectC(text,file){
     for(const a of m[1].matchAll(/(\w+)\s*\[\s*(\w+)\s*\]/g))sizes.set(a[1],number(a[2]));
   const parameters=[],unresolved=[],returns=[],limits=[];
   for(const m of masked.matchAll(/\b(otxn_param|accept|rollback)\s*\(/g)){
-    const args=argumentsAt(source,m.index+m[0].length);
+    const args=argumentsAt(source,m.index+m[0].length).flatMap(arg=>{
+      const id=arg.match(/^SBUF\s*\(\s*(\w+)\s*\)$/)?.[1];
+      return id?[id,'sizeof('+id+')']:[arg];
+    });
     const line=source.slice(0,m.index).split('\n').length;
     if(m[1]!=='otxn_param'){
       if(args.length)returns.push({line,kind:m[1],expression:args.at(-1).slice(0,60)});
@@ -66,12 +73,17 @@ export function inspectC(text,file){
     parameters.push({name,capacity:capacity>0&&capacity<=256?capacity:null,
       line:source.slice(0,m.index).split('\n').length,helper:m[1]});
   }
+  const triggers=new Set([...masked.matchAll(/\btt([A-Z][A-Z0-9_]*)\b/g)].map(m=>m[1]));
+  const types=new Set([...masked.matchAll(/\b(\w+)\s*=\s*otxn_type\s*\(\s*\)/g)].map(m=>m[1]));
+  for(const m of masked.matchAll(/\b(otxn_type\s*\(\s*\)|\w+)\s*(?:==|!=)\s*(99|0)[uU]?\b/g)){
+    if(types.has(m[1])||m[1].includes('('))triggers.add(m[2]==='99'?'INVOKE':'PAYMENT');
+  }
   const operations=[];
   for(const m of masked.matchAll(/\b(?:operation|op(?:\s*\[0\])?)\s*(?:==|!=)\s*(\d+)\b/g))operations.push(Number(m[1]));
   if(/\bswitch\s*\(\s*(?:operation|op)\s*\)/.test(masked))
     for(const m of masked.matchAll(/\bcase\s+(\d+)\s*:/g))operations.push(Number(m[1]));
   return {file,parameters,unresolved,returns,limits:[...new Set(limits)],operations:[...new Set(operations.filter(n=>n<=255))],
-    triggers:[...new Set([...masked.matchAll(/\btt([A-Z][A-Z0-9_]*)\b/g)].map(m=>m[1]))],
+    triggers:[...triggers],
     reads:/\bstate\s*\(/.test(masked),writes:/\bstate_set\s*\(/.test(masked),
     emits:/\bemit\s*\(/.test(masked),callback:/\bcbak\s*\(/.test(masked)};
 }
