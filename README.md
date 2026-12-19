@@ -1,8 +1,8 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. The **1.7.1-rc.2** preview builds on stable [1.7.0](https://github.com/XRPDomains/xahau-hooks-dev/tree/v1.7.0) and includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Stable **1.7.1** includes the [Unified Hook Testing Pipeline](references/test-project.md).
 
-[What 1.7.0 does for you](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
+[What the skill does](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
 **In a sandbox?** Start with `node scripts/doctor.mjs --source-only`. [Review source, preview downloads or run six prebuilt mock cases](references/agent-mode.md) without npm setup.
 
@@ -86,7 +86,7 @@ Check `hook/build/first/evidence.json` for structure, guard and mock PASS and 16
 | Use Grok or a file-based agent | [Direct-file prompts](references/agent-mode.md) |
 | Create, review or debug a Hook | [Task examples](references/developer-guide.md#agent-discovery-and-invocation) |
 | Browse individual commands and examples | [Tool reference](references/developer-guide.md#bundled-tools) |
-| Check release evidence | [1.7.0 report](release-report.json) and [verification history](VERIFICATION.md) |
+| Check release evidence | [1.7.1 checks](VERIFICATION.md) and [1.7.0 archive report](release-report.json) |
 | Contribute or compare agent outputs | [Linux CI and evaluation guide](references/continuous-integration.md) |
 
 ## License

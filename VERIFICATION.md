@@ -1,6 +1,12 @@
-# Verification for 1.7.1-rc.2
+# Verification for 1.7.1
 
-The [Linux workflow](references/continuous-integration.md) separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. A hosted Actions result is still pending. Agent contract scoring uses test fixtures until real responses are supplied.
+The [GitHub-hosted Ubuntu run](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50482944583) on candidate aebb662 passed all three jobs. The source suite passed 124 tests and skipped 57 optional checks. The disposable shared-state node verified 27 cases including seven rollbacks, 61 ledger checks and matching final state. Both handlers executed and the node stopped. Mock branch coverage remained REVIEW at 21/32 directions before additional probes and 29/32 after them.
+
+The pin monitor reported a newer upstream release (2026.12.7-release+4453). The tested standalone pin remains 2026.10.13-release+4119 pending compatibility review. The [workflow](https://github.com/XRPDomains/xahau-hooks-dev/actions/workflows/linux.yml) uses Node 24 actions with Node 22.16.0 for the project tests.
+
+## Local Linux rehearsal
+
+The [Linux workflow](references/continuous-integration.md) separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. Agent contract scoring uses test fixtures until real responses are supplied.
 
 # Verification for 1.7.0
 
