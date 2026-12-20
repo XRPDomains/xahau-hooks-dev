@@ -14,6 +14,10 @@ assert.equal(run.ledger.sha256,pin.sha256);
 assert.equal(run.ledger.finalStateMatches,true);
 assert.equal(run.businessRules,'DECLARED_CHECKS_PASS');
 assert.equal(run.coverage.ledgerHandlers,2);
+// Regression expectation for the shared-state starter only. Baseline gates stay independent.
+assert.deepEqual(run.coverage.issues,[]);
+assert.equal(run.coverage.extended.total,32);
+assert.equal(run.coverage.extended.covered,32);
 assert.ok(run.ledger.cases>run.ledger.rollbacks && run.ledger.rollbacks>0);
 assert.ok(run.invariants.ledger.checks>0);
 console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,

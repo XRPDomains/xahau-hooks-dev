@@ -60,15 +60,30 @@ function* variants(rows,hints){
   for(const {sample,result} of rows){
     const f=sample.fixture;
     for(const api of ['state_set','state','hook_account','otxn_field','otxn_param','hook_param','otxn_id','etxn_reserve','prepare','emit','meta_slot','slot_subfield','slot']){
-      const key=(f.entry??'hook')+api;
-      if(!result.calls[api]||seen.has(key)||f.faults)continue;
-      seen.add(key);
-      yield {...sample,fixture:{...f,faults:{[api]:{at:1,code:-1}}},reason:'mock failure in '+api};
+      // A second read can reach a different error handler after routing succeeds.
+      for(let at=1;at<=Math.min(result.calls[api]??0,2);at++){
+        const key=(f.entry??'hook')+api+':'+at;
+        if(seen.has(key)||f.faults)continue;
+        seen.add(key);
+        yield {...sample,fixture:{...f,faults:{[api]:{at,code:-1}}},reason:'mock failure in '+api+' call '+at};
+      }
     }
   }
-  for(const {sample} of rows){
+  for(const {sample,result} of rows){
     const f=sample.fixture;
     if(f.entry==='cbak'||f.faults)continue;
+    if(!seen.has('argument')){
+      seen.add('argument');
+      yield {...sample,fixture:{...f,argument:f.argument?0:1},reason:'alternate mock hook argument'};
+    }
+    // Preserve record width while exercising first-byte checks on existing state.
+    for(const [op,id] of result.accesses){
+      const value=sample.initialState?.[id];
+      if(op!=='read'||!value||seen.has('record'))continue;
+      seen.add('record');
+      const altered=(value.startsWith('00')?'01':'00')+value.slice(2);
+      yield {...sample,initialState:{...sample.initialState,[id]:altered},reason:'alternate mock record prefix'};
+    }
     if(f.fields?.[524289]&&f.hookAccount&&!seen.has('sender')){
       seen.add('sender');
       const sender=f.fields[524289]===f.hookAccount?(f.hookAccount==='22'.repeat(20)?'33':'22').repeat(20):f.hookAccount;

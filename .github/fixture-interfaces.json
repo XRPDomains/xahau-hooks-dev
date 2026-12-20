@@ -1,0 +1,42 @@
+{
+  "admin": {
+    "imports": "_g util_sha512h otxn_param hook_account otxn_field rollback state_set accept otxn_type",
+    "exports": "hook"
+  },
+  "authorization": {
+    "imports": "_g util_sha512h state otxn_param hook_account otxn_field rollback state_set slot_set slot_subfield slot otxn_type accept",
+    "exports": "hook"
+  },
+  "burn": {
+    "imports": "_g util_sha512h state otxn_param hook_account otxn_field rollback state_set slot_set slot_subfield slot otxn_type slot_type accept hook_again meta_slot ledger_last_time",
+    "exports": "hook"
+  },
+  "claim": {
+    "imports": "_g util_sha512h state otxn_param hook_account otxn_field rollback state_set slot_set slot_subfield slot otxn_type hook_again accept meta_slot slot_type ledger_last_time",
+    "exports": "hook"
+  },
+  "clear-text": {
+    "imports": "_g util_sha512h state otxn_param otxn_field rollback state_set accept otxn_type",
+    "exports": "hook"
+  },
+  "control": {
+    "imports": "_g util_sha512h state otxn_param hook_account otxn_field rollback state_set accept otxn_type",
+    "exports": "hook"
+  },
+  "issuance": {
+    "imports": "_g util_sha512h state otxn_param hook_account otxn_field rollback state_set slot_subfield slot etxn_reserve ledger_seq etxn_details etxn_fee_base emit accept otxn_slot slot_type otxn_id meta_slot otxn_type",
+    "exports": "cbak hook"
+  },
+  "profile": {
+    "imports": "_g util_sha512h state otxn_param otxn_field rollback state_set otxn_type accept",
+    "exports": "hook"
+  },
+  "set-address": {
+    "imports": "_g util_sha512h state otxn_param otxn_field rollback state_set otxn_type accept",
+    "exports": "hook"
+  },
+  "set-text": {
+    "imports": "_g util_sha512h state otxn_param otxn_field rollback state_set accept otxn_type",
+    "exports": "hook"
+  }
+}

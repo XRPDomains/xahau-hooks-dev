@@ -33,7 +33,7 @@ jobs:
             pull_request)
               # Compare the PR merge tree to its base. Count both sides of renames.
               diff_status=0
-              git diff --quiet --no-renames HEAD^1 HEAD -- scripts/ assets/ tests/ .github/workflows/ package-files.txt .gitattributes || diff_status=$?
+              git diff --quiet --no-renames HEAD^1 HEAD -- scripts/ assets/ tests/ .github/ package-files.txt .gitattributes || diff_status=$?
               case "$diff_status" in
                 0) ;;
                 1) ledger=true ;;
@@ -100,7 +100,9 @@ jobs:
             receipts: base + '/ledger/receipts.json'
           }]));
           JS
+          source .github/prepare-fixtures.sh
           node --test --test-concurrency=2 --test-reporter=tap tests/*.mjs | tee "$RUNNER_TEMP/regression.tap"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/regression.tap"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -110,6 +112,7 @@ jobs:
             ${{ runner.temp }}/evidence/summary.txt
             ${{ runner.temp }}/evidence/agent-summary.json
             ${{ runner.temp }}/evidence/coverage.md
+            ${{ runner.temp }}/evidence/coverage.json
             ${{ runner.temp }}/evidence/invariants-ledger.json
           if-no-files-found: error
           retention-days: 14

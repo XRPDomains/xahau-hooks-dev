@@ -6,7 +6,7 @@ The Linux verification workflow runs on pull requests and pushes to main. The so
 node --test --test-reporter=tap tests/*.mjs
 ```
 
-Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. On pull requests, the source job compares the merge result with its first parent. Changes to scripts/, assets/ (including toolchain), tests/, .github/workflows/, package-files.txt or .gitattributes enable the ledger job. Deletions and moves out of those paths count. A missing base fails the check. Documentation-only PRs and pushes to main run source only. Nightly at 03:23 UTC and on manual dispatch, both ledger and pin checks run.
+Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. On pull requests, the source job compares the merge result with its first parent. Changes to scripts/, assets/ (including toolchain), tests/, .github/, package-files.txt or .gitattributes enable the ledger job. Deletions and moves out of those paths count. A missing base fails the check. Documentation-only PRs and pushes to main run source only. Nightly at 03:23 UTC and on manual dispatch, both ledger and pin checks run.
 
 * The ledger job installs pinned tools through the normal shared-state starter and verifies two handlers, guard, local installation, the pinned node digest, accepted and reverted cases, final state, invariant checks and node shutdown. It retains only the named reports for 14 days. Review coverage and any missing paths separately.
 * The pin job checks the latest upstream stable release tag against the pinned date and build number. A newer or unrecognized tag produces a workflow warning. The release lookup uses the read-only workflow token in this step only. Local checks work without a token. A failed API request fails the job. Neither changes the pin.
@@ -20,7 +20,7 @@ node scripts/check-ledger-run.mjs ../evidence/report.json
 
 The second command checks the Linux run on the same Linux host. WSL results must be identified as WSL. Only a completed hosted job establishes a GitHub-hosted runner result. Use the [archive check](release-check.md) separately before publishing.
 
-Manual dispatch also runs the full Node test suite after setup, with fresh owner-setting, shared-state and relay receipts and the verified node for shutdown recovery. Review regression.tap for optional tests that still require external fixtures.
+Manual dispatch runs the installed suite with fresh standalone receipts and checks shutdown recovery. It builds a two-emitter batch, installs the pinned explorer decoder and builds the public ten-handler example at a fixed revision. The fixture script lives in `.github/prepare-fixtures.sh` in the repository checkout. It requires GitHub and npm access. It keeps the integration inputs outside the skill archive. A missing fixture or any skipped test fails this job. Review regression.tap separately from the dependency-free source suite, which still permits skips.
 
 ## Review the node pin
 

@@ -20,6 +20,8 @@ Open coverage.md in the evidence directory shown by the command. Start with the 
 
 ### Scope of the percentage
 
+The shared-state regression expects all 32 compiled directions after probes. The mock can fail the second call to an API, toggle the Hook argument or change the first byte of a previously read record without changing its length. These are synthetic conditions. Review the saved cases in coverage-cases before adopting them. They do not increase baseline coverage or prove that a ledger transaction can reach every direction.
+
 The measurement pass creates a temporary WASM copy in memory. Counters preserve the original predicate. The runner checks each replay against the recorded outcome, code, message, state, emissions, host calls and state accesses before counting it. Only the original checked bytes can be installed.
 
 Sites are indexed by WASM function and byte offset within its body. Mask 0 means unseen, 1 true, 2 false and 3 both. Each site contributes two directions to the denominator. Percentages are truncated to two decimals. Compiler optimizations, unconditional branches, select and br_table are outside this metric. Ledger receipts provide no branch trace. A module without measured conditions shows n/a. Unsupported instructions, missing evidence or a truncated capture can make the report incomplete.
