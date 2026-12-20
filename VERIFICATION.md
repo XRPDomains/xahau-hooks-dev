@@ -1,3 +1,15 @@
+# Verification for 1.7.4
+
+[PR #4](https://github.com/XRPDomains/xahau-hooks-dev/pull/4) introduced the fixture and coverage changes in commit 12a2c12. The [installed Ubuntu suite](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50569580011) passed all 195 tests, including nested tests, with zero skips. The five previously skipped checks exercised discovery across two emitters, a pinned explorer decoder, native receipt replay, sequence generation and prerequisite generation. The separate source job skips checks requiring dependencies.
+
+| Starter | Baseline | With mock probes | Added cases replayed on original WASM |
+| --- | ---: | ---: | ---: |
+| shared-state | 21/32 | 32/32 | 11 |
+| owner-setting | 14/18 | 18/18 | 4 |
+| relay | 20/34 | 34/34 | 15 |
+
+These counts cover the two directions of each measured WASM if and br_if. Synthetic failures can exercise branches that valid ledger transactions cannot reach. The [shared-state ledger check](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50569572343) verified both handlers, 27 cases including seven rollbacks, 61 invariant checks, matching final state and shutdown. The [release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.4/release-report-1.7.4.json) records the final commit, test results and ZIP checksum.
+
 # Verification for 1.7.3
 
 [PR #3](https://github.com/XRPDomains/xahau-hooks-dev/pull/3) introduced the new pin in commit 3f1fcff. Its [installed Ubuntu suite](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489639357) passed 181 tests with five optional fixtures skipped and zero failures. The [PR ledger run](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489640335) matched the previous version on both WASM hashes, 27 cases, seven rollbacks, 61 invariant checks and final state. Windows with Ubuntu WSL matched those results. Mock coverage remains REVIEW at 29/32 branch directions after additional probes.

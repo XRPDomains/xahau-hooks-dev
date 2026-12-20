@@ -6,6 +6,8 @@ To check downloads before you start, append --dry-run to the command below. For 
 
 Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 184 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
 
+**Upgrading from 1.7.3?** Keep your project files and existing command. The xahaud pin is unchanged. The extra regression fixtures are prepared in CI and are optional for local projects.
+
 **Upgrading from 1.7.2?** Run once with internet access to cache the new node. If you supply your own binary, follow the [offline upgrade instructions](references/isolated-ledger.md#upgrading-to-173).
 
 From the extracted skill folder, choose a project path that does not exist yet.
@@ -15,6 +17,8 @@ node scripts/test-project.mjs --new shared-state --project ../my-first-hook --le
 ```
 
 This creates two Hooks sharing state, builds and checks them, runs local tests, installs them on a disposable node and verifies transactions. It uses temporary accounts on loopback. No personal wallet is needed.
+
+Open coverage.md in the evidence directory. For this starter, expect 21/32 directions at baseline and 32/32 with mock probes under the default settings. The additional cases exercise conditions such as failed field reads. Check the ledger summary separately for both handlers, rollbacks and final state. [Learn how to interpret these results](references/test-coverage.md).
 
 **For an existing project or a repeat run**, omit --new and point to the project directory.
 
