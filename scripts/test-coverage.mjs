@@ -61,7 +61,7 @@ function* variants(rows,hints){
     const f=sample.fixture;
     for(const api of ['state_set','state','hook_account','otxn_field','otxn_param','hook_param','otxn_id','etxn_reserve','prepare','emit','meta_slot','slot_subfield','slot']){
       // A second read can reach a different error handler after routing succeeds.
-      for(let at=1;at<=Math.min(result.calls[api]??0,2);at++){
+      for(let at=1;at<=Math.min(result.calls[api]??0,api==='otxn_field'?2:1);at++){
         const key=(f.entry??'hook')+api+':'+at;
         if(seen.has(key)||f.faults)continue;
         seen.add(key);
@@ -71,28 +71,32 @@ function* variants(rows,hints){
   }
   for(const {sample,result} of rows){
     const f=sample.fixture;
-    if(f.entry==='cbak'||f.faults)continue;
-    if(!seen.has('argument')){
-      seen.add('argument');
-      yield {...sample,fixture:{...f,argument:f.argument?0:1},reason:'alternate mock hook argument'};
+    if(f.faults)continue;
+    const entry=f.entry??'hook';
+    if(!seen.has('argument'+entry)){
+      seen.add('argument'+entry);
+      yield {...sample,fixture:{...f,argument:f.argument?0:1},reason:'alternate mock '+entry+' argument'};
     }
     // Preserve record width while exercising first-byte checks on existing state.
     for(const [op,id] of result.accesses){
       const value=sample.initialState?.[id];
-      if(op!=='read'||!value||seen.has('record'))continue;
-      seen.add('record');
+      if(op!=='read'||!value||seen.has('record'+entry))continue;
+      seen.add('record'+entry);
       const altered=(value.startsWith('00')?'01':'00')+value.slice(2);
       yield {...sample,initialState:{...sample.initialState,[id]:altered},reason:'alternate mock record prefix'};
     }
-    if(f.fields?.[524289]&&f.hookAccount&&!seen.has('sender')){
-      seen.add('sender');
-      const sender=f.fields[524289]===f.hookAccount?(f.hookAccount==='22'.repeat(20)?'33':'22').repeat(20):f.hookAccount;
-      yield {...sample,fixture:{...f,fields:{...f.fields,524289:sender}},reason:'alternate mock sender'};
+  }
+  for(const {sample,result} of rows){
+    const f=sample.fixture;
+    if(f.entry==='cbak'||f.faults)continue;
+    if(result.calls.otxn_generation&&!seen.has('generation')){
+      seen.add('generation');
+      yield {...sample,fixture:{...f,generation:2},reason:'mock grandchild generation'};
     }
-    if(f.type===0&&!seen.has('paymentFlags')){
-      seen.add('paymentFlags');
-      yield {...sample,fixture:{...f,fields:{...f.fields,131074:'00000001'}},reason:'mock payment flag'};
-      yield {...sample,fixture:{...f,generation:1},reason:'mock child generation'};
+    if(f.fields?.[524291]&&f.hookAccount&&!seen.has('destination')){
+      seen.add('destination');
+      const dest=f.fields[524291]===f.hookAccount?(f.hookAccount==='22'.repeat(20)?'33':'22').repeat(20):f.hookAccount;
+      yield {...sample,fixture:{...f,fields:{...f.fields,524291:dest}},reason:'alternate mock destination'};
     }
     for(const id of [0,99]){
       if((f.type??99)===id||seen.has('type'+id))continue;
@@ -103,6 +107,16 @@ function* variants(rows,hints){
         fields[524291]=f.hookAccount;
       }else{delete fields[393217];delete fields[524291];}
       yield {...sample,fixture:{...f,type:id,fields},reason:'direct mock '+typeName(id)};
+    }
+    if(f.fields?.[524289]&&f.hookAccount&&!seen.has('sender')){
+      seen.add('sender');
+      const sender=f.fields[524289]===f.hookAccount?(f.hookAccount==='22'.repeat(20)?'33':'22').repeat(20):f.hookAccount;
+      yield {...sample,fixture:{...f,fields:{...f.fields,524289:sender}},reason:'alternate mock sender'};
+    }
+    if(f.type===0&&!seen.has('paymentFlags')){
+      seen.add('paymentFlags');
+      yield {...sample,fixture:{...f,fields:{...f.fields,131074:'00000001'}},reason:'mock payment flag'};
+      yield {...sample,fixture:{...f,generation:1},reason:'mock child generation'};
     }
     for(const p of f.parameters??[]){
       const key=Buffer.from(p.name,'hex').toString('utf8');

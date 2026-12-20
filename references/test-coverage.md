@@ -20,7 +20,7 @@ Open coverage.md in the evidence directory shown by the command. Start with the 
 
 ### Scope of the percentage
 
-The shared-state regression expects all 32 compiled directions after probes. The mock can fail the second call to an API, toggle the Hook argument or change the first byte of a previously read record without changing its length. These are synthetic conditions. Review the saved cases in coverage-cases before adopting them. They do not increase baseline coverage or prove that a ledger transaction can reach every direction.
+The installed CI suite checks full coverage after probes for shared-state (32 directions), owner-setting (18) and relay (34). It replays the saved cases on the original modules. Probes can fail the second field read, toggle a Hook or callback argument, change a record prefix without changing its length, vary a destination or simulate a second-generation payment. Review the saved cases in coverage-cases before adopting them. These synthetic conditions do not increase baseline coverage or prove that a ledger transaction can reach every direction.
 
 The measurement pass creates a temporary WASM copy in memory. Counters preserve the original predicate. The runner checks each replay against the recorded outcome, code, message, state, emissions, host calls and state accesses before counting it. Only the original checked bytes can be installed.
 

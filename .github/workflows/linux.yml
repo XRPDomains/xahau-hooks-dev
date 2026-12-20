@@ -100,6 +100,7 @@ jobs:
             receipts: base + '/ledger/receipts.json'
           }]));
           JS
+          node .github/replay-coverage.mjs
           source .github/prepare-fixtures.sh
           node --test --test-concurrency=2 --test-reporter=tap tests/*.mjs | tee "$RUNNER_TEMP/regression.tap"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/regression.tap"
@@ -124,6 +125,8 @@ jobs:
             ${{ runner.temp }}/regression.tap
             ${{ runner.temp }}/owner-evidence/agent-summary.json
             ${{ runner.temp }}/relay-evidence/agent-summary.json
+            ${{ runner.temp }}/owner-evidence/coverage.md
+            ${{ runner.temp }}/relay-evidence/coverage.md
           if-no-files-found: error
           retention-days: 14
 
