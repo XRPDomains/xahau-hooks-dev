@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. [Stable 1.7.3](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.3) uses xahaud `2026.12.7-release+4453` for the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. [Stable **1.7.3**](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.3) uses xahaud `2026.12.7-release+4453` for the [Unified Hook Testing Pipeline](references/test-project.md).
 
 [What the skill does](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
