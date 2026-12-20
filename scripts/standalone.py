@@ -65,6 +65,8 @@ def main():
         config = root + '/standalone.cfg'
         with open(config, 'w') as f:
             f.write(CONFIG.format(root=root))
+            if sys.argv[3:] == ['--remit']:
+                f.write('Remit\n')
         with open(root + '/node.log', 'w+') as log:
             proc = subprocess.Popen([binary, '--standalone', '--start', '--conf', config],
                                     cwd=root, stdin=subprocess.DEVNULL, stdout=log, stderr=log)

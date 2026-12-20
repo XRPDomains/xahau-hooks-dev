@@ -1,0 +1,265 @@
+diff --git a/original/Basic_Install_Parameters/install_parameter_admin.c b/adapted/Basic_Install_Parameters/install_parameter_admin.c
+index ec572c5..ff87ca4 100644
+--- a/original/Basic_Install_Parameters/install_parameter_admin.c
++++ b/adapted/Basic_Install_Parameters/install_parameter_admin.c
+@@ -64 +64 @@ int64_t hook(uint32_t reserved) {
+-    _g(1,1) //Guard
++    _g(1,1); //Guard
+diff --git a/original/Basic_Install_Parameters/install_parameter_max.c b/adapted/Basic_Install_Parameters/install_parameter_max.c
+index 3b0d17e..6cc7a06 100644
+--- a/original/Basic_Install_Parameters/install_parameter_max.c
++++ b/adapted/Basic_Install_Parameters/install_parameter_max.c
+@@ -61,8 +60,0 @@ int64_t hook(uint32_t reserved) {
+-    int64_t otxn_drops = AMOUNT_TO_DROPS(amount_buffer);
+-    int64_t amount_xfl = float_set(-6, otxn_drops);
+-    int64_t amount_int = float_int(amount_xfl, 0, 1);
+-
+-    TRACEVAR(max_amount);
+-    TRACEVAR(amount_int);
+-
+-    // Check if the payment is in XAH (native currency), amount_len == 8 for XAH
+@@ -71,5 +63,3 @@ int64_t hook(uint32_t reserved) {
+-    int64_t otxn_drops = AMOUNT_TO_DROPS(amount_buffer);
+-
+-    // Convert drops to XAH and check if below maximum
+-    double xah_amount = (double)otxn_drops / 1000000.0;
+-    if (xah_amount > max_amount)
++    uint64_t drops = AMOUNT_TO_DROPS(amount_buffer);
++    uint64_t whole = drops / 1000000U;
++    if (whole > max_amount || (whole == max_amount && drops % 1000000U != 0))
+diff --git a/original/Basic_Install_Parameters/install_parameter_min.c b/adapted/Basic_Install_Parameters/install_parameter_min.c
+index 5acf54f..f514bde 100644
+--- a/original/Basic_Install_Parameters/install_parameter_min.c
++++ b/adapted/Basic_Install_Parameters/install_parameter_min.c
+@@ -61,7 +60,0 @@ int64_t hook(uint32_t reserved) {
+-    int64_t otxn_drops = AMOUNT_TO_DROPS(amount_buffer);
+-    int64_t amount_xfl = float_set(-6, otxn_drops);
+-    int64_t amount_int = float_int(amount_xfl, 0, 1);
+-
+-    TRACEVAR(min_amount);
+-    TRACEVAR(amount_int);
+-
+@@ -70,7 +63,3 @@ int64_t hook(uint32_t reserved) {
+-
+-    // Convert drops to XAH and check if above minimum
+-    int64_t otxn_drops = AMOUNT_TO_DROPS(amount_buffer);
+-    double xah_amount = (double)otxn_drops / 1000000.0;
+-
+-    // Check if the amount is below the minimum threshold
+-    if (xah_amount < min_amount)
++    uint64_t drops = AMOUNT_TO_DROPS(amount_buffer);
++    uint64_t whole = drops / 1000000U;
++    if (whole < min_amount)
+diff --git a/original/Basic_State/basic_state_count_increase.c b/adapted/Basic_State/basic_state_count_increase.c
+index 7db93a5..8588bbd 100644
+--- a/original/Basic_State/basic_state_count_increase.c
++++ b/adapted/Basic_State/basic_state_count_increase.c
+@@ -68 +68 @@ int64_t hook(uint32_t reserved) {
+-    TRAVCEVAR(count);
++    TRACEVAR(count);
+diff --git a/original/Emit_IOU/invoke_multi_iou_emit.c b/adapted/Emit_IOU/invoke_multi_iou_emit.c
+index 8a8da3a..77c3e62 100644
+--- a/original/Emit_IOU/invoke_multi_iou_emit.c
++++ b/adapted/Emit_IOU/invoke_multi_iou_emit.c
+@@ -232,3 +232,4 @@ int64_t hook(uint32_t reserved)
+-        int64_t amount_xfl = float_set(0, amount_out); // Convert uint64 to XFL
+-        uint8_t amt_out[48];
+-        if (float_sto(amt_out - 1, 49, SBUF(currency), SBUF(issuer), amount_xfl, sfAmount) < 0)
++        int64_t outgoing_xfl = float_set(0, amount_out); // Convert uint64 to XFL
++        uint8_t serialized[49];
++        uint8_t *amt_out = serialized + 1;
++        if (float_sto(serialized, 49, SBUF(currency), SBUF(issuer), outgoing_xfl, sfAmount) != 49)
+diff --git a/original/Remit_URI/invoke_multi_uri_remit.c b/adapted/Remit_URI/invoke_multi_uri_remit.c
+index 192ed5b..031ecf1 100644
+--- a/original/Remit_URI/invoke_multi_uri_remit.c
++++ b/adapted/Remit_URI/invoke_multi_uri_remit.c
+@@ -42,10 +41,0 @@
+-// Fixed macro to set vlURI (len, data, end marker 0xE1) - byte-by-byte, no overrun
+-#define URI_TO_BUF(buf_raw, uri, len)\
+-{\
+-    unsigned char* buf = (unsigned char*)buf_raw;\
+-    buf[0] = len;\
+-    for (int i = 0; GUARD(512), i < len; ++i) \
+-        buf[1 + i] = uri[i]; \
+-    buf[1 + len] = 0xE1U; \
+-}
+-
+@@ -88 +78 @@ uint8_t txn[1000] =
+-#define PREPARE_REMIT_TXN(hook_acc, dest_acc, uri, uri_len) do { \
++#define PREPARE_REMIT_TXN(hook_acc, dest_acc, uri_len) do { \
+@@ -97 +86,0 @@ uint8_t txn[1000] =
+-    URI_TO_BUF(URI_OUT, uri, uri_len); \
+@@ -99 +88 @@ uint8_t txn[1000] =
+-    int64_t fee = etxn_fee_base(txn, BYTES_LEN + uri_len + 1); \
++    int64_t fee = etxn_fee_base(txn, BYTES_LEN + uri_len + vl); \
+@@ -146,0 +136 @@ int64_t hook(uint32_t reserved) {
++        if (prefix_len > 245) rollback(SBUF("URI exceeds 256 bytes"), __LINE__);
+@@ -211,2 +201,13 @@ int64_t hook(uint32_t reserved) {
+-        uint8_t prefix_buffer[256];
+-        int64_t prefix_len = state(SBUF(prefix_buffer), SBUF(prefix_key));
++        // Write the prefix directly into the transaction, outside the mint loop.
++        int64_t prefix_len = state(URI_OUT + 1, 256, SBUF(prefix_key));
++        if (prefix_len > 245) rollback(SBUF("URI exceeds 256 bytes"), __LINE__);
++        uint32_t final_uri_len = (uint32_t)prefix_len + 11;
++        uint32_t vl = final_uri_len <= 192 ? 1 : 2;
++        if (prefix_len > 0 && vl == 2) {
++            if (state(URI_OUT + 2, 256, SBUF(prefix_key)) != prefix_len)
++                rollback(SBUF("Invalid prefix"), __LINE__);
++            URI_OUT[0] = 193;
++            URI_OUT[1] = final_uri_len - 193;
++        } else {
++            URI_OUT[0] = final_uri_len;
++        }
+@@ -252,0 +254 @@ int64_t hook(uint32_t reserved) {
++        if (mint_count > 5) rollback(SBUF("Invalid mint count"), __LINE__);
+@@ -264 +266 @@ int64_t hook(uint32_t reserved) {
+-        for (uint64_t mint_i = 0; GUARD(25), mint_i < mint_count; ++mint_i) {
++        for (uint64_t mint_i = 0; GUARD(5), mint_i < mint_count; ++mint_i) {
+@@ -267,32 +269,14 @@ int64_t hook(uint32_t reserved) {
+-            // Build the full URI: prefix + padded_number + ".json"
+-            uint8_t full_uri[300];
+-            int uri_pos = 0;
+-
+-            // Copy prefix
+-            for (int i = 0; i < prefix_len; ++i) {
+-                full_uri[uri_pos++] = prefix_buffer[i];
+-            }
+-
+-            // Add zero-padded number (6 digits: 000001)
+-            uint8_t number_str[7]; // 6 digits + null terminator space
+-            
+-            // Convert number to 6-digit zero-padded string
+-            number_str[0] = '0' + ((current_number / 100000) % 10);
+-            number_str[1] = '0' + ((current_number / 10000) % 10);
+-            number_str[2] = '0' + ((current_number / 1000) % 10);
+-            number_str[3] = '0' + ((current_number / 100) % 10);
+-            number_str[4] = '0' + ((current_number / 10) % 10);
+-            number_str[5] = '0' + (current_number % 10);
+-
+-            // Append number
+-            for (int i = 0; i < 6; ++i) {
+-                full_uri[uri_pos++] = number_str[i];
+-            }
+-
+-            // Append ".json"
+-            uint8_t json_suffix[5] = {'.', 'j', 's', 'o', 'n'};
+-            for (int i = 0; i < 5; ++i) {
+-                full_uri[uri_pos++] = json_suffix[i];
+-            }
+-
+-            uint64_t final_uri_len = uri_pos;
++            // Six digits and .json, followed by the object end marker.
++            uint8_t *suffix = URI_OUT + vl + prefix_len;
++            suffix[0] = '0' + (current_number / 100000) % 10;
++            suffix[1] = '0' + (current_number / 10000) % 10;
++            suffix[2] = '0' + (current_number / 1000) % 10;
++            suffix[3] = '0' + (current_number / 100) % 10;
++            suffix[4] = '0' + (current_number / 10) % 10;
++            suffix[5] = '0' + (current_number / 1) % 10;
++            suffix[6] = '.';
++            suffix[7] = 'j';
++            suffix[8] = 's';
++            suffix[9] = 'o';
++            suffix[10] = 'n';
++            suffix[11] = 0xE1U;
+@@ -302 +285,0 @@ int64_t hook(uint32_t reserved) {
+-            TRACEHEX(full_uri);
+@@ -305,2 +288,2 @@ int64_t hook(uint32_t reserved) {
+-            PREPARE_REMIT_TXN(hook_acc, otx_acc, full_uri, final_uri_len);
+-            int64_t emit_result = emit(SBUF(emithash), txn, BYTES_LEN + final_uri_len + 1);
++            PREPARE_REMIT_TXN(hook_acc, otx_acc, final_uri_len);
++            int64_t emit_result = emit(SBUF(emithash), txn, BYTES_LEN + final_uri_len + vl);
+diff --git a/original/Remit_URI/invoke_uri_remit.c b/adapted/Remit_URI/invoke_uri_remit.c
+index 25aa575..f842edb 100644
+--- a/original/Remit_URI/invoke_uri_remit.c
++++ b/adapted/Remit_URI/invoke_uri_remit.c
+@@ -41,10 +40,0 @@
+-// Fixed macro to set vlURI (len, data, end marker 0xE1) - byte-by-byte, no overrun
+-#define URI_TO_BUF(buf_raw, uri, len)\
+-{\
+-    unsigned char* buf = (unsigned char*)buf_raw;\
+-    buf[0] = len;\
+-    for (int i = 0; GUARD(512), i < len; ++i) \
+-        buf[1 + i] = uri[i]; \
+-    buf[1 + len] = 0xE1U; \
+-}
+-
+@@ -87 +77 @@ uint8_t txn[1000] =
+-#define PREPARE_REMIT_TXN(hook_acc, dest_acc, uri, uri_len) do { \
++#define PREPARE_REMIT_TXN(hook_acc, dest_acc, uri_len) do { \
+@@ -96 +85,0 @@ uint8_t txn[1000] =
+-    URI_TO_BUF(URI_OUT, uri, uri_len); \
+@@ -98 +87 @@ uint8_t txn[1000] =
+-    int64_t fee = etxn_fee_base(txn, BYTES_LEN + uri_len + 1); \
++    int64_t fee = etxn_fee_base(txn, BYTES_LEN + uri_len + vl); \
+@@ -144,0 +134 @@ int64_t hook(uint32_t reserved) {
++        if (prefix_len > 245) rollback(SBUF("URI exceeds 256 bytes"), __LINE__);
+@@ -187,2 +177,13 @@ int64_t hook(uint32_t reserved) {
+-        uint8_t prefix_buffer[256];
+-        int64_t prefix_len = state(SBUF(prefix_buffer), SBUF(prefix_key));
++        // Write the prefix directly into the transaction, outside the mint loop.
++        int64_t prefix_len = state(URI_OUT + 1, 256, SBUF(prefix_key));
++        if (prefix_len > 245) rollback(SBUF("URI exceeds 256 bytes"), __LINE__);
++        uint32_t final_uri_len = (uint32_t)prefix_len + 11;
++        uint32_t vl = final_uri_len <= 192 ? 1 : 2;
++        if (prefix_len > 0 && vl == 2) {
++            if (state(URI_OUT + 2, 256, SBUF(prefix_key)) != prefix_len)
++                rollback(SBUF("Invalid prefix"), __LINE__);
++            URI_OUT[0] = 193;
++            URI_OUT[1] = final_uri_len - 193;
++        } else {
++            URI_OUT[0] = final_uri_len;
++        }
+@@ -219,32 +220,14 @@ int64_t hook(uint32_t reserved) {
+-        // Build the full URI: prefix + padded_number + ".json"
+-        uint8_t full_uri[300];
+-        int uri_pos = 0;
+-
+-        // Copy prefix
+-        for (int i = 0; GUARD(256), i < prefix_len; ++i) {
+-            full_uri[uri_pos++] = prefix_buffer[i];
+-        }
+-
+-        // Add zero-padded number (6 digits: 000001)
+-        uint8_t number_str[7]; // 6 digits + null terminator space
+-        
+-        // Convert number to 6-digit zero-padded string
+-        number_str[0] = '0' + ((current_number / 100000) % 10);
+-        number_str[1] = '0' + ((current_number / 10000) % 10);
+-        number_str[2] = '0' + ((current_number / 1000) % 10);
+-        number_str[3] = '0' + ((current_number / 100) % 10);
+-        number_str[4] = '0' + ((current_number / 10) % 10);
+-        number_str[5] = '0' + (current_number % 10);
+-
+-        // Append number
+-        for (int i = 0; GUARD(6), i < 6; ++i) {
+-            full_uri[uri_pos++] = number_str[i];
+-        }
+-
+-        // Append ".json"
+-        uint8_t json_suffix[5] = {'.', 'j', 's', 'o', 'n'};
+-        for (int i = 0; GUARD(5), i < 5; ++i) {
+-            full_uri[uri_pos++] = json_suffix[i];
+-        }
+-
+-        uint64_t final_uri_len = uri_pos;
++        // Six digits and .json, followed by the object end marker.
++        uint8_t *suffix = URI_OUT + vl + prefix_len;
++        suffix[0] = '0' + (current_number / 100000) % 10;
++        suffix[1] = '0' + (current_number / 10000) % 10;
++        suffix[2] = '0' + (current_number / 1000) % 10;
++        suffix[3] = '0' + (current_number / 100) % 10;
++        suffix[4] = '0' + (current_number / 10) % 10;
++        suffix[5] = '0' + (current_number / 1) % 10;
++        suffix[6] = '.';
++        suffix[7] = 'j';
++        suffix[8] = 's';
++        suffix[9] = 'o';
++        suffix[10] = 'n';
++        suffix[11] = 0xE1U;
+@@ -256 +239 @@ int64_t hook(uint32_t reserved) {
+-        PREPARE_REMIT_TXN(hook_acc, otx_acc, full_uri, final_uri_len);
++        PREPARE_REMIT_TXN(hook_acc, otx_acc, final_uri_len);
+@@ -259 +242 @@ int64_t hook(uint32_t reserved) {
+-        int64_t emit_result = emit(SBUF(emithash), txn, BYTES_LEN + final_uri_len + 1);
++        int64_t emit_result = emit(SBUF(emithash), txn, BYTES_LEN + final_uri_len + vl);

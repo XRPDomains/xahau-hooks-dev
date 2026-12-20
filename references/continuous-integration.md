@@ -22,6 +22,8 @@ The second command checks the Linux run on the same Linux host. WSL results must
 
 Manual dispatch runs the installed suite with fresh standalone receipts and checks shutdown recovery. It builds a two-emitter batch, installs the pinned explorer decoder and builds the public ten-handler example at a fixed revision. The fixture script lives in `.github/prepare-fixtures.sh` in the repository checkout. It requires GitHub and npm access. It keeps the integration inputs outside the skill archive. A missing fixture or any skipped test fails this job. Review regression.tap separately from the dependency-free source suite, which still permits skips.
 
+The separate [110-example check](batch-build.md#run-the-110-example-compatibility-check) runs on manual dispatch and on PRs changing the corpus fixtures, batch builder, corpus checker or standalone runner. Its job uses an independent Ubuntu runner and uploads comparison and execution reports for 14 days.
+
 ## Review the node pin
 
 Review warnings weekly and before each release. Compare upstream release notes and amendment changes with the features in scripts/standalone.py. Check replay compatibility, transaction metadata, guard behavior and the download asset name. Verify the binary checksum against trusted release evidence before updating scripts/standalone.mjs. Test the proposed change in a branch on Linux and Windows with WSL. Run the ledger gate, the relay example and recovery fixtures. Record versions, hashes, amendments and limitations. Keep the previous pin if results diverge until reviewed.

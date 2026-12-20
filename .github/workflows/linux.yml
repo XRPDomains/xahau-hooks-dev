@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 12
     outputs:
       ledger: ${{ steps.paths.outputs.ledger }}
+      corpus: ${{ steps.paths.outputs.corpus }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,6 +43,17 @@ jobs:
               ;;
           esac
           echo "ledger=$ledger" >> "$GITHUB_OUTPUT"
+          corpus=false
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            corpus=true
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git diff --quiet --no-renames HEAD^1 HEAD -- .github/hooks101/ scripts/build-hooks.mjs scripts/check-corpus.mjs scripts/standalone.* || {
+              status=$?
+              if [[ "$status" != 1 ]]; then exit "$status"; fi
+              corpus=true
+            }
+          fi
+          echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.16.0'
@@ -129,6 +141,34 @@ jobs:
             ${{ runner.temp }}/relay-evidence/coverage.md
           if-no-files-found: error
           retention-days: 14
+
+  hooks101:
+    needs: source
+    if: needs.source.outputs.corpus == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.16.0'
+      - name: Prepare compiler, Guard and ledger client
+        run: |
+          node scripts/build-hook.mjs --example minimal --setup --out "$RUNNER_TEMP/setup"
+          npm ci --prefix assets/examples/deploy --ignore-scripts --no-audit --no-fund
+      - name: Compare original and adapted examples on a private standalone node
+        run: bash .github/hooks101/run.sh "$RUNNER_TEMP/hooks101"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hooks101
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hooks101/*.json
+            ${{ runner.temp }}/hooks101/*/batch.json
 
   pin:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

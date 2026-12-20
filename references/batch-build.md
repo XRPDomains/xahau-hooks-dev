@@ -47,6 +47,30 @@ node assets/examples/deploy/probe-auto-forward-local.mjs --chain-dir build/examp
 
 The check verifies installed hashes, Invoke ordering, explicit acceptance, HookState creation and preservation after a directed Invoke. It then verifies the URI mint handler alone runs and checks the native owner and exact URI bytes for lengths 8, 192, 193 and 200. Inspect AffectedNodes and read state after validation. A HookStateChangeCount of zero alone did not exclude a new HookState on this standalone build. Run the separate auto-forward probe for callback recovery.
 
+## Run the 110-example compatibility check
+
+In a repository checkout on Linux x86_64, run the following commands from the root. Choose fresh output paths outside the checkout. The GitHub Actions manual Linux verification workflow runs the same check. The fixture tools under .github are excluded from the installable skill ZIP.
+
+```sh
+node scripts/build-hook.mjs --example minimal --setup --out ../setup-101
+npm ci --prefix assets/examples/deploy --ignore-scripts --no-audit --no-fund
+bash .github/hooks101/run.sh "$PWD/../hooks101-evidence"
+```
+
+The script fetches the pinned public revision. It builds two unchanged profiles and applies the MIT-licensed compatibility patch only to a separate copy. Expected failures in the first two profiles remain visible. The final check compares the source hashes and requires identical WASM for every previously passing example.
+
+| Profile | Compiled | Guard passed |
+| --- | ---: | ---: |
+| Original, default headers | 92/110 | 90/110 |
+| Original, legacy Payment support | 105/110 | 103/110 |
+| Seven adapted files, legacy Payment support | 110/110 | 110/110 |
+
+The patch repairs the admin terminator, replaces duplicate threshold calculations with integer drop comparisons, fixes the counter trace name and gives the IOU amount its own serialization buffer. The two sequential URI examples write the prefix directly into the transaction, use the correct variable-length encoding and reserve 11 bytes for the numbered suffix. The multi-mint loop is bounded by its configured maximum of five. These variants are test inputs, never automatic rewrites of a user's project.
+
+Read summary.json for the per-file comparison, checks.json and cases.json for targeted mock assertions and ledger.json for transaction hashes and outcomes. Each checked module runs on a fresh account with a native Payment or Invoke. The comparison checks the executing Hook hash, outcome, return code and emission count against mock execution and recorded expectations. The corpus node additionally enables Remit. Fixed Invoke destinations are provisioned on that node only. Two configured mint flows check validated token ownership and URI bytes at lengths 192 and 193.
+
+The suite includes expected rollbacks, missing configuration and native payments through IOU filters. It does not establish all issued-currency paths, all state transitions or production readiness. Review lint findings separately. Keep any public-network deployment independent of this exercise.
+
 ## Worked Remit example and recovery
 
 The [two-URI example](https://github.com/Handy4ndy/XahauHooks101/blob/6a5b9b688630796c53d327bba47d304ae5ac713e/Remit_URI/harcoded_multi_uri_remit.c) reserves two emissions. In [the probe](../scripts/check-corpus.mjs), each attempt receives different fixture IDs, explicit placeholder details and fee. Successful parent acceptance means the mock retained child requests. No child mint is confirmed here.

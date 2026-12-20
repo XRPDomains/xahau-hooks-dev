@@ -8,4 +8,7 @@
 *.h text eol=lf
 *.wasm binary
 *.yml text eol=lf
+.github/hooks101/*.sh text eol=lf
+# Removed lines in the pinned upstream patch retain their original spaces.
+.github/hooks101/*.patch text eol=lf whitespace=-blank-at-eol
 .github export-ignore
