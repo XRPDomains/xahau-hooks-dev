@@ -1,4 +1,10 @@
-# Standalone pin compatibility after 1.7.2
+# Verification for 1.7.3
+
+[PR #3](https://github.com/XRPDomains/xahau-hooks-dev/pull/3) introduced the new pin in commit 3f1fcff. Its [installed Ubuntu suite](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489639357) passed 181 tests with five optional fixtures skipped and zero failures. The [PR ledger run](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489640335) matched the previous version on both WASM hashes, 27 cases, seven rollbacks, 61 invariant checks and final state. Windows with Ubuntu WSL matched those results. Mock coverage remains REVIEW at 29/32 branch directions after additional probes.
+
+See the [1.7.3 release](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.3) for the tagged commit, archive checksum and final test results.
+
+## Node compatibility
 
 The [4453 release](https://github.com/Xahau/xahaud/releases/tag/2026.12.7-release%2B4453) passed a clean archive trial on Ubuntu WSL x86_64 with Node 22.16.0. The Linux binary matched SHA-256 `7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c`. The four configured amendments were unchanged. Shared-state passed 27 cases including seven rollbacks on both cold and offline runs. Owner-setting passed 30 cases. Both explicit and discovered relay networks completed three emissions and three callbacks. A forced job failure confirmed shutdown. These checks cover standalone operation only.
 

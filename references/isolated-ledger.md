@@ -20,6 +20,18 @@ Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. Install Node 20.12+, npm,
 
 First use downloads [the pinned Linux release](https://github.com/Xahau/xahaud/releases/tag/2026.12.7-release%2B4453) into build/standalone in the skill. The SHA-256 must match scripts/standalone.mjs. The supervisor verifies the private copy again. Use --xahaud FILE to supply the same verified binary from the host filesystem. Use --offline after setup to prevent downloads. Loopback communication still runs in ledger mode. The binary is excluded from the package.
 
+## Upgrading to 1.7.3
+
+The pin changed from 4119 to 4453. Existing project files and the one-command test entry point stay the same. If you used the default cache, run the usual ledger command once with downloads enabled. The new binary uses a separate version directory. The older cache can remain in place.
+
+On a prepared offline host, transfer the Linux x86_64 binary from the release above. Its SHA-256 must be `7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c`. Replace the example paths with the existing project and binary locations.
+
+```sh
+node scripts/test-project.mjs --project ../my-project --ledger --offline --xahaud ../xahaud
+```
+
+An old binary supplied through --xahaud fails verification. Update that path before retrying. The skill ZIP and the node binary have separate checksums.
+
 ## What the runner does
 
 1. Complete the [project pipeline](test-project.md). Resolve build, artifact policy, guard, test failures and incomplete coverage before deployment. A single Hook needs protocol/policy.json. The manifest builder uses per-handler policies. Guard cannot be skipped.

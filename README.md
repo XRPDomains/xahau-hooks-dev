@@ -1,6 +1,6 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. Stable **1.7.2** includes the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. [Stable 1.7.3](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.3) uses xahaud `2026.12.7-release+4453` for the [Unified Hook Testing Pipeline](references/test-project.md).
 
 [What the skill does](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
@@ -86,7 +86,7 @@ Check `hook/build/first/evidence.json` for structure, guard and mock PASS and 16
 | Use Grok or a file-based agent | [Direct-file prompts](references/agent-mode.md) |
 | Create, review or debug a Hook | [Task examples](references/developer-guide.md#agent-discovery-and-invocation) |
 | Browse individual commands and examples | [Tool reference](references/developer-guide.md#bundled-tools) |
-| Check release evidence | [1.7.2 checks](VERIFICATION.md) and [1.7.0 archive report](release-report.json) |
+| Check release evidence | [1.7.3 checks](VERIFICATION.md) and [ZIP checksum and test report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.3/release-report-1.7.3.json) |
 | Contribute or compare agent outputs | [Linux CI and evaluation guide](references/continuous-integration.md) |
 
 ## License

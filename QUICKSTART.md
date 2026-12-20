@@ -6,6 +6,8 @@ To check downloads before you start, append --dry-run to the command below. For 
 
 Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 184 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
 
+**Upgrading from 1.7.2?** Run once with internet access to cache the new node. If you supply your own binary, follow the [offline upgrade instructions](references/isolated-ledger.md#upgrading-to-173).
+
 From the extracted skill folder, choose a project path that does not exist yet.
 
 ```sh
