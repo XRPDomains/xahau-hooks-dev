@@ -9,7 +9,7 @@ node --test --test-reporter=tap tests/*.mjs
 Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. On pull requests, the source job compares the merge result with its first parent. Changes to scripts/, assets/ (including toolchain), tests/, .github/workflows/, package-files.txt or .gitattributes enable the ledger job. Deletions and moves out of those paths count. A missing base fails the check. Documentation-only PRs and pushes to main run source only. Nightly at 03:23 UTC and on manual dispatch, both ledger and pin checks run.
 
 * The ledger job installs pinned tools through the normal shared-state starter and verifies two handlers, guard, local installation, the pinned node digest, accepted and reverted cases, final state, invariant checks and node shutdown. It retains only the named reports for 14 days. Review coverage and any missing paths separately.
-* The pin job checks the latest upstream stable release tag against the pinned date and build number. A newer or unrecognized tag produces a workflow warning. A failed API request fails the job. Neither changes the pin.
+* The pin job checks the latest upstream stable release tag against the pinned date and build number. A newer or unrecognized tag produces a workflow warning. The release lookup uses the read-only workflow token in this step only. Local checks work without a token. A failed API request fails the job. Neither changes the pin.
 
 To reproduce the ledger gate from the skill directory, choose fresh sibling directories.
 

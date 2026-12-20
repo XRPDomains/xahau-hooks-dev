@@ -15,8 +15,11 @@ export function compareRelease(tag,current=pin.version){
   return 'current';
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  const headers={'User-Agent':'xahau-hooks-dev-pin-check'};
+  const token=process.env.XAHAU_PIN_GITHUB_TOKEN;
+  if(token)headers.Authorization='Bearer '+token;
   const response=await fetch('https://api.github.com/repos/Xahau/xahaud/releases/latest',
-    {signal:AbortSignal.timeout(20000),headers:{'User-Agent':'xahau-hooks-dev-pin-check'}});
+    {signal:AbortSignal.timeout(20000),headers,redirect:'error'});
   if(!response.ok)throw new Error('Release lookup failed with HTTP '+response.status);
   const {tag_name:tag}=await response.json();
   if(typeof tag!=='string'||!tag)throw new Error('Missing release tag');
