@@ -153,6 +153,7 @@ scripts/check-explorer-abi.mjs
 scripts/check-ledger-run.mjs
 scripts/check-names-chain.mjs
 scripts/check-node-release.mjs
+scripts/compatibility-repair.mjs
 scripts/compiler-cache.mjs
 scripts/compiler-key.mjs
 scripts/contact-cases.mjs
@@ -220,6 +221,7 @@ tests/async.test.mjs
 tests/beginner-tools.test.mjs
 tests/build-hook.test.mjs
 tests/business-invariants.test.mjs
+tests/compatibility-repair.test.mjs
 tests/contact-project.test.mjs
 tests/coverage.test.mjs
 tests/diagnostics.test.mjs

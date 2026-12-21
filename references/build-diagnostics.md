@@ -2,6 +2,20 @@
 
 Read the per-entry evidence.json, the compiler log under artifact/ and the guard log under inspection.json or guard.json. The optional diagnostics array extracts locations and hints from known messages. Missing diagnostics do not change a failed status. Compiler paths such as /src/example.c are virtual. Match them to the selected source or header by filename and recorded digest.
 
+## Automatic Compatibility Repair
+
+Run `node scripts/test-project.mjs --project DIR --repair --agent-report`. Add `--ledger` for the disposable ledger or `--dry-run` to preview. Guard is required. Source-only and compile-only modes reject this option. Successful initial builds follow the ordinary pipeline.
+
+After a failed build the planner matches compiler locations to the selected C file and checks the source digest. It can insert a missing semicolon after a standalone guard or trace, correct a one-edit trace macro typo, or reuse an initialized integer with the same type for a narrow set of repeated declarations. Check units, scope and intended values manually. Recognized legacy Payment calls can use the SHA-256 pinned macro.h for affected entries only. Offline runs require a verified cache. A project macro.h is never replaced.
+
+The original build stays under build/. A single uncached retry uses repair/src and repair/build with the same manifest, policies and project tests. A single Hook without a policy gets the bundled local test policy on retry. Review repair.json for original diagnostics, line edits, source hashes and header provenance. Only the copy is exercised after retry. An optional ledger run uses the candidate WASM.
+
+- **REVIEW_REQUIRED** means no retry could safely proceed. Resolve unsupported imports, instruction limits, ambiguous code or missing inputs manually.
+- **FAILED_CANDIDATE** means a retry or later check failed or remained incomplete. Inspect repair-build.log and report.json.
+- **VERIFIED_CANDIDATE** means Guard and the requested pipeline passed on the copy. Review the changes and test business boundaries before adopting them. Re-run without --repair on your edited project. Generated expectations alone cannot establish business correctness.
+
+## Diagnostic guide
+
 | Symptom | Action | Verification |
 |---|---|---|
 | missing-semicolon | Inspect the statement and preceding macro invocation. | Rebuild the same entry and review the next compiler diagnostic. |

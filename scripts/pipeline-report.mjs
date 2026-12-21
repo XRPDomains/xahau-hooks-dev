@@ -51,6 +51,16 @@ export async function finishPipeline(
     }
   }
   finishRun(report, Math.round(performance.now() - started));
+  if (report.repair) {
+    const plan = report.repair;
+    if (plan.status === 'CANDIDATE')
+      plan.status = report.result === 'PASS' && report.guard === 'PASS' ? 'VERIFIED_CANDIDATE' : 'FAILED_CANDIDATE';
+    plan.pipelineResult = report.result;
+    writeJSON(dest('repair.json'), plan);
+    report.nextSteps.unshift(plan.status === 'VERIFIED_CANDIDATE'
+      ? 'Review the candidate edits and dependencies in repair.json. Project sources are unchanged.'
+      : 'Review repair.json and the failing stage. No verified repair was produced.');
+  }
   const compact = agentSummary(report, state.failed || state.partial ? 1 : 0);
   writeJSON(dest('report.json'), report);
   writeJSON(dest('agent-summary.json'), compact);

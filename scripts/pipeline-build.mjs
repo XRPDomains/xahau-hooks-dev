@@ -78,7 +78,7 @@ export async function buildHooks(
   const { explore, hasRegressions } = await import('./property-tests.mjs');
   const properties =
     !!options['--ledger'] || runs !== undefined || options['--seed'] !== undefined || hasRegressions(project);
-  const fallback = !batch && !configured && properties;
+  const fallback = !batch && !configured && (properties || report.repair?.status === 'CANDIDATE');
   const policy = fallback ? path.join(root, 'assets/local-test-policy.json') : projectPolicy;
   if (fallback) {
     report.artifactPolicy = 'LOCAL_TEST_DEFAULT';
@@ -95,6 +95,7 @@ export async function buildHooks(
         manifest,
         '--policies',
         local('hook/config/policies'),
+        ...(report.repair?.legacyHandlers.length ? ['--legacy-handlers', report.repair.legacyHandlers.join(',')] : []),
         ...(options['--inline-helpers'] ? ['--inline-helpers'] : []),
       ]
     : ['--source', single, ...(exists(policy) ? ['--policy', policy] : [])];

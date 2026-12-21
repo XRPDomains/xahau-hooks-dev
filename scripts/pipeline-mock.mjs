@@ -7,7 +7,7 @@ const option = (k, v) => (v ? [k, v] : []);
 export async function runMockTests(
   { options, state, project, local, dest, report, check, run, stage, limit, journal },
   { names, multi },
-  { modules, build, emitters, properties },
+  { modules, build, emitters, properties, repairedSource },
 ) {
   state.current = 'mock';
   const wasm = modules[0].wasm,
@@ -274,6 +274,7 @@ export async function runMockTests(
         });
       else {
         const common = [
+          ...option('--source', repairedSource),
           '--project',
           project,
           '--build',

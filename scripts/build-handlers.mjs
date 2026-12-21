@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {args,main,required,print,jsonFile,writeJSON} from './lib.mjs';
 import {hashFile,handlerNames,handlerInputs} from './handler-inputs.mjs';
+import {paymentHeader,needsPaymentHeader} from './payment-header.mjs';
 import {fingerprint} from './compiler-key.mjs';
 import {lintSource} from './source-lint.mjs';
 import {diagnoseBuild} from './build-diagnostics.mjs';
@@ -39,11 +40,13 @@ function inspect(wasm,dir,kind,flags){
   return report;
 }
 main(async()=>{
-  const a=args(process.argv.slice(2),['--source','--manifest','--policies','--out','--previous','--wsl','--guard'],
+  const a=args(process.argv.slice(2),['--source','--manifest','--policies','--legacy-handlers','--out','--previous','--wsl','--guard'],
     ['--plan','--compile-only','--inline-helpers','--help']);
   if(a['--help'])return print({usage:'node scripts/build-handlers.mjs --source hook/src --manifest hook/config/handlers.json --policies DIR --out NEW_DIR [--previous FILE] [--inline-helpers] [--plan | --compile-only | --wsl Ubuntu] [--guard FILE]'});
   const base=fs.realpathSync(required(a['--source'],'--source'));
   const names=handlerNames(jsonFile(required(a['--manifest'],'--manifest')));
+  const legacy=new Set(a['--legacy-handlers']?handlerNames(a['--legacy-handlers'].split(',')):[]);
+  for(const name of legacy)if(!names.includes(name))throw new Error('Unknown legacy handler '+name);
   const policies=path.resolve(required(a['--policies'],'--policies'));
   const out=path.resolve(required(a['--out'],'--out'));
   const old=previous(a['--previous']);
@@ -71,8 +74,16 @@ main(async()=>{
     let stage='inputs';
     try{
       const {files,inputs}=handlerInputs(base,name,sdk);
+      if(legacy.has(name)){
+        if(fs.existsSync(path.join(base,'macro.h'))||!needsPaymentHeader(files.get('handler.c').toString('utf8')))
+          throw new Error('Cannot substitute Payment header for '+name);
+        const {text,...identity}=await paymentHeader(true);
+        files.set('macro.h',Buffer.from(text));
+        row.compatibility=identity;
+        row.compiler=compiler+'-legacy-'+identity.sha256;
+      }
       row.inputs=inputs;
-      row.reason=reuseReason(prior,inputs,compiler);
+      row.reason=reuseReason(prior,inputs,row.compiler);
       const reuse=row.reason==='UNCHANGED';
       row.action=reuse?'REUSE':'COMPILE';
       try{
@@ -100,7 +111,7 @@ main(async()=>{
           // Each compiler gets a fresh virtual filesystem, including after a failed build.
           const result=spawnSync(process.execPath,[path.join(tools,'compile.mjs'),'--source',path.join(src,'handler.c'),
             '--out',artifact,...(inline?['--inline-helpers']:[])],{encoding:'utf8',windowsHide:true,timeout:180000,shell:false,
-              env:{...process.env,XAHAU_BATCH_KEY:compiler,...(process.env.XAHAU_PIPELINE_CACHE?{XAHAU_PIPELINE_CACHE:process.env.XAHAU_PIPELINE_CACHE+'/'+name}:{})}});
+              env:{...process.env,XAHAU_BATCH_KEY:row.compiler,...(process.env.XAHAU_PIPELINE_CACHE?{XAHAU_PIPELINE_CACHE:process.env.XAHAU_PIPELINE_CACHE+'/'+name}:{})}});
           if(result.error||result.status!==0)throw new Error(result.error?.message||result.stderr||'Compilation failed');
           row.sha256=jsonFile(path.join(artifact,'build.json')).sha256;
         }

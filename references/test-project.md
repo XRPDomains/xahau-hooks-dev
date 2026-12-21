@@ -1,5 +1,7 @@
 # Unified Hook Testing Pipeline
 
+For compiler failures add `--repair` to the same command. [Automatic Compatibility Repair](build-diagnostics.md#automatic-compatibility-repair) can retry once for a single Hook or an ordered handler manifest. If agent-summary.json contains a repair field, report the original failure and the candidate status separately. A passing candidate still needs review.
+
 See [agent options](agent-mode.md) for --dry-run, --source-only, --agent-report and the agent-summary.json schema.
 
 [Coverage and quality reports](test-coverage.md) are automatic after build. Add --coverage-budget 0 to disable extra mock probes, or --min-branch-coverage N for an explicit baseline threshold.

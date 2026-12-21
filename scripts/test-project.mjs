@@ -37,6 +37,7 @@ async function execute() {
       '--discover-network',
       '--ledger',
       '--offline',
+      '--repair',
       '--compile-only',
       '--inline-helpers',
       '--no-cache',
@@ -50,7 +51,7 @@ async function execute() {
   if (options['--help'])
     return print({
       usage:
-        'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary | --agent-report] [--dry-run] [--source-only] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
+        'node scripts/test-project.mjs [--project DIR] [--new TEMPLATE] [--out NEW_DIR] [--discover-network] [--ledger [--xahaud FILE]] [--offline] [--no-cache] [--summary | --agent-report] [--dry-run] [--source-only] [--repair] [--compile-only] [--wsl DISTRO] [--inline-helpers] [--target NAME] [--params key=hex] [--hook-params key=hex] [--coverage-budget N] [--min-branch-coverage PERCENT] [--seed UINT32] [--runs 0..64] [--payment DROPS] [--retry-params key=hex] [--max-cases N] [--depth N] [--budget N]',
       setup:
         'Installs missing pinned tools in the skill directory. Only --ledger starts a disposable local node, signs and submits to it.',
     });
@@ -62,6 +63,7 @@ async function execute() {
     );
     if (bad) throw new Error('Cannot combine --source-only with ' + bad);
   }
+  if (options['--repair'] && options['--compile-only']) throw new Error('--repair requires Guard');
   if (options['--ledger'] && options['--compile-only'])
     throw new Error('Ledger deployment requires guard. Remove --compile-only.');
   if (options['--xahaud'] && !options['--ledger']) throw new Error('Use --xahaud only with --ledger');
@@ -128,7 +130,14 @@ async function execute() {
     const layout = discoverSources(ctx);
     prepareCompiler(ctx);
     const guard = prepareGuard(ctx);
-    const built = await buildHooks(ctx, layout, guard);
+    let built;
+    try {
+      built = await buildHooks(ctx, layout, guard);
+    } catch (error) {
+      if (!options['--repair'] || ctx.state.current !== 'build') throw error;
+      const { repairBuild } = await import('./compatibility-repair.mjs');
+      built = await repairBuild(ctx, layout, guard, buildHooks, error);
+    }
     measured = built.modules;
 
     // Journal only mock executions. Release capture even if a stage throws.

@@ -16,8 +16,9 @@ export function verifyPaymentHeader(data){
     throw new Error('Legacy Payment header digest mismatch. Inspect '+cache);
   return {revision,sha256:digest,url,text:data.toString('utf8')};
 }
-export async function paymentHeader(){
+export async function paymentHeader(offline=false){
   if(fs.existsSync(cache))return verifyPaymentHeader(fs.readFileSync(cache));
+  if(offline)throw new Error('Missing cached legacy Payment header. Run once without --offline.');
   const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
   if(!response.ok)throw new Error('Cannot retrieve pinned macro.h: HTTP '+response.status);
   const data=Buffer.from(await response.arrayBuffer());

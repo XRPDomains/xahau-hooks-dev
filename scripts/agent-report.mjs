@@ -36,6 +36,7 @@ export function agentSummary(r,exit){
     cases:{passed:uncounted?null:(r.projectCases??0)-(r.failedProjectCases??0),
       failed:uncounted?null:r.failedProjectCases??0,generated:r.generatedCases??0,
       ledger:r.ledger?.cases??0},
+    ...(r.repair?{repair:{status:r.repair.status,appliedToProject:false,candidate:r.repair.candidate}}:{}),
     quality:r.coverage?.quality??'NOT_RUN',failedStage:failed?.name??null,
     nextAction:next,evidence:r.out??null,plan:r.plan??null,source:r.source??null};
 }
@@ -73,6 +74,7 @@ export function preview(root,project,a){
       need('Pinned guard sources for local build',['guard_checker','provenance.json'].every(f=>exists(path.join(root,'build/guard',f))));
       steps.push('Run guard');
     }
+    if(a['--repair'])steps.push('On recognized compiler errors retry once on a copy with Guard. '+(a['--offline']?'Use cached headers only.':'May fetch verified legacy macro.h.'));
     steps.push('Run applicable project and generated mock tests');
     if(ledger){
       need('Locked ledger client dependencies',ready('assets/examples/deploy'));
