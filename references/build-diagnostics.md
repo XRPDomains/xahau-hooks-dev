@@ -14,6 +14,17 @@ The original build stays under build/. A single uncached retry uses repair/src a
 - **FAILED_CANDIDATE** means a retry or later check failed or remained incomplete. Inspect repair-build.log and report.json.
 - **VERIFIED_CANDIDATE** means Guard and the requested pipeline passed on the copy. Review the changes and test business boundaries before adopting them. Re-run without --repair on your edited project. Generated expectations alone cannot establish business correctness.
 
+## Guard-aware repair
+
+The same `--repair` option can act on a real Guard rejection for a generated memcpy import or a reported count above the instruction limit. It never increases a checker limit or grants an import. The project policy still applies. If the sole policy rejection is env.memcpy, inspection also collects Guard evidence. Other policy errors need separate review.
+
+- **fixed-byte-copy** expands one simple forward loop of 2–64 bytes between local byte arrays of sufficient declared size. A volatile destination prevents the compiler from synthesizing another memcpy. Check the returned bytes and any state writes.
+- **bounded-vl-output** handles a specific MintURIToken serializer with a 256-byte state prefix and fixed appends. It reads directly into the transaction buffer, computes the suffix size, uses one or two length bytes for both fees and emission, and rejects a URI over 256 bytes. This changes invalid and long-input handling. Test configuration and payment separately at lengths 192, 193, 256 and 257. Check the number, contents and ownership of emitted tokens.
+
+The recognizer matches a narrow C layout. Different syntax, dynamic lengths, aliases or custom serializers may need manual work. A candidate is a proposal, not a proof of equivalence. Check each entry's originalCounts when available and guardRepair.verifiedCounts, wasmSha256 and review in repair.json. The checker may reject an import before reporting an original count.
+
+For emitting projects supply a reviewed protocol/policy.json covering the APIs actually used, and tests/async-input.json or a replay suite with the required setup. A payment before configuration can roll back without creating any children. Do not schedule settlement of a nonexistent child. The bundled local policy does not cover every emitter.
+
 ## Diagnostic guide
 
 | Symptom | Action | Verification |

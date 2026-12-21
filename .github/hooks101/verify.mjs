@@ -41,7 +41,20 @@ const children=ledger.rows.flatMap(r=>[...(r.children??[]),...(r.mints??[])]);
 assert.equal(children.length,13);
 assert.equal(new Set(children.map(c=>c.hash)).size,13);
 assert.ok(children.every(c=>c.result==='tesSUCCESS'));
-const summary={revision:fs.readFileSync(path.join(dir,'revision.txt'),'utf8').trim(),
+const candidates=read('automatic.json'),guardLedger=read('guard-ledger.json');
+const combined=original.items.map(item=>item.guard==='PASS'?item:candidates.find(c=>c.source===item.source));
+assert.equal(new Set(combined.map(r=>r.source)).size,110);
+assert.ok(combined.every(r=>r.build==='PASS'&&r.guard==='PASS'));
+assert.equal(read('automatic/batch.json').checkerHash,original.checkerHash);
+assert.equal(guardLedger.passed,2);
+assert.equal(guardLedger.node,'STOPPED');
+assert.equal(read('guard-cases.json').length,8);
+const mints=guardLedger.rows.flatMap(r=>r.mints);
+assert.equal(mints.length,6);
+assert.ok(mints.every(m=>m.result==='tesSUCCESS'));
+const summary={automatic:{unchanged:110-candidates.length,repaired:candidates.length,guarded:combined.length,
+  guardProjects:read('guard-projects.json'),guardCases:8,guardLedger:guardLedger.passed,settledMints:mints.length},
+  revision:fs.readFileSync(path.join(dir,'revision.txt'),'utf8').trim(),
   node:ledger.version,extraFeatures:ledger.extraFeatures,checker:adapted.checkerHash,
   original:counts(original),legacyPayment:counts(legacy),adapted:counts(adapted),
   patched:rows.filter(r=>r.patched).length,mockLoaded:probes.loaded,

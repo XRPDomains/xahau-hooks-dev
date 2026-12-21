@@ -166,6 +166,7 @@ scripts/explorer-abi-lib.mjs
 scripts/export-explorer-abi.mjs
 scripts/generate-chain.mjs
 scripts/generate-client.mjs
+scripts/guard-repair.mjs
 scripts/guard.mjs
 scripts/handler-inputs.mjs
 scripts/hookon-lib.mjs

@@ -9,13 +9,20 @@ import {maskFor,typeIds} from '../../scripts/hookon-lib.mjs';
 import {decodeAccount,encodeAccount} from '../../scripts/account-codec.mjs';
 const {Client,Wallet,encode}=createRequire(new URL('../../assets/examples/deploy/package.json',import.meta.url))('xahau');
 const dir=path.resolve(process.argv[2]);
-const batch=JSON.parse(fs.readFileSync(path.join(dir,'complete/batch.json')));
-assert.equal(batch.guarded,110);
+const repaired=process.argv[3]==='--guard-repairs';
+const folder=repaired?'automatic':'complete';
+const batch=JSON.parse(fs.readFileSync(path.join(dir,folder,'batch.json')));
+assert.equal(batch.guarded,repaired?20:110);
+if(repaired){
+  const plans=JSON.parse(fs.readFileSync(path.join(dir,'automatic.json')));
+  batch.items=batch.items.filter(item=>plans.some(p=>p.guardRepair&&p.wasm===item.sha256&&p.source===item.source));
+  assert.equal(batch.items.length,2);
+}
 const sha=(bytes,alg='sha256')=>crypto.createHash(alg).update(bytes).digest('hex');
 const account=w=>decodeAccount(w.classicAddress).toString('hex');
 const hex=s=>Buffer.from(s).toString('hex');
 const report={scope:'LOCAL_STANDALONE',pin:pin.version,rows:[]};
-const save=()=>fs.writeFileSync(path.join(dir,'ledger.json'),JSON.stringify(report,null,2)+'\n');
+const save=()=>fs.writeFileSync(path.join(dir,repaired?'guard-ledger.json':'ledger.json'),JSON.stringify(report,null,2)+'\n');
 const funded=new Set();
 
 async function submit(client,wallet,tx){
@@ -35,7 +42,7 @@ async function submit(client,wallet,tx){
 }
 
 async function exercise(client,root,peer,item,row){
-  const wasm=fs.readFileSync(path.join(dir,'complete',item.id,'artifact/hook.cleaned.wasm'));
+  const wasm=fs.readFileSync(path.join(dir,folder,item.id,'artifact/hook.cleaned.wasm'));
   assert.equal(item.guard,'PASS');
   assert.equal(sha(wasm),item.sha256);
   const owner=Wallet.generate(),outgoing=item.source.includes('_Outgoing_');
@@ -161,6 +168,6 @@ try{
   report.extraFeatures=['Remit'];
   await withStandalone(await nodeBinary(null,false),null,report,run,false,{remit:true});
   report.passed=report.rows.filter(r=>r.result==='PASS').length;
-  assert.equal(report.passed,110);
+  assert.equal(report.passed,repaired?2:110);
   assert.equal(report.node,'STOPPED');
 }finally{save();}

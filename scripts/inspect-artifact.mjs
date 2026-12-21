@@ -32,7 +32,14 @@ main(() => {
       for (const x of requiredValues) if (!actual.includes(x)) failures.push(`Missing ${label}: ${x}`);
     }
     report.structure = failures.length ? 'FAIL' : 'PASS'; report.failures = failures;
-    if (failures.length) { print(report,a['--out']); process.exitCode = 1; return; }
+    if (failures.length) {
+      process.exitCode = 1;
+      // Keep the policy rejection. Collect independent Guard evidence for a generated copy.
+      if (!a['--guard'] || failures.length !== 1 || failures[0] !== 'Unexpected import: env.memcpy:function') {
+        print(report,a['--out']);
+        return;
+      }
+    }
   }
   if (a['--guard']) {
     const command=a['--wsl']?'wsl':a['--guard'];

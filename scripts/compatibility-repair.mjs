@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {guardProposal} from './guard-repair.mjs';
 import {digest} from './handler-inputs.mjs';
 import {jsonFile} from './lib.mjs';
 import {needsPaymentHeader,paymentHeader} from './payment-header.mjs';
@@ -51,6 +52,8 @@ function edit(lines,d){
 }
 
 export function propose(text,entry,diagnostics){
+  if(diagnostics.some(d=>d.stage==='guard'))
+    return guardProposal(text,diagnostics)??{text,legacy:false,edits:[]};
   const lines=text.split('\n'),edits=[];
   let legacy=false;
   for(const d of diagnostics){
@@ -101,8 +104,20 @@ export async function repairBuild(ctx,layout,guard,build,originalError){
     const metadata=dest('build',batch?name:'','artifact','build.json');
     if(!row||!fs.existsSync(metadata)||jsonFile(metadata).inputs?.[entry]!==record.sourceSha256)
       throw new Error('Cannot match source to initial build: '+name);
-    if(row.guard==='FAIL'||row.structure==='FAIL'||(row.build!=='PASS'&&!proposed.legacy&&!proposed.edits.length))
-      blocked=true;
+    if(proposed.guardRepair){
+      record.guardRepair=proposed.guardRepair;
+      record.originalCounts=row.instructionCounts;
+      report.warnings.push(name+': '+record.guardRepair.review);
+    }
+    // The same rejected import can also fail policy. Retry only that policy failure.
+    let policyBlocked=row.structure==='FAIL';
+    if(policyBlocked&&proposed.guardRepair?.trigger==='unsupported-import'){
+      const inspection=dest('build',batch?name:'',batch?'policy.json':'inspection.json');
+      const failures=fs.existsSync(inspection)?jsonFile(inspection).failures:null;
+      policyBlocked=failures?.length!==1||failures[0]!=='Unexpected import: env.memcpy:function';
+    }
+    if(policyBlocked||(row.guard==='FAIL'&&!proposed.guardRepair)||
+      (row.build!=='PASS'&&!proposed.legacy&&!proposed.edits.length))blocked=true;
     if(proposed.legacy)plan.legacyHandlers.push(name);
     record.candidateSha256=digest(proposed.text);
     candidates.set(name,proposed.text);
@@ -132,5 +147,11 @@ export async function repairBuild(ctx,layout,guard,build,originalError){
     run:(_label,script,args)=>ctx.run('repair-build',script,args)};
   const result=await build(retry,candidate,guard);
   if(report.guard!=='PASS')throw new Error('Repair requires a successful Guard check');
+  const proof=jsonFile(retry.dest('build',batch?'handlers.json':'evidence.json'));
+  for(const entry of plan.entries.filter(e=>e.guardRepair)){
+    const checked=batch?proof.items.find(r=>r.name===entry.name):proof;
+    entry.guardRepair.verifiedCounts=checked.instructionCounts;
+    entry.guardRepair.wasmSha256=checked.sha256;
+  }
   return {...result,repairedSource:src};
 }

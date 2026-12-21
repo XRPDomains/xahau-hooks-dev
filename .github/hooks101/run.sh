@@ -25,6 +25,9 @@ baseline() {
 baseline default
 baseline raw --legacy-payment
 node "$scripts/automatic.mjs" "$out"
+node "$scripts/guard-projects.mjs" "$out"
+node "$scripts/cases.mjs" "$out" --guard-repairs
+node "$scripts/ledger.mjs" "$out" --guard-repairs
 node scripts/build-hooks.mjs --source "$out/adapted" --all --legacy-payment --out "$out/complete"
 node scripts/check-corpus.mjs --batch "$out/complete/batch.json" --out "$out/checks.json"
 node "$scripts/cases.mjs" "$out"

@@ -18,7 +18,7 @@ node scripts/test-project.mjs --new shared-state --project ../my-first-hook --le
 
 Add `--dry-run` to preview setup, downloads and evidence paths without creating the project. Replace `--summary` with `--agent-report` for compact JSON.
 
-**Preparing 1.7.5** · For a project that fails to compile, try `node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report` from this checkout. [Automatic Compatibility Repair](references/build-diagnostics.md#automatic-compatibility-repair) tests a separate candidate and leaves your files unchanged. Review repair.json before adopting any edit.
+**Preparing 1.7.5** · For a project that fails to compile, try `node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report` from this checkout. [Automatic Compatibility Repair](references/build-diagnostics.md#automatic-compatibility-repair) tests a separate candidate and leaves your files unchanged. [Guard-aware repair](references/build-diagnostics.md#guard-aware-repair) also recognizes bounded byte copies and a state-backed Remit URI pattern. Review repair.json before adopting any edit.
 
 ## Deploy and test on a disposable ledger
 

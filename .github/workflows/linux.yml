@@ -47,7 +47,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             corpus=true
           elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            git diff --quiet --no-renames HEAD^1 HEAD -- .github/hooks101/ scripts/compatibility-repair.mjs scripts/build-diagnostics.mjs scripts/payment-header.mjs scripts/build-hooks.mjs scripts/check-corpus.mjs scripts/standalone.* || {
+            git diff --quiet --no-renames HEAD^1 HEAD -- .github/hooks101/ scripts/compatibility-repair.mjs scripts/guard-repair.mjs scripts/build-diagnostics.mjs scripts/payment-header.mjs scripts/build-hooks.mjs scripts/check-corpus.mjs scripts/standalone.* || {
               status=$?
               if [[ "$status" != 1 ]]; then exit "$status"; fi
               corpus=true

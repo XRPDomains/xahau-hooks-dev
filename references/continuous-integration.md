@@ -22,7 +22,7 @@ The second command checks the Linux run on the same Linux host. WSL results must
 
 Manual dispatch runs the installed suite with fresh standalone receipts and checks shutdown recovery. It builds a two-emitter batch, installs the pinned explorer decoder and builds the public ten-handler example at a fixed revision. The fixture script lives in `.github/prepare-fixtures.sh` in the repository checkout. It requires GitHub and npm access. It keeps the integration inputs outside the skill archive. A missing fixture or any skipped test fails this job. Review regression.tap separately from the dependency-free source suite, which still permits skips.
 
-The separate [110-example check](batch-build.md#run-the-110-example-compatibility-check) runs on manual dispatch and on PRs changing the corpus fixtures, batch builder, corpus checker or standalone runner. Its job uses an independent Ubuntu runner and uploads comparison and execution reports for 14 days.
+The separate [110-example check](batch-build.md#run-the-110-example-compatibility-check) runs on manual dispatch and on PRs changing the corpus fixtures, compatibility or Guard repair rules, batch builder, corpus checker or standalone runner. The automatic comparison combines unchanged passing entries with freshly checked candidates. The two Guard repairs also run through test-project, eight mock boundary checks and a separate standalone ledger. See automatic.json, guard-projects.json, guard-cases.json and guard-ledger.json. The full reviewed 110-entry ledger run remains a separate baseline. Its job uses an independent Ubuntu runner and uploads comparison and execution reports for 14 days.
 
 ## Review the node pin
 

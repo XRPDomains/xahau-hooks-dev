@@ -5,7 +5,9 @@ import {createHash} from 'node:crypto';
 import {createMockRuntime} from '../../assets/toolchain/mock-runtime.mjs';
 
 const dir=path.resolve(process.argv[2]);
-const {items}=JSON.parse(fs.readFileSync(path.join(dir,'complete/batch.json')));
+const repaired=process.argv[3]==='--guard-repairs';
+const folder=repaired?'automatic':'complete';
+const {items}=JSON.parse(fs.readFileSync(path.join(dir,folder,'batch.json')));
 const hex=text=>Buffer.from(text).toString('hex');
 const u64=n=>BigInt(n).toString(16).padStart(16,'0');
 const account='11'.repeat(20),sender='22'.repeat(20);
@@ -17,7 +19,7 @@ const tests=[];
 async function check(file,name,fixture,expected,initial={},verify=()=>{}){
   const row=items.find(i=>i.source.endsWith('/'+file+'.c'));
   assert.equal(row.guard,'PASS');
-  const bytes=fs.readFileSync(path.join(dir,'complete',row.id,'artifact/hook.cleaned.wasm'));
+  const bytes=fs.readFileSync(path.join(dir,folder,row.id,'artifact/hook.cleaned.wasm'));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256);
   const initialState=Object.fromEntries(Object.entries(initial).map(([k,v])=>[key(k),v]));
   const runtime=await createMockRuntime(bytes,{initialState,timeoutMs:5000});
@@ -32,6 +34,7 @@ async function check(file,name,fixture,expected,initial={},verify=()=>{}){
     tests.push({file,name,expected});
   }finally{await runtime.close();}
 }
+if(!repaired){
 for(const admin of [sender,'33'.repeat(20)]){
   await check('install_parameter_admin','caller '+(admin===sender?'authorized':'unauthorized'),
     {type:99,hookAccount:account,fields:{524289:sender},hookParameters:[{name:hex('A_ACC'),value:admin}]},
@@ -60,6 +63,7 @@ await check('invoke_multi_iou_emit','two issued payments',{...payment(2000000),c
 });
 await check('invoke_multi_iou_emit','serialization failure',
   {...payment(2000000),children,faults:{float_sto:{code:-4}}},'rollback',state);
+}
 for(const count of [1,5]){
   const file=count===1?'invoke_uri_remit':'invoke_multi_uri_remit';
   for(const length of [192,193,256,257]){
@@ -77,5 +81,5 @@ for(const count of [1,5]){
       });
   }
 }
-fs.writeFileSync(path.join(dir,'cases.json'),JSON.stringify(tests,null,2)+'\n');
+fs.writeFileSync(path.join(dir,repaired?'guard-cases.json':'cases.json'),JSON.stringify(tests,null,2)+'\n');
 console.log('Compatibility scenarios passed',tests.length);

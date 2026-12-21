@@ -31,6 +31,50 @@ test('no edits for header errors, control flow, unknown calls, different types, 
   assert.equal(propose('PREPARE_PAYMENT_SIMPLE_SIZE','bid.c',[diagnostic('legacy-payment',1,1)]).legacy,true);
   assert.equal(propose('// PREPARE_PAYMENT_SIMPLE_SIZE','bid.c',[diagnostic('legacy-payment',1,4)]).legacy,false);
 });
+const copyHook=`#include "hookapi.h"
+int64_t hook(uint32_t reserved){
+    _g(1,1);
+    uint8_t owner[20];
+    uint8_t recipient[20];
+    hook_account(SBUF(owner));
+    for (int k = 0; GUARD(60000), k < 20; ++k) {
+        recipient[k] = owner[k];
+    }
+    return accept(SBUF(recipient),0);
+}
+`;
+test('Guard only expands a bounded simple copy on a matching failure',()=>{
+  const failure={stage:'guard',code:'unsupported-import',message:'unsupported memcpy'};
+  const plan=(text,d=failure)=>propose(text,'example.c',[d]);
+  assert.equal(plan(copyHook).guardRepair.bytes,20);
+  for(const text of [copyHook.replace('recipient[20]','recipient[19]'),copyHook.replace('k < 20','k < n'),
+    copyHook.replace('owner[k]','owner[k+1]'),copyHook.replace('60000','10'),
+    copyHook.replace('recipient[k]','log(); recipient[k]')])assert.equal(plan(text).edits.length,0);
+  for(const d of [{...failure,message:'memmove'},{...failure,stage:'compile'},
+    {stage:'guard',code:'instruction-budget',observed:10,limit:65535}])assert.equal(plan(copyHook,d).edits.length,0);
+});
+test('a non-emitting project preserves its account bytes after Guard repair',{skip},async t=>{
+  const {project,run}=setup(t);
+  fs.writeFileSync(path.join(project,'hook.c'),copyHook);
+  const r=run();
+  assert.equal(r.status,0,r.stderr);
+  const report=JSON.parse(r.stdout);
+  assert.equal(report.repair.status,'VERIFIED_CANDIDATE');
+  const [entry]=JSON.parse(fs.readFileSync(path.join(report.evidence,'repair.json'))).entries;
+  assert.equal(entry.guardRepair.rule,'fixed-byte-copy');
+  assert.ok(entry.originalCounts[0]>65535&&entry.guardRepair.verifiedCounts[0]<65535);
+  const {createMockRuntime}=await import('../assets/toolchain/mock-runtime.mjs');
+  const runWasm=async folder=>{
+    const runtime=await createMockRuntime(fs.readFileSync(path.join(report.evidence,folder,'artifact/hook.cleaned.wasm')));
+    try{
+      const result=await runtime.run({type:99,hookAccount:'41'.repeat(20)});
+      assert.equal(result.outcome,'accept');
+      assert.equal(result.message,'A'.repeat(20));
+      return result.state;
+    }finally{await runtime.close();}
+  };
+  assert.deepEqual(await runWasm('build'),await runWasm('repair/build'));
+});
 function setup(t){
   const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'repair project '));
   t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
