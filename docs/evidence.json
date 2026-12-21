@@ -1,11 +1,11 @@
 {
-  "version": "1.7.5",
-  "commit": "6f9a12eba7cf4e67cddc7ef036651d9c000e3828",
+  "version": "1.7.6",
+  "commit": "aba3d22ebb690747907ce825cf972058f47ccd72",
   "host": "Ubuntu x86_64 under WSL, Node 22.16.0",
   "trials": [
     {
       "name": "cold",
-      "seconds": 70.218,
+      "seconds": 87.466,
       "cacheHits": 0,
       "ledger": {
         "cases": 27,
@@ -21,7 +21,7 @@
     },
     {
       "name": "offline",
-      "seconds": 24.016,
+      "seconds": 24.453,
       "cacheHits": 2,
       "ledger": {
         "cases": 27,
@@ -37,7 +37,7 @@
     },
     {
       "name": "discovery",
-      "seconds": 16.113,
+      "seconds": 15.22,
       "cacheHits": 0,
       "ledger": {
         "cases": 4,
@@ -53,18 +53,18 @@
     }
   ],
   "githubActions": {
-    "url": "https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50741898684",
+    "url": "https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50753869058",
     "source": {
-      "tests": 188,
-      "pass": 128,
+      "tests": 191,
+      "pass": 131,
       "fail": 0,
       "cancelled": 0,
       "skipped": 60,
       "todo": 0
     },
     "installed": {
-      "tests": 202,
-      "pass": 202,
+      "tests": 205,
+      "pass": 205,
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
