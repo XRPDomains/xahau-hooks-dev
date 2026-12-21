@@ -61,13 +61,15 @@ main(()=>{
     const project=path.join(out,'first hook');
     run(root,'scripts/init-project.mjs','--template','shared-state','--out',project,'--name','first-hook');
     const files=fs.readFileSync(path.join(root,'package-files.txt'),'utf8').trim().split(/\r?\n/);
-    for(const [agent,folder] of [['codex','.agents'],['claude','.claude'],['cursor','.cursor']]){
-      const installed=run(root,'scripts/install-skill.mjs','--agent',agent,'--project',project);
-      const base=path.join(project,folder,'skills','xahau-hooks-dev');
+    for(const [agent,folder] of [['codex','.agents'],['claude','.claude'],['cursor','.cursor'],['antigravity','.agents']]){
+      const workspace=agent==='antigravity'?path.join(out,'second workspace'):project;
+      if(workspace!==project)fs.mkdirSync(workspace);
+      const installed=run(root,'scripts/install-skill.mjs','--agent',agent,'--project',workspace);
+      const base=path.join(workspace,folder,'skills','xahau-hooks-dev');
       assert.equal(installed.files,files.length);
       assert.deepEqual(verifyRelease(base),report.manifest);
       for(const f of files)assert.ok(fs.readFileSync(path.join(root,f)).equals(fs.readFileSync(path.join(base,f))),f);
-      run(project,path.join(base,'scripts/test-project.mjs'),'--help');
+      run(workspace,path.join(base,'scripts/test-project.mjs'),'--help');
       report.installs.push(agent);
     }
     for(const name of ['cold','offline','discovery']){

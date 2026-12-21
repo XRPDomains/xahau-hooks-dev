@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small examples · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#host-helper-test">Host helper test</a><a href="#owner-setting-protocol">Owner setting protocol</a></details><article><h1 id="small-examples">Small examples</h1>
+<p>These are original teaching sources, not a production application. The <a href="toolchain-setup.html">optional reference toolchain</a> can now build them; still verify headers and checker versions against the target network. Do not add made-up API declarations to silence incompatible headers.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Verification boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>minimal.c</code></td>
+<td>Entry guard and terminal accept</td>
+<td>npm production build and guard-check passed; no live deployment evidence</td>
+</tr>
+<tr>
+<td><code>owner-setting.c</code></td>
+<td>Self-authorized Invoke, exact binary parameter, checked state write</td>
+<td>npm production build and guard-check passed; runtime/node integration remains required</td>
+</tr>
+<tr>
+<td><code>safe-bytes.h</code></td>
+<td>Bounded hex/decimal parsing, BE encoding</td>
+<td>Portable host tests; guard adapter/budgets must be integrated for production</td>
+</tr>
+<tr>
+<td><code>safe-bytes.test.c</code></td>
+<td>Independent boundaries, malformed input and sentinel checks</td>
+<td>Host-native execution when a C compiler is available</td>
+</tr>
+<tr>
+<td><code>uritoken-issuer.c</code></td>
+<td>Issuer-originating mint URI and flag policy</td>
+<td>npm build/production guard-check; mocked host policy tests; live install/mint NOT_RUN</td>
+</tr>
+<tr>
+<td><code>issued-token-issuer.c</code></td>
+<td>Outgoing TST asset identity and per-Payment XFL limit</td>
+<td>npm build/production guard-check; mocked host policy tests; live issuance/transfer NOT_RUN</td>
+</tr>
+<tr>
+<td><code>contact-book.c</code></td>
+<td>Owner-only contact records matching the interface schema</td>
+<td>Production build/guard-check; shared WASM mock with generated codec readback</td>
+</tr>
+<tr>
+<td><code>auto-forward.c</code></td>
+<td>5% native Payment emission, correlated callback and bounded retry</td>
+<td>Production build/guard-check; standalone node success, child failure and owner recovery; native expiry/write fault NOT_RUN</td>
+</tr>
+<tr>
+<td><code>variable-state.h</code>, <code>variable-state.mjs</code>, <code>variable-state.test.c</code></td>
+<td>Variable-length byte codec and key derivation</td>
+<td>Native/JS fixture tests; not a guarded production Hook helper</td>
+</tr>
+</tbody></table></div>
+<p>See <a href="quickstart.html">quickstart</a> for the complete testnet reference path and <a href="assets-examples-deploy-readme.html">optional transaction examples</a> for its deliberate restrictions.</p>
+<p>For issuer examples, use the <a href="issuer-examples.html">URIToken and issued-currency walkthrough</a>. It includes unsigned codec-checked plans, negative cases, owner/trust-line readback and saved-evidence assertions. These do not implement emitted mint/issuance workflows or extend the beginner signers to asset transactions.</p>
+<h2 id="host-helper-test">Host helper test</h2>
+<pre><code class="language-sh">clang -std=c11 -Wall -Wextra -Werror -pedantic safe-bytes.test.c -o safe-bytes-test
+./safe-bytes-test
+</code></pre>
+<p>Optionally add <code>-fsanitize=address,undefined</code> if supported. The test defines a no-op guard adapter; it does not prove production guard placement/budgets. <code>XH_GUARD</code> must invoke the target <code>_g</code> with analyzed cumulative bounds in a real hook. This header deliberately refuses compilation unless the adapter is defined. Helpers are non-recursive and bounded; production inlining/exports remain a compiler/validator concern.</p>
+<h2 id="owner-setting-protocol">Owner setting protocol</h2>
+<p>Trigger: Invoke from the hook account itself. Unrelated transaction types pass. Unauthorized Invokes roll back. Parameter name is UTF-8 <code>setting</code> (hex <code>73657474696E67</code>); value must be exactly eight BE bytes. State key is 31 zero bytes followed by <code>01</code>. State value is version byte <code>01</code> followed by those eight bytes. Read it using the project&#39;s actual namespace and decode using <code>../state-layout.example.json</code>.</p>
+<p>For example, the value 42 has parameter hex <code>000000000000002A</code> and resulting state hex <code>01000000000000002A</code>. Repeated writes overwrite the same setting. Missing/short/oversized parameters, wrong sender, state write failure and non-Invoke routing require runtime tests before deployment.</p>
+<p>The owner is defined as the hook account in this example, not as a reusable admin model. It does not change ledger asset rights. Input normalization, arbitrary profile records, transaction fees, full memo parsing and emission are intentionally outside this minimal protocol.</p>
+<p>For schema/fixture commands use <a href="offline-framework.html">offline framework</a>. For emission, follow <a href="emit.html">the runtime-specific workflow</a> and <a href="auto-forward.html">the pinned auto-forward example</a>; its native evidence applies to the recorded standalone runtime only.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

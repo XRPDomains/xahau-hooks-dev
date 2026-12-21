@@ -17,6 +17,17 @@ function project(t) {
   return dir;
 }
 
+test('Antigravity and Codex share one project installation', t=>{
+  const cwd=project(t);
+  const first=run(cwd,install,'--project','.', '--agent','antigravity');
+  assert.equal(first.status,0,first.stderr);
+  const file=path.join(cwd,'.agents/skills/xahau-hooks-dev/SKILL.md');
+  assert.equal(fs.readFileSync(file,'utf8'),fs.readFileSync(path.join(root,'SKILL.md'),'utf8'));
+  fs.writeFileSync(file,'local edits');
+  assert.equal(run(cwd,install,'--project','.', '--agent','codex').status,1);
+  assert.equal(fs.readFileSync(file,'utf8'),'local edits');
+});
+
 test('project installs run independently and preserve edits', t=>{
   const cwd = project(t);
   for (const [agent,folder] of [['codex','.agents'],['claude','.claude'],['cursor','.cursor']]) {

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline WASM tests, interface codecs and guard diagnostics · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#a-complete-small-example">A complete small example</a><a href="#mock-fixture-contract">Mock fixture contract</a><a href="#package-specific-interface-schema-v1">Package-specific interface schema v1</a><a href="#guard-diagnostics">Guard diagnostics</a></details><article><h1 id="offline-wasm-tests-interface-codecs-and-guard-diagnostics">Offline WASM tests, interface codecs and guard diagnostics</h1>
+<p>These tools complement the production compiler/checker and ledger tests. They do not replace a node, infer an arbitrary C protocol, or implement a wallet/RPC SDK. Node 20+ is sufficient for the mock and generator; compiling C still requires the <a href="toolchain-setup.html">optional toolchain</a>.</p>
+<h2 id="a-complete-small-example">A complete small example</h2>
+<p>Run from the skill root. All output paths must be new:</p>
+<pre><code class="language-sh">node assets/toolchain/compile.mjs --source assets/examples/contact-book.c --out build/contact
+node scripts/mock-hook.mjs --wasm build/contact/hook.cleaned.wasm --cases assets/contact-book.mock.json --out build/contact/mock.json
+node scripts/generate-client.mjs --schema assets/contact-book.interface.json --out build/contact/client.mjs
+node scripts/profile-guards.mjs --source assets/examples/contact-book.c --mock build/contact/mock.json --wasm build/contact/hook.cleaned.wasm --policy assets/contact-book-artifact-policy.json --guard build/guard/guard_checker --wsl Ubuntu --out build/contact/profile.json
+</code></pre>
+<p>Omit <code>--wsl Ubuntu</code> when invoking a native checker on Linux/macOS. The CLI records original/probe hashes, initialization/run time, cases, outcomes, state, emitted fixture blobs, guards and API call counts. Worker startup is included in <code>initMs</code>; no universal sub-100ms performance claim is made. Tests are sequential within a runtime so accepted state carries forward; rollback/trap discards the current overlay.</p>
+<p>The contact Hook accepts owner self-Invoke only. <code>op=01</code>, <code>name</code> is 1..28 non-NUL bytes, <code>addr</code> is exactly 20 AccountID bytes. Key is ASCII <code>CTCT</code> + name + right zero padding to 32 bytes. State is <code>01</code> + AccountID. The generated client validates UTF-8; C treats name bytes as opaque, so externally submitted non-UTF-8 bytes remain possible. This example has no Unicode normalization or uniqueness policy beyond exact bytes.</p>
+<h2 id="mock-fixture-contract">Mock fixture contract</h2>
+<p>Use <code>{ &quot;initialState&quot;: { &quot;HEX32_KEY&quot;: &quot;HEX_VALUE&quot; }, &quot;cases&quot;: [...] }</code>. Each case has <code>name</code>, <code>fixture</code>, and optional <code>expect</code> containing exact top-level result values. See <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/contact-book.mock.json">the runnable fixture</a>. Expectations use lowercase hex for state and 16 lowercase hex digits for return codes. Each case needs a nonempty expect object. Missing assertions and traps fail the CLI.</p>
+<p>Fixture fields:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>hookAccount</code>, <code>txId</code></td>
+<td>Hex20, hex32; missing reads report not-found</td>
+</tr>
+<tr>
+<td><code>type</code>, <code>generation</code>, <code>ledgerIndex</code></td>
+<td>Fixture transaction type (default Invoke=99), generation (default 0), ledger sequence</td>
+</tr>
+<tr>
+<td><code>fields</code></td>
+<td>Numeric SField ID -&gt; serialized hex, e.g. <code>524289</code> Account, <code>524291</code> Destination, <code>393217</code> Amount</td>
+</tr>
+<tr>
+<td><code>parameters</code>, <code>hookParameters</code></td>
+<td>Arrays of <code>{name: HEX, value: HEX}</code> for transaction/install parameters</td>
+</tr>
+<tr>
+<td><code>entry</code>, <code>argument</code></td>
+<td><code>hook</code> (default) or <code>cbak</code>, uint32 argument; callback reason is explicit fixture data</td>
+</tr>
+<tr>
+<td><code>metadata</code></td>
+<td>SField -&gt; hex for <code>meta_slot</code>/<code>slot_subfield</code>; TransactionResult is <code>1048579</code></td>
+</tr>
+<tr>
+<td><code>preparedHex</code>, <code>emittedId</code></td>
+<td>Required explicit prepare/emit adapter outputs; no native serialization, fee or emission acceptance is simulated</td>
+</tr>
+<tr>
+<td><code>accountFlags</code></td>
+<td>AccountID hex20 mapped to unsigned 32-bit flags. Only KEYLET_ACCOUNT, explicit numbered slots and sfFlags are modeled.</td>
+</tr>
+<tr>
+<td><code>children</code></td>
+<td>One object per emit attempt with hex32 id, detailsHex (116 bytes, or 138 with callback), feeDrops decimal string, optional expectedHex or negative error. These are fixture values.</td>
+</tr>
+<tr>
+<td><code>fix20261005</code></td>
+<td>Default true for the pinned XFL probe. Set false to use the older exponent error code.</td>
+</tr>
+<tr>
+<td><code>faults</code></td>
+<td>API -&gt; <code>{at: 1, code: -4}</code>; fail a selected call. Terminal/guard injection is refused</td>
+</tr>
+</tbody></table></div>
+<p>Supported APIs are enumerated in <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/toolchain/mock-worker.mjs">mock-worker.mjs</a>. Unknown imports fail initialization. Byte copies enforce bounds; memory is capped (default 64 pages), state is isolated and capped at 256 bytes/value, guards are counted, and execution timeout terminates the worker including infinite WASM loops. State uses one local namespace; foreign state, chains, grants, ledger reserves, fee calculation, signatures and consensus are unsupported. The XFL subset includes float_set, float_int and float_sto for issued sfAmount with a 3- or 20-byte currency and a 20-byte issuer. Native and headerless serialization are outside this adapter. The <a href="batch-build.html">corpus probes</a> exercise explicit Remit and AccountRoot fixtures. Weak invocation is explicitly refused. Calling <code>cbak</code> checks its C branches with an accept/rollback overlay; it <strong>does not establish native weak callback semantics</strong>.</p>
+<p>Successful <code>_g</code> calls return integer 1, matching the pinned node contract, so guards used in boolean conditions execute their loop bodies. The invocation count includes the final condition check; exceeding the budget rolls back with GUARD_VIOLATION. <code>tests/regressions.test.mjs</code> checks both success and overflow with a compiler-free WASM fixture.</p>
+<p>The worker adds a test-only memory export and caps memory in a temporary module. Both hashes are reported. Never deploy that module, feed it to the production checker, or claim the transformed hash identifies production WASM. Use trusted local test inputs: a worker timeout is a test safeguard, not a security sandbox for hostile binaries.</p>
+<h2 id="package-specific-interface-schema-v1">Package-specific interface schema v1</h2>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/contact-book.interface.json">contact-book.interface.json</a> is the schema paired with the C example. It is an explicit codec contract, not a Xahau network standard or an ABI extracted from WASM. Review the C and independently test vectors when changing it.</p>
+<p>The generator writes a standalone Node module containing <code>client</code>. Import it from any cwd without optional npm dependencies:</p>
+<pre><code class="language-js">import {client} from &#39;./client.mjs&#39;;
+const tx = client.buildInvoke(&#39;set&#39;, {name: &#39;alice&#39;, addr: ownerAddress},
+  {account: ownerAddress, networkId: 21338}); // unsigned; Self-Invoke omits Destination
+const key = client.stateKey(&#39;contact&#39;, {name: &#39;alice&#39;});
+const decoded = client.decodeState(&#39;contact&#39;, savedStateHex);
+</code></pre>
+<p>Header: <code>schemaVersion:1</code>, <code>name</code>, application <code>version</code>, <code>operations</code>, <code>state</code>, optional <code>artifactSha256</code>. Operations declare <code>route</code> (<code>self</code>/<code>destination</code>), <code>params</code>, optional <code>discriminator:{name,valueHex}</code>. This subset allows at most 16 parameters including the discriminator, with values at most 256 bytes. Parameter names are UTF-8 encoded literally, not hashed. State layouts declare ordered <code>fields</code> plus a key formula.</p>
+<p>Types: <code>uint8</code>, <code>uint32be</code>, <code>uint64be</code>, <code>account20</code>, fixed <code>bytes</code> with <code>bytes:N</code>, UTF-8 <code>string</code> with <code>maxBytes:N</code>, optional <code>minBytes:N</code> and <code>noNul:true</code>. <code>uint64be</code> input is decimal string/BigInt; output is decimal string. State strings have uint16 BE byte-length prefixes; parameter strings use the HookParameter boundary. <code>account20</code> accepts a checksummed classic address or hex20 and decodes to a classic address. A field <code>const</code> is inserted/checked (e.g. version). Unknown input fields, malformed UTF-8, oversized values, trailing/truncated state and unsupported versions fail. This subset limits state values to 256 bytes.</p>
+<p>Keys: <code>fixed</code> hex32; <code>prefix-text</code> prefix bytes + named nonempty non-NUL UTF-8 field + right-zero padding to 32 bytes; <code>sha512half</code> hashes prefix bytes + ordered encoded fields (including string length prefixes). No implicit case folding or normalization. Binary formats must match C exactly.</p>
+<p><code>client.identity</code> records schema hash/version and optional production artifact binding. Set <code>artifactSha256</code> after the production build, regenerate, then call <code>client.assertArtifact(actualHash)</code> before use. Without that field the assertion refuses to claim a binding. Generated bytes still require the project&#39;s independent authorization and signer checks.</p>
+<p>Constants are compared as encoded bytes, not presentation strings: byte hex case and equivalent hex20/classic-address forms are interchangeable. Decoder outputs remain uppercase hex for bytes and a classic address for account20. Real byte differences, unknown version constants and invalid/lossy integer inputs still fail. Regenerate standalone clients created before 1.6.1 to receive this codec fix; existing generated files embed their old implementation.</p>
+<h2 id="guard-diagnostics">Guard diagnostics</h2>
+<p>For readable explorer tables, use the separate <a href="explorer-abi.html">explorer ABI adapter</a>. It exports the supported fixed state subset, retaining explicit BE and exact key bytes, and tests projections with the pinned upstream decoder. It does not replace this schema&#39;s Invoke/state codec or convert every dynamic layout automatically.</p>
+<p><code>profile-guards.mjs</code> lists literal source <code>_g(id,budget)</code> calls with lines and optional maximum observed visits from mock cases. Source scanning does not expand macros or evaluate constant expressions; unresolved calls are reported. Use unique guard IDs so source/fixture correlation is unambiguous. Observations must match the supplied production WASM hash when both inputs are supplied. C/source correspondence itself requires the build manifest.</p>
+<p>With <code>--wasm --policy --guard</code>, it runs the real checker and records its binary hash, artifact hash and total counts per reported entry, including callback when present. <code>--baseline profile.json</code> compares totals only when checker hash and entry count match; review compiler versions/entry order before interpreting deltas. There is no exact per-loop instruction attribution or automatic optimization. Low observed visits do not justify reducing a worst-case guard budget. Always rebuild and check the original final WASM after changes.</p>
+<p>Run regression tests with <code>node --test tests/framework.test.mjs</code>; C/WASM tests report SKIP if optional compiler dependencies are absent. The portable schema/codec tests still run.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

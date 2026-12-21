@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and build from a project · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#choose-the-build">Choose the build</a><a href="#build-and-test-the-same-bytes">Build and test the same bytes</a><a href="#review-a-contact-update">Review a contact update</a><a href="#lessons-from-real-builds">Lessons from real builds</a></details><article><h1 id="install-and-build-from-a-project">Install and build from a project</h1>
+<p>For automatic local setup, build, guard and tests use the <a href="test-project.html">one-command pipeline</a>. The individual steps below are available for custom workflows.</p>
+<p>Use Node 20.12+ and npm for the project pipeline. From the skill checkout run <code>node scripts/install-skill.mjs --project &quot;&lt;existing project&gt;&quot; --agent codex</code>. This copies the files listed in <code>package-files.txt</code> only. Maintain that list when adding runtime files, docs or tests. Never copy an existing node_modules, build directory, local configuration or wallet. Installation is exclusive. For an existing installation inspect the version and local edits before choosing an update strategy.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Builder relative to project root</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Codex</td>
+<td><code>.agents/skills/xahau-hooks-dev/scripts/build-hook.mjs</code></td>
+</tr>
+<tr>
+<td>Claude Code (<code>--agent claude</code>)</td>
+<td><code>.claude/skills/xahau-hooks-dev/scripts/build-hook.mjs</code></td>
+</tr>
+<tr>
+<td>Cursor (<code>--agent cursor</code>)</td>
+<td><code>.cursor/skills/xahau-hooks-dev/scripts/build-hook.mjs</code></td>
+</tr>
+<tr>
+<td>Direct-file agent</td>
+<td>Absolute path to <code>scripts/build-hook.mjs</code> beside this skill&#39;s SKILL.md</td>
+</tr>
+</tbody></table></div>
+<p>Refresh discovery if needed. An agent with file access can read the installed SKILL.md directly. An example request is “Build my hook/src/hook.c using this skill. Show compiler and guard results. Keep everything local.”</p>
+<h2 id="choose-the-build">Choose the build</h2>
+<ol>
+<li>Inspect project instructions, build scripts, pinned headers and handler manifest. Preserve custom source generation, compiler flags and project limits. For a new empty project, start with <code>--example minimal</code>. For an editable state-writing example use <code>node scripts/init-project.mjs --out ../new-hook --name new-hook --template owner-setting</code> with <code>protocol/policy.json</code> and <code>tests/owner.json</code>. For the minimal pass-through use <code>node scripts/init-project.mjs --out ../new-hook --name new-hook</code> from the skill directory with a fresh destination.</li>
+<li>Run the installed builder from the project root. On Windows use Windows Node with <code>--wsl Ubuntu</code> for g++ and the checker. Select the installed distribution explicitly. Linux or WSL Node uses native g++ without that flag. See <a href="environment-setup.html">setup</a> for missing tools.</li>
+<li>First use <code>--setup</code> to run npm ci in the skill&#39;s toolchain and build the pinned checker. This refreshes the compiler dependencies and checker, requires downloads and leaves the project&#39;s own package files alone. Omit it for reuse. To supply a trusted checker instead use <code>--guard PATH</code> and verify its origin separately. To compile without g++, use <code>--compile-only</code> and omit checker flags.</li>
+<li>Use one entry per run. The builder includes the C entry and adjacent .h files, with pinned SDK headers. It does not link multiple translation units. For custom source add <code>--policy path/to/reviewed-policy.json</code> if available. Without one, structure is NOT_CONFIGURED. Bundled examples select their own policy. List them with <code>--help</code>.</li>
+<li>Read the JSON result and the fresh output folder under build/ or <code>--out NEW_DIRECTORY</code>. Report lint separately even if the checker passed. A compiler error stops artifact inspection. On failure keep the logs and choose a fresh output after correction. No live action belongs in this workflow.</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>lint.json</td>
+<td>Heuristic findings for the entry file, without expanding headers</td>
+</tr>
+<tr>
+<td>artifact/build.json</td>
+<td>Compiler versions, source and header hashes, sizes and lock hash</td>
+</tr>
+<tr>
+<td>artifact/hook.cleaned.wasm and .wasm.hex</td>
+<td>Final local artifact and its hex representation</td>
+</tr>
+<tr>
+<td>inspection.json</td>
+<td>Imports, exports, policy result and raw checker output when run</td>
+</tr>
+<tr>
+<td>evidence.json</td>
+<td>Combined result, artifact hash, sizes and checker execution counts when available</td>
+</tr>
+</tbody></table></div>
+<h2 id="build-and-test-the-same-bytes">Build and test the same bytes</h2>
+<p>From the owner-setting project root run the following command with Windows Node. Remove <code>--wsl Ubuntu</code> on native Linux. Add <code>--setup</code> once if required.</p>
+<pre><code class="language-sh">node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --policy protocol/policy.json --cases tests/owner.json --wsl Ubuntu --out hook/build/owner-01
+</code></pre>
+<p>Read the mock status, failed case names and fixture SHA-256 in evidence.json. The builder compares the original module hash in mock.json to the compiler record. A changed input or a failed assertion stops the command. For a runtime error inspect mock.log. Without cases the mock is NOT_RUN. A compile-only run can exercise mocks but leaves guard NOT_RUN.</p>
+<h3 id="review-and-rehearse-a-change">Review and rehearse a change</h3>
+<ol>
+<li>Match the <a href="build-contracts.html">operation and source</a> to the trigger, caller, parameter length, key and state version. Read lint findings, imports and guard counts. A lint pass alone cannot establish correctness.</li>
+<li>For each mismatch record file and function, triggering fixture, observed effect, expected result, correction and rerun evidence. For example, wrong signer must return 1002 (hex 03ea) from the sender comparison and preserve state. An unrelated rollback is a failed regression.</li>
+<li>For compatible owner updates repeat the command with <code>--cases .agents/skills/xahau-hooks-dev/assets/owner-upgrade.mock.json</code> and a fresh output. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/owner-upgrade.mock.json">fixture</a> starts with a previous version-1 value and a second key. Directed Invoke and failed writes must preserve both. Successful replacement must change only the intended record.</li>
+<li>Compare both mock reports and artifact hashes. This simulation has no account inventory or migration. For a real upgrade record handler order, namespace, pending operations and validated state, then follow the <a href="deployment.html">isolated upgrade review</a>. Leave node validation and deployment NOT_RUN until independently proven.</li>
+</ol>
+<h2 id="review-a-contact-update">Review a contact update</h2>
+<p>Start from the <a href="readme.html#build-a-contact-book">contact project</a>. Inspect failedCases in evidence.json, then locate each case in mock.json. Compare its mismatches with the same entry in tests/contacts.json. Missing expectations fail. Object key order is immaterial. Array order and every state byte matter.</p>
+<p>For <code>replace alice only</code>, inspect the key construction and state_set call in hook/src/hook.c. The expected record starts with 01 and a 20-byte address. If another key disappeared, check the 32-byte key against protocol/interface.json and compare with the previous case. If the mock trapped, read its message first. Report the failing input, location, observed effect and correction. Rebuild into a new directory and repeat the whole sequence.</p>
+<p>The maximum UTF-8 name uses 14 copies of é (28 bytes). Run <code>node .agents/skills/xahau-hooks-dev/scripts/profile-guards.mjs --source hook/src/hook.c --mock hook/build/first/mock.json</code> from the project to inspect actual visits. The expected maximum for guard 3 is 29 including the final condition. This observation alone cannot prove a new guard budget. Before changing the prefix or version, inventory existing keys and test a migration on an isolated ledger.</p>
+<h3 id="rehearse-a-contact-writer-change-offline">Rehearse a contact writer change offline</h3>
+<p>With compiler dependencies installed, run <code>node --test tests/contact-project.test.mjs</code> from the skill directory. Check for zero skips. The last test builds two distinct writers in a temporary project. It transfers the last v1 mock snapshot to the second writer. A directed Invoke and a failed replacement must leave all three records unchanged. A valid write changes only Alice to version 02. The synthetic writer is confined to the test. The original example reader accepts only version 01. For a compatible reader and an isolated node test see the <a href="contact-upgrade.html">mixed-version rehearsal</a>. Before a real change, define how readers handle both versions and test an isolated ledger upgrade with active namespaces and handlers.</p>
+<h2 id="lessons-from-real-builds">Lessons from real builds</h2>
+<ul>
+<li><strong>Shared headers</strong>. Identify the active manifest, keep separate output and checker logs for each handler and rebuild dependents after header changes. Before splitting a handler, check inlining, guard sites and instruction totals. Preserve execution order, state access and authorization across the split.</li>
+<li><strong>XahauHooks101</strong>. <a href="https://github.com/XRPDomains/xahau-hooks-dev/issues/1">Issue 1</a> reports 92 builds and 90 guard passes from 110 unchanged examples. Keep compile and guard diagnostics independent of lint. For older Payment macros compare the source with the exact headers listed in build.json. Resolve header compatibility before changing transaction construction. Keep compiler errors separate from guard rejection and unsupported mock imports. Do not silence warnings or replace missing macros with empty definitions.</li>
+<li><strong>Reproducibility</strong>. Compare the checked-out lockfile with the LF digest in <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/prebuilt/minimal.provenance.json">provenance</a>. The earlier CRLF producer digest is retained separately. Compare the final WASM bytes independently. A different compiler or checker revision needs its own evidence. See <a href="build.html">build and resource budgets</a> for diagnosing a rejected artifact.</li>
+</ul>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replace one contact writer on a disposable ledger · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#local-build">Local build</a><a href="#optional-isolated-rehearsal">Optional isolated rehearsal</a><a href="#offline-review">Offline review</a></details><article><h1 id="replace-one-contact-writer-on-a-disposable-ledger">Replace one contact writer on a disposable ledger</h1>
+<p>Use this rehearsal for an unchanged contact layout with two accepted version bytes. For incompatible fields, lengths, keys or meanings, write separate decoders and define an explicit migration. The new writer changes the version byte on the next owner write. Untouched records retain their original bytes. This example never deletes a namespace.</p>
+<h2 id="local-build">Local build</h2>
+<p>From the skill directory, with Node 20+ and the <a href="agent-build.html">compiler prerequisites</a>, choose a new output. Omit <code>--wsl Ubuntu</code> on Linux. Omit <code>--setup</code> when reusing a verified installation.</p>
+<pre><code class="language-sh">node scripts/build-contact-upgrade.mjs --out build/contacts-01 --setup --wsl Ubuntu
+node scripts/generate-client.mjs --schema build/contacts-01/v2.json --out build/contacts-01/reader.mjs
+</code></pre>
+<p>Inspect minimal, v1 and v2 evidence.json files. Both contact writers must pass guard, policy and 16 ordered mock cases. The generator copies the teaching C source and changes only the initial version byte of the new record. It stops if the source marker changes. It never patches a project file.</p>
+<p>In v2.json the contact layout declares <code>&quot;readVersions&quot;: [1, 2]</code>. The first field must be a uint8 named version with a constant included in that list. New records use the constant 2. Unknown versions, incorrect lengths and attempts to encode version 1 fail. Omitting readVersions keeps the original constant check. Interface schemaVersion remains 1. Deploy compatible readers before any new writer. Preserve them during recovery because the old reader cannot decode records already updated.</p>
+<h2 id="optional-isolated-rehearsal">Optional isolated rehearsal</h2>
+<p>Use only a fresh <a href="auto-forward.html">standalone configuration</a> with HooksUpdate2 enabled, loopback port 18275, NetworkID 2133900 and the documented node binary. This command signs disposable transactions and advances the isolated ledger. Keep this separate from ordinary builds. Never substitute a public endpoint. Run the probe once per fresh network and use new evidence paths.</p>
+<pre><code class="language-sh">npm ci --prefix assets/examples/deploy --ignore-scripts --no-audit --no-fund
+node assets/examples/deploy/probe-auto-forward-local.mjs --upgrade-dir build/contacts-01 --out build/contacts-01/receipts.json
+</code></pre>
+<p>On a partial run inspect the last recorded transaction hash and ledger before taking any action. Stop the disposable node after collecting evidence.</p>
+<h2 id="offline-review">Offline review</h2>
+<pre><code class="language-sh">node scripts/check-contact-upgrade.mjs --dir build/contacts-01 --evidence build/contacts-01/receipts.json --out build/contacts-01/review.json
+</code></pre>
+<p>The review compares local artifacts, transaction metadata and four snapshots. It assumes one ledger close per submission on the dedicated node. It does not authenticate a remote ledger or verify signatures. Any mismatch exits nonzero.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>before</td>
+<td>Minimal in slot 0 and the v1 writer in slot 1. Alice, Bob and Carol have version 01.</td>
+</tr>
+<tr>
+<td>installed</td>
+<td>Slot 0 unchanged, slot 1 replaced with override, same contact namespace. No state change.</td>
+</tr>
+<tr>
+<td>directed</td>
+<td>Both expected handlers execute. No contact changes.</td>
+</tr>
+<tr>
+<td>updated</td>
+<td>Only Alice changes to version 02. Bob and Carol remain readable as version 01.</td>
+</tr>
+</tbody></table></div>
+<p>An unexpected neighbor change requires comparing the actual state key, namespace and prior receipt. Stop if the handler order, activation, return code or state differs. This rehearsal covers self-Invoke and directed routing. It provides no callback, pending payment, rollback-to-old-reader or public deployment evidence.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

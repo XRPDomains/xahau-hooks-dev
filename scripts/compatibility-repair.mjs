@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {reviewDiff,reviewLabel} from './repair-review.mjs';
 import {guardProposal} from './guard-repair.mjs';
 import {digest} from './handler-inputs.mjs';
 import {jsonFile} from './lib.mjs';
@@ -137,10 +138,13 @@ export async function repairBuild(ctx,layout,guard,build,originalError){
   }
   for(const [name,text] of candidates)fs.writeFileSync(target(name),text,{flag:'wx'});
   const candidate={...layout,src,source:target,single:batch?undefined:target('main')};
-  plan.candidate=src;
+  const diff=dest('repair','review.diff');
+  fs.writeFileSync(diff,reviewDiff(plan),{flag:'wx'});
+  Object.assign(plan,{candidate:src,label:reviewLabel,diff,deployable:false});
+  process.stderr.write(reviewLabel+' · '+diff+'\n');
   plan.status='CANDIDATE';
   stage('repair','CANDIDATE',{handlers:names.length});
-  report.warnings.push('Original build failed. Results apply only to the repair candidate. Review repair.json before editing the project.');
+  report.warnings.push('Original build failed. Only the generated candidate was tested.');
   report.guard='NOT_RUN';
   const retry={...ctx,options:{...options,'--no-cache':true},
     dest:(...parts)=>dest('repair',...parts),

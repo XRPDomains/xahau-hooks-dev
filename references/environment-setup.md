@@ -2,6 +2,19 @@
 
 Use this before the quickstart when the agent has source access but the environment is incomplete. Prefer an existing project toolchain over installing another one. This workflow prepares local tools; it does not authorize a ledger write.
 
+## Optional Linux workspace
+
+Without WSL, open the repository in a GitHub Codespace or a Dev Container on an x86_64 Linux host. Use the repository configuration in `.devcontainer/` from the development checkout. The installable skill alone does not include it. Hosted usage may incur charges. Keep ports private and use only disposable test accounts.
+
+After setup, check that the doctor output shows Linux and x64. Run from the repository root with a fresh project name.
+
+```sh
+node scripts/test-project.mjs --new owner-setting --project ./my-first-hook --ledger --dry-run
+node scripts/test-project.mjs --new owner-setting --project ./my-first-hook --ledger --summary
+```
+
+Allow network access for setup. Save your evidence before deleting a temporary workspace. This configuration is an optional starting point. Native macOS and Windows without WSL are outside the supported full ledger setup.
+
 ## Source-only mode: no compiler required
 
 This is a first-class path for Grok or any agent with source access in a constrained host. With Node 20+, run `node scripts/doctor.mjs --source-only [--out NEW_REPORT.json]` (omit the brackets and replace the optional path). It spawns no subprocesses, checks no optional package manifests, and does not start WSL/Docker or access a network. `summary.source_status` is `SOURCE_TOOLS_READY` when the required Node is available. `compile_tools:null` and `compile_status:NOT_CHECKED` mean the compiler was not examined, not that it is missing. In full doctor mode, `compile_tools` is a boolean based on observed direct dependency/header metadata; `COMPILE_PREREQUISITES_OBSERVED` is not a claim that compilation executed successfully. No agent-specific compatibility score is inferred.

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environment setup · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a aria-current="page" href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Build & review</div><details class="toc"><summary>On this page</summary><a href="#optional-linux-workspace">Optional Linux workspace</a><a href="#source-only-mode-no-compiler-required">Source-only mode: no compiler required</a><a href="#if-npm-ci-fails-or-takes-too-long">If npm ci fails or takes too long</a><a href="#bootstrap-before-node-exists">Bootstrap before Node exists</a><a href="#diagnose-and-choose-a-route">Diagnose and choose a route</a><a href="#finish-with-evidence-not-a-tool-inventory">Finish with evidence, not a tool inventory</a></details><article><h1 id="machines-with-missing-tools">Machines with missing tools</h1>
+<p>Use this before the quickstart when the agent has source access but the environment is incomplete. Prefer an existing project toolchain over installing another one. This workflow prepares local tools; it does not authorize a ledger write.</p>
+<h2 id="optional-linux-workspace">Optional Linux workspace</h2>
+<p>Without WSL, open the repository in a GitHub Codespace or a Dev Container on an x86_64 Linux host. Use the repository configuration in <code>.devcontainer/</code> from the development checkout. The installable skill alone does not include it. Hosted usage may incur charges. Keep ports private and use only disposable test accounts.</p>
+<p>After setup, check that the doctor output shows Linux and x64. Run from the repository root with a fresh project name.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new owner-setting --project ./my-first-hook --ledger --dry-run
+node scripts/test-project.mjs --new owner-setting --project ./my-first-hook --ledger --summary
+</code></pre>
+<p>Allow network access for setup. Save your evidence before deleting a temporary workspace. This configuration is an optional starting point. Native macOS and Windows without WSL are outside the supported full ledger setup.</p>
+<h2 id="source-only-mode-no-compiler-required">Source-only mode: no compiler required</h2>
+<p>This is a first-class path for Grok or any agent with source access in a constrained host. With Node 20+, run <code>node scripts/doctor.mjs --source-only [--out NEW_REPORT.json]</code> (omit the brackets and replace the optional path). It spawns no subprocesses, checks no optional package manifests, and does not start WSL/Docker or access a network. <code>summary.source_status</code> is <code>SOURCE_TOOLS_READY</code> when the required Node is available. <code>compile_tools:null</code> and <code>compile_status:NOT_CHECKED</code> mean the compiler was not examined, not that it is missing. In full doctor mode, <code>compile_tools</code> is a boolean based on observed direct dependency/header metadata; <code>COMPILE_PREREQUISITES_OBSERVED</code> is not a claim that compilation executed successfully. No agent-specific compatibility score is inferred.</p>
+<p>Local-only commands, from the skill root and within the requested task:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Result / boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>node scripts/doctor.mjs --source-only</code></td>
+<td>Node/source prerequisite report; no native tool probes</td>
+</tr>
+<tr>
+<td><code>node scripts/lint-source.mjs --source /path/to/hook.c</code></td>
+<td>Lexical hints; no source edits or complete audit claim</td>
+</tr>
+<tr>
+<td><code>node scripts/hookon.mjs --types Invoke</code></td>
+<td>Activation-mask calculation; no RPC</td>
+</tr>
+<tr>
+<td><code>node scripts/init-project.mjs --out /absolute/NEW_PROJECT --name my-hook</code></td>
+<td>Creates source scaffold only when requested; parent must exist</td>
+</tr>
+<tr>
+<td><code>node scripts/decode-state.mjs --layout layout.json --hex HEX</code></td>
+<td>Fixed-layout decode; schema correctness needs independent vectors</td>
+</tr>
+<tr>
+<td><code>node scripts/prepare-setting.mjs --account PUBLIC_ADDRESS --network-id 21338 --value-hex 000000000000002A --out NEW_UNSIGNED.json</code></td>
+<td>Teaching-example unsigned fields; no signing/submission</td>
+</tr>
+</tbody></table></div>
+<p>Replace placeholders; use <code>--help</code> for exact contracts. Architecture/authorization review, key derivation, state layout, guard-bound reasoning and unsigned planning remain useful without compilation. Report guard budgets as source reasoning, not measured WASM counts. Without a verified artifact/evidence pair, plan SetHook fields but do not fabricate validation evidence to run its preparation helper. The <a href="assets-examples-prebuilt-readme.html">prebuilt sample</a> can exercise inspection/unsigned preparation for the bundled pass-through source only.</p>
+<p>If Node is absent, read source and design the protocol manually; all executable checks remain NOT_RUN. No mode grants deployment authorization. <a href="agent-workflow.html#agents-in-sandboxed-environments">Sandbox handoff</a> explains how to transfer source/contracts/drafts to a suitable build/signing machine.</p>
+<h2 id="if-npm-ci-fails-or-takes-too-long">If npm ci fails or takes too long</h2>
+<p>Capture the failing stage, error/timeout and available logs; a package download or sandbox I/O failure is not proof of a C defect. Avoid repeated concurrent installs. Preserve dependency locks, checksums and partial diagnostic evidence. Continue source-only lint/review/scaffold/layout/HookOn/unsigned planning with available tools; mark project compile/guard NOT_RUN, or FAIL if they actually ran and failed. Use a trusted compatible cache or hand the exact source/locks to a build-capable machine. Do not switch to arbitrary package versions/mirrors or silently certify source from a prebuilt example. Resume the selected build route only after its concrete blocker is understood.</p>
+<h2 id="bootstrap-before-node-exists">Bootstrap before Node exists</h2>
+<p><code>doctor.mjs</code> cannot run without Node. First inspect the shell and OS: PowerShell <code>Get-Command node,npm -ErrorAction SilentlyContinue</code>, or POSIX <code>command -v node</code> and <code>command -v npm</code>. Check a configured bundled runtime or existing version manager before downloading anything. Use the <a href="https://nodejs.org/en/download">official Node distribution</a>, matching the OS/architecture, with npm. The package requires Node &gt;=20; prefer a currently supported LTS. Verify published checksums/signatures for a downloaded portable runtime. An agent may use a user-local runtime when its environment permits downloads; do not replace the user&#39;s global Node or change system PATH just to run this skill. Invoke the chosen executable explicitly if necessary. Recheck <code>node --version</code> and <code>npm --version</code> in that same execution environment.</p>
+<p>If download/network access or system installation is unavailable, report the exact missing prerequisite and the command/result that demonstrated it. Continue with protocol/source review and draft unsigned JSON where useful; mark executable checks NOT_RUN. A blocked package fetch is not proof that the source or package is defective.</p>
+<h2 id="diagnose-and-choose-a-route">Diagnose and choose a route</h2>
+<p>From the skill root run <code>node scripts/doctor.mjs</code>. On Windows, if an existing WSL distribution is selected, use <code>node scripts/doctor.mjs --wsl Ubuntu --guard build/guard/guard_checker</code>. This explicitly starts/probes the named distro; plain doctor does not start WSL or contact Docker&#39;s daemon. <code>--docker</code> additionally checks the daemon; <code>--image NAME</code> inspects an existing local image. Nothing is installed, pulled or submitted by doctor.</p>
+<p>The JSON <code>checks</code> report separates source tools, npm compiler, checker build, native tests and WebSocket examples. <code>available</code> means local prerequisites were observed, not that an operation succeeded. Package checks inspect direct installed versions and header presence; <code>npm ci</code> plus a real build/codec test remains necessary to validate the full dependency tree. Doctor exit 0 means it generated a report; inspect each capability. An unsupported Node exits 1.</p>
+<p>Command probes distinguish <code>NOT_FOUND</code>, <code>TIMED_OUT</code>, <code>PROBE_FAILED</code> and <code>OBSERVED</code>. A cold WSL startup or a permission error must not be converted into “install the tool again.” Inspect the reported error and recheck the same selected route when appropriate; WSL compiler probes have a bounded 15-second timeout.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Missing capability</th>
+<th>Action within the selected route</th>
+<th>Verification / remaining work</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>npm compiler dependencies or headers</td>
+<td><code>npm ci --ignore-scripts --no-audit --no-fund --prefix assets/toolchain</code></td>
+<td>Re-run doctor, compile <code>minimal.c</code> into a fresh directory; inspect its build log and artifact</td>
+</tr>
+<tr>
+<td>WebSocket/transaction codec dependency</td>
+<td><code>npm ci --ignore-scripts --no-audit --no-fund --prefix assets/examples/deploy</code></td>
+<td>Re-run doctor, run offline codec/reference tests; no seed is needed</td>
+</tr>
+<tr>
+<td>Native compiler for helper tests</td>
+<td>Use installed <code>cc</code>/clang; on Ubuntu the system package is <code>build-essential</code></td>
+<td>Compile and execute native tests, with sanitizers where supported</td>
+</tr>
+<tr>
+<td>Checker build compiler</td>
+<td>Linux: <code>g++</code>; Windows: explicitly selected WSL distro with <code>g++</code></td>
+<td>Run <code>setup-guard</code>, then inspect the exact cleaned artifact with that checker</td>
+</tr>
+<tr>
+<td>Windows WSL distro / first-run setup</td>
+<td>Inspect <code>wsl --list --verbose</code>; use <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Microsoft&#39;s setup instructions</a> if this route is needed</td>
+<td>Installation can require admin rights, restart and first-run account setup; explain that concrete blocker if the agent cannot complete it</td>
+</tr>
+<tr>
+<td>macOS has a C++ compiler but no compatible checker</td>
+<td>Verify the compiler can build the pinned sources; use an existing Linux/container route if needed</td>
+<td>The package&#39;s verified checker build is Ubuntu/WSL. Do not label another platform verified before running it</td>
+</tr>
+<tr>
+<td>Docker CLI but no daemon/image</td>
+<td>Use npm route if possible; otherwise start the configured Linux daemon and build the documented local image</td>
+<td><code>doctor --docker --image NAME</code> is diagnostics, not a build or image pull</td>
+</tr>
+<tr>
+<td>Network denies npm/checker downloads</td>
+<td>Use a trusted existing cache or an artifact with recorded provenance</td>
+<td>Do not remove locks, checksum pins, TLS checks or switch to an arbitrary mirror to make installation pass</td>
+</tr>
+<tr>
+<td>No rights for system packages</td>
+<td>Install only permitted user-local dependencies or continue with an available route</td>
+<td>Report the specific admin/interactive step; retain useful review and unsigned preparation work</td>
+</tr>
+</tbody></table></div>
+<p>These local <code>npm ci --prefix</code> commands are part of authorized setup and need no additional approval when the host allows them. They modify only those optional dependency directories; avoid running <code>npm ci</code> at an unrelated project root. System changes follow the user&#39;s authorization and the host&#39;s actual execution permissions. Do not ask for permission simply because a tool is missing; first determine whether an available local route solves it.</p>
+<p>Use one OS environment consistently for platform-specific npm dependencies. Keep source mounted read-only in Docker. No Docker installation is required for the npm route. Do not install clang, wasm-opt or Docker merely because doctor reports them absent: the locked npm compiler already supplies its compiler/optimizer/cleaner stages.</p>
+<h2 id="finish-with-evidence-not-a-tool-inventory">Finish with evidence, not a tool inventory</h2>
+<p>After installation, rerun diagnostics and the smallest operation that uses each installed component. Record runtime/package/compiler/checker identities, build hash, production checker result and unrun stages. A present checker file is <code>NOT_RUN</code> until used on the artifact; doctor deliberately does not execute an arbitrary <code>--guard</code> path. Without a working checker, compilation may be recorded as COMPILED_NOT_GUARD_VALIDATED. Continue source/native/offline work, but do not progress to an installation while claiming the missing validation passed.</p>
+<p>Follow <a href="toolchain-setup.html">toolchain setup</a> for exact build commands and <a href="quickstart.html">quickstart</a> for the owner-setting walkthrough. Funding, signer setup, fee quote and authorized submission are later, separate prerequisites.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

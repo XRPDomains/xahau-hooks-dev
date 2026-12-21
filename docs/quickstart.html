@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Hook on a disposable ledger · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#read-the-result">Read the result</a><a href="#try-another-project">Try another project</a><a href="#more-testing-options">More testing options</a><a href="#optional-testnet-walkthrough">Optional testnet walkthrough</a><a href="#1-get-the-skill-and-inspect-the-environment">1. Get the skill and inspect the environment</a><a href="#2-compile-and-guard-check">2. Compile and guard-check</a><a href="#3-configure-and-fund-the-disposable-wallet">3. Configure and fund the disposable wallet</a><a href="#4-prepare-and-review-unsigned-sethook">4. Prepare and review unsigned SetHook</a><a href="#5-submit-once-when-authorized">5. Submit once, when authorized</a><a href="#6-write-the-example-setting">6. Write the example setting</a><a href="#7-read-back-actual-state">7. Read back actual state</a></details><article><h1 id="first-hook-on-a-disposable-ledger">First Hook on a disposable ledger</h1>
+<p>To check downloads before you start, append --dry-run to the command below. For a restricted host see the <a href="agent-mode.html">sandbox and agent guide</a>.</p>
+<p><a href="benefits-1.7.0.html">See how 1.7.0 helps you test a change</a>, from checking a rejected update to following payments across accounts.</p>
+<p>Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 184 MB node. See <a href="isolated-ledger.html">setup and troubleshooting</a>.</p>
+<p><strong>Upgrading from 1.7.4?</strong> Keep the same command and xahaud pin. To retry a failed compiler or Guard check, run the following from the new skill directory with your existing project path.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report
+</code></pre>
+<p>If the original build succeeds, the pipeline continues normally. If a repair is attempted, check <code>repair.status</code> in the agent report. A <code>VERIFIED_CANDIDATE</code> passed on a copy. Review the changes and dependencies in repair.json before adopting them, then test your project again without <code>--repair</code>. For other statuses, inspect the failing stage and <a href="build-diagnostics.html#automatic-compatibility-repair">repair guidance</a>.</p>
+<p><strong>Upgrading from 1.7.3?</strong> Keep your project files and existing command. The xahaud pin is unchanged. The extra regression fixtures are prepared in CI and are optional for local projects.</p>
+<p><strong>Upgrading from 1.7.2?</strong> Run once with internet access to cache the new node. If you supply your own binary, follow the <a href="isolated-ledger.html#upgrading-to-173">offline upgrade instructions</a>.</p>
+<p>From the extracted skill folder, choose a project path that does not exist yet.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
+</code></pre>
+<p>This creates two Hooks sharing state, builds and checks them, runs local tests, installs them on a disposable node and verifies transactions. It uses temporary accounts on loopback. No personal wallet is needed.</p>
+<p>Open coverage.md in the evidence directory. For this starter, expect 21/32 directions at baseline and 32/32 with mock probes under the default settings. The additional cases exercise conditions such as failed field reads. Check the ledger summary separately for both handlers, rollbacks and final state. <a href="test-coverage.html">Learn how to interpret these results</a>.</p>
+<p><strong>For an existing project or a repeat run</strong>, omit --new and point to the project directory.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-first-hook --ledger --summary
+</code></pre>
+<p>For build and mock tests only, omit --ledger. See the <a href="test-project.html">pipeline guide</a> for supported layouts and local artifact policies.</p>
+<p>Repeat the command after edits. Unchanged Hooks reuse compiled WASM. A fresh node runs every time. Check Time and WASM cache hits in the summary. On failure, follow the Next lines and inspect the recorded evidence. See <a href="test-project.html#faster-repeats-and-recovery">recovery and timings</a>.</p>
+<h2 id="read-the-result">Read the result</h2>
+<ol>
+<li>Check the exit code, PASS, Guard PASS and Isolated node STOPPED. Open summary.txt under Evidence for warnings and failed steps.</li>
+<li>Read <a href="test-coverage.html">coverage.md</a> for missing scenarios. Branch counts come from mock replays. Confirm actual ledger cases and rollbacks in report.json. A run with only rollbacks still needs an accepted example.</li>
+<li>For this starter, check <a href="business-invariants.html">business rules</a> for acceptance of nine and rejection of ten. See <a href="property-testing.html">properties.json</a> to repeat a sequence.</li>
+</ol>
+<h2 id="try-another-project">Try another project</h2>
+<p>Use a fresh path with --new relay-source to <a href="network-discovery.html">discover a network</a> from source or --new relay to <a href="payment-network.html">check a declared payment tree</a>. Both use the same --ledger command above.</p>
+<h2 id="more-testing-options">More testing options</h2>
+<p>For a Hook with emit or cbak, follow the <a href="async-testing.html">offline timeline example</a>. It includes a working Payment input and retry parameters.</p>
+<p>To prepare multiple prerequisites and test a different sender automatically, start with the <a href="prerequisites.html">pickup example</a>.</p>
+<p>For transactions that need state written by earlier transactions, try the <a href="sequences.html">three-step workflow</a>. The generator builds a sequence and reruns each dependent transaction without the preceding step.</p>
+<p>For two or more handlers on one account, <a href="generate-chain.html">generate tests directly from C and the manifest</a> or start with the <a href="multi-hook-testing.html">shared-state template and test-chain runner</a>. The default multi-Hook workflow runs offline without a wallet.</p>
+<p><strong>Windows PowerShell / Cursor:</strong> start with <a href="windows-first-hook.html">First Hook on Windows</a>. It gives a local build + guard milestone with explicit exit checks and no wallet requirement, then routes to the configured cache-based testnet workflow. The longer commands below use Bash syntax.</p>
+<h2 id="optional-testnet-walkthrough">Optional testnet walkthrough</h2>
+<p>The following steps are separate from local testing. It uses a fresh <strong>testnet</strong> account and the small <code>owner-setting.c</code> example so there is real state to verify. Allow extra time for dependencies, faucet funding and ledger validation; “ten minutes” is not guaranteed. No network transactions were sent when this walkthrough was packaged.</p>
+<p>Commands below use a POSIX shell on Linux or inside Windows WSL. Prerequisites: Node.js 20+, npm, Git, <code>g++</code> (Linux/WSL checker), and an independently funded disposable testnet wallet. The npm compiler can also run on Windows/macOS; use a compatible Linux/WSL environment for this checker&#39;s verified route. See <a href="toolchain-setup.html">toolchain setup</a>.</p>
+<p>If any prerequisite is missing, start with <a href="environment-setup.html">environment setup</a>, including the bootstrap path when Node itself is absent. Doctor reports task readiness separately: missing optional Docker/native clang does not block the npm compiler route. A timeout during a probe means unconfirmed, not necessarily uninstalled.</p>
+<h2 id="1-get-the-skill-and-inspect-the-environment">1. Get the skill and inspect the environment</h2>
+<p>Skip cloning if you already have the repository:</p>
+<pre><code class="language-sh">git clone https://github.com/XRPDomains/xahau-hooks-dev.git
+cd xahau-hooks-dev
+node scripts/doctor.mjs
+npm ci --ignore-scripts --no-audit --no-fund --prefix assets/toolchain
+npm ci --ignore-scripts --no-audit --no-fund --prefix assets/examples/deploy
+mkdir -p build
+</code></pre>
+<p>Docker is optional for this route. <a href="toolchain-setup.html">Toolchain setup</a> explains each component and an alternative Docker build. For a project layout, optionally run <code>node scripts/init-project.mjs --out /absolute/new/project --name my-hook</code>; its parent must exist. This walkthrough uses bundled examples directly instead of modifying that scaffold.</p>
+<h2 id="2-compile-and-guard-check">2. Compile and guard-check</h2>
+<pre><code class="language-sh">node assets/toolchain/compile.mjs --source assets/examples/owner-setting.c --out build/owner-setting
+node scripts/setup-guard.mjs --out build/guard
+node scripts/inspect-artifact.mjs --wasm build/owner-setting/hook.cleaned.wasm --policy assets/owner-setting-artifact-policy.json --guard build/guard/guard_checker --out build/inspection.json
+node -e &quot;const fs=require(&#39;node:fs&#39;);const r=JSON.parse(fs.readFileSync(&#39;build/inspection.json&#39;,&#39;utf8&#39;));if(r.structure!==&#39;PASS&#39;||r.guard.result!==&#39;PASS&#39;)process.exit(1);console.log(&#39;Artifact and guard PASS&#39;,r.bytes,r.sha256)&quot;
+</code></pre>
+<p>Stop on a nonzero exit or FAIL. The selected checker is pinned; compare its rules with your node. The output directory must be new; use another name for another build. For an even smaller compile-only example substitute <code>minimal.c</code> and its policy, but it never writes HookState and is not the rest of this walkthrough&#39;s contract.</p>
+<h2 id="3-configure-and-fund-the-disposable-wallet">3. Configure and fund the disposable wallet</h2>
+<p>Create a testnet wallet with a maintained local wallet/library, retain its seed privately, and fund its address through the <a href="https://xahau-test.net/">faucet</a>. Use a fresh account without installed hooks. Do not use a production account or seed. Read <a href="funding-and-fees.html">funding, fees and reserve</a>.</p>
+<p>Alternatively follow the <a href="agent-workflow.html#cached-testnet-wallet-and-funding">cached wallet workflow</a>: it creates a local throwaway wallet, requests funding of its address only when explicitly requested, honors bounded faucet cooldown and waits for validated account existence. Reuse the cache after a timeout rather than generating another wallet. When importing an existing seed, use <code>loadWallet(seed, expectedAddress)</code> from <code>assets/examples/deploy/wallet.mjs</code>: the locked library&#39;s default is ed25519, while a secp256k1 seed needs the explicit algorithm. A secp256k1 seed need not start with <code>ss</code>; the wrapper validates its seed and derived address.</p>
+<p>Set public values in this terminal (replace the address):</p>
+<pre><code class="language-sh">export HOOK_ACCOUNT=&#39;REPLACE_WITH_FUNDED_TESTNET_ADDRESS&#39;
+export HOOK_NAMESPACE=&quot;$(node -e &quot;process.stdout.write(require(&#39;node:crypto&#39;).createHash(&#39;sha256&#39;).update(&#39;xahau-hooks-dev:owner-setting:v1&#39;).digest(&#39;hex&#39;).toUpperCase())&quot;)&quot;
+node -e &quot;require(&#39;node:fs&#39;).writeFileSync(&#39;build/network.json&#39;,JSON.stringify({networkId:21338,websocket:&#39;wss://xahau-test.net&#39;,timeoutMs:15000,maxPages:100},null,2))&quot;
+node scripts/hookon.mjs --types Invoke
+</code></pre>
+<p>Network values above are an explicit testnet example, not library defaults. The reader checks the server&#39;s network identity. HookOn&#39;s SetHook bit is a special case; use <a href="hookon.html">the calculator</a>.</p>
+<h2 id="4-prepare-and-review-unsigned-sethook">4. Prepare and review unsigned SetHook</h2>
+<pre><code class="language-sh">node scripts/prepare-sethook.mjs --wasm build/owner-setting/hook.cleaned.wasm --evidence build/inspection.json --account &quot;$HOOK_ACCOUNT&quot; --namespace &quot;$HOOK_NAMESPACE&quot; --types Invoke --network-id 21338 --out build/sethook.unsigned.json
+node assets/examples/deploy/submit-testnet.mjs --config build/network.json --tx build/sethook.unsigned.json --evidence build/inspection.json
+</code></pre>
+<p>This is offline review; no seed is needed and nothing is submitted. Inspect Account, NetworkID, namespace, HookOn, code/evidence and first-install intent. The reference refuses upgrades and deletions. Actual submission is a separate explicit action.</p>
+<h2 id="5-submit-once-when-authorized">5. Submit once, when authorized</h2>
+<p>For Bash, obtain the seed from a session-only hidden prompt (do not paste it into a shell command or enable shell tracing):</p>
+<pre><code class="language-sh">set +x
+read -r -s -p &#39;Disposable testnet seed: &#39; XAHAU_TESTNET_SEED
+printf &#39;\n&#39;
+export XAHAU_TESTNET_SEED
+</code></pre>
+<p>Set a fee ceiling you have reviewed. The value below is an example ceiling of one million drops, <strong>not a fee estimate</strong>:</p>
+<pre><code class="language-sh">export MAX_FEE_DROPS=&#39;1000000&#39;
+node assets/examples/deploy/submit-testnet.mjs --config build/network.json --tx build/sethook.unsigned.json --evidence build/inspection.json --submit --max-fee-drops &quot;$MAX_FEE_DROPS&quot; --journal build/install-journal.json
+</code></pre>
+<p>The script verifies the signer and network, refuses an existing installation, obtains a transaction-specific fee quote, records the signed hash, and submits once. A timeout requires hash-based status recovery, not rerunning with a different journal. After validation, review the installed HookHash from the journal/readback; it is <strong>not</strong> the artifact SHA-256.</p>
+<h2 id="6-write-the-example-setting">6. Write the example setting</h2>
+<p>Extract the observed installed hash, then prepare a self-Invoke that writes the BE uint64 value 42:</p>
+<pre><code class="language-sh">export HOOK_HASH=&quot;$(node -e &quot;const j=JSON.parse(require(&#39;node:fs&#39;).readFileSync(&#39;build/install-journal.json&#39;,&#39;utf8&#39;));const h=j.installedHooks.flatMap(o=&gt;o.Hooks||[]).find(x=&gt;x.Hook&amp;&amp;x.Hook.HookHash);if(!h)process.exit(1);process.stdout.write(h.Hook.HookHash)&quot;)&quot;
+node scripts/prepare-setting.mjs --account &quot;$HOOK_ACCOUNT&quot; --network-id 21338 --value-hex 000000000000002A --out build/setting.unsigned.json
+node assets/examples/deploy/submit-testnet.mjs --config build/network.json --tx build/setting.unsigned.json --expected-hook-hash &quot;$HOOK_HASH&quot;
+node assets/examples/deploy/submit-testnet.mjs --config build/network.json --tx build/setting.unsigned.json --expected-hook-hash &quot;$HOOK_HASH&quot; --submit --max-fee-drops &quot;$MAX_FEE_DROPS&quot; --journal build/setting-journal.json
+unset XAHAU_TESTNET_SEED
+</code></pre>
+<p>The signer accepts only this example&#39;s exact setting parameter and requires the expected single installed hook. Inspect the validated engine result and HookExecutions in the setting journal. A successful transaction with no expected hook execution is a failure of this walkthrough.</p>
+<h2 id="7-read-back-actual-state">7. Read back actual state</h2>
+<pre><code class="language-sh">node assets/examples/deploy/read-state-websocket.mjs --config build/network.json --account &quot;$HOOK_ACCOUNT&quot; --namespace &quot;$HOOK_NAMESPACE&quot; --out build/state.json
+node -e &quot;const fs=require(&#39;node:fs&#39;);const s=JSON.parse(fs.readFileSync(&#39;build/state.json&#39;,&#39;utf8&#39;));const key=&#39;0&#39;.repeat(63)+&#39;1&#39;;const e=s.entries.find(x=&gt;x.HookStateKey.toLowerCase()===key);if(!e)process.exit(1);fs.writeFileSync(&#39;build/value.hex&#39;,e.HookStateData);console.log(e.HookStateData)&quot;
+node scripts/decode-state.mjs --layout assets/state-layout.example.json --hex &quot;$(cat build/value.hex)&quot;
+</code></pre>
+<p>Expected bytes: <code>01000000000000002A</code>; expected decoded fields: <code>version: 1</code>, <code>value: &quot;42&quot;</code>. Verify these are the actual readback, not just expected constants. The snapshot includes the pinned validated ledger hash.</p>
+<p>For HTTP, the dependency-free reader accepts a URL with an explicit network identity:</p>
+<pre><code class="language-sh">node scripts/read-state.mjs --endpoint https://xahau-test.net --network-id 21338 --account &quot;$HOOK_ACCOUNT&quot; --namespace &quot;$HOOK_NAMESPACE&quot; --out build/state-http.json
+</code></pre>
+<p>Alternatively create <code>build/rpc.json</code> containing <code>{&quot;endpoint&quot;:&quot;https://xahau-test.net&quot;,&quot;networkId&quot;:21338}</code> and pass <code>--config build/rpc.json</code>. <strong><code>--config</code> is a JSON file path, not a URL.</strong> The HTTP reader cannot consume <code>wss://</code>; use the WebSocket reader above for that transport. Endpoint availability must be checked against your selected provider.</p>
+<p>The installed <code>xahau</code> dependency belongs to <code>assets/examples/deploy</code>. Running a bundled <code>.mjs</code> by path works from any cwd (use absolute script/config paths outside the root). For inline imports such as <code>node -e &#39;import(&quot;xahau&quot;)&#39;</code>, first <code>cd assets/examples/deploy</code>. For your own project, install the dependency there; copying one script also requires updating its relative helper imports. See <a href="assets-examples-deploy-readme.html#module-resolution">module resolution</a>.</p>
+<p>For a custom application operation after install, start with the separate <a href="deployment.html#project-submitter-template">project submitter template</a>. For strings/URLs see <a href="state.html#variable-length-state-example">variable-length state</a>. Neither uses the owner-setting protocol automatically.</p>
+<p>Keep the journals and hashes as evidence. For cleanup see <a href="deployment.html#deliberate-testnet-removal-and-reset">deliberate testnet removal/reset</a>; never reset state as an incidental redeploy step. For failures start with <a href="first-run-errors.html">the first-run error table</a>.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

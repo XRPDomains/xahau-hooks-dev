@@ -1,4 +1,10 @@
-# Verification for 1.7.5
+# Verification for 1.7.6
+
+The [Linux verification workflow](https://github.com/XRPDomains/xahau-hooks-dev/actions/workflows/linux.yml) runs the complete installed suite and corpus on manual dispatch. Match the run commit to the [1.7.6 release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.6/release-report-1.7.6.json) for test totals, the archive checksum and installation trials.
+
+The candidate checks cover repair labels, diff visibility and refusal to prepare or submit marked artifacts. Ledger tests use disposable standalone nodes. Agent evaluation measures three contract responses independently of workspace installation. Installing into a client's folder does not establish how that client behaves.
+
+## Previous baseline for 1.7.5
 
 The [Ubuntu run on the repair implementation](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50740880614) passed 202 installed tests with zero skips. The [release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.5/release-report-1.7.5.json) identifies the packaged commit, ZIP checksum and release checks.
 

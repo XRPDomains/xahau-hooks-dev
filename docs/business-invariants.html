@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatic business invariant testing · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#how-to-read-a-result">How to read a result</a><a href="#write-contract">Write contract</a><a href="#payment-contract">Payment contract</a></details><article><h1 id="automatic-business-invariant-testing">Automatic business invariant testing</h1>
+<p>From the skill directory, run one command with the <a href="isolated-ledger.html">standalone prerequisites</a>.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../first-rules --ledger
+</code></pre>
+<p>The starter includes a contract, two handlers and four original cases. The writer stores a versioned record and the next handler limits its final byte to nine. The pipeline adds eleven boundary probes. <a href="property-testing.html">Seeded exploration</a> adds twelve more transactions by default in ledger mode. In particular, setting nine succeeds, setting ten rolls back and the previous value must survive. A different account attempts a directed Invoke. Both directed routes must leave state unchanged.</p>
+<p>For an existing project use <code>node scripts/test-project.mjs --project ../my-project --ledger</code>. From its root with the Codex skill installed, use <code>node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger</code>. Omit --ledger for project tests and declared mock checks. No wallet is needed.</p>
+<h2 id="how-to-read-a-result">How to read a result</h2>
+<ul>
+<li>In ledger mode, the runner checks each application transaction&#39;s AccountRoot balance deltas using integer drops. A successful native Payment debits amount plus fee and credits the destination. Invoke and rejected payments charge only the fee. No other account may have a nonzero balance delta. Funding and installation are verified separately by the ledger probe.</li>
+<li>Synchronous cases compare complete account namespace snapshots before and after a rollback. Payment networks compare the emission count for each transaction to its settled children. The network runner independently checks parent links, callback execution and final state.</li>
+<li>A project can supply protocol/invariants.json. The runner checks the declared policy during mock replay before starting a node and again against validated ledger evidence. A failure exits nonzero. A ledger invariant failure can occur after successful deployment and shutdown. See invariants-mock.json, invariants-ledger.json and report.json in the run directory.</li>
+<li>DECLARED_CHECKS_PASS covers only the declared rules and executed inputs. MOCK_ONLY means requested ledger checks have not completed. REVIEW_REQUIRED means business rules remain unconfirmed, even when ledger checks pass. OBSERVED indicates that no assertions ran in that phase.</li>
+<li>Without a policy, a self Invoke writing one record that ends in one fixed-width input can suggest a write contract. A unique final-byte limit in the source provides a boundary hint. The runner tries the probes before proposing the rule and records conflicting observations. An explicit tests/ledger.json takes precedence over this inference. A payment tree can suggest an exact root ratio if it is representable in basis points. These proposals are saved only as invariants.candidate.json in the evidence directory. One observed ratio cannot distinguish a flat amount from a proportional one. Check additional amounts and the business contract before adopting any proposal.</li>
+</ul>
+<h2 id="write-contract">Write contract</h2>
+<p>Choose one contract type per project. For the two-handler starter, protocol/invariants.json contains the following rule.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;write&quot;: {
+    &quot;handler&quot;: &quot;writer&quot;,
+    &quot;parameter&quot;: &quot;setting&quot;,
+    &quot;bytes&quot;: 8,
+    &quot;prefix&quot;: &quot;01&quot;,
+    &quot;key&quot;: &quot;0000000000000000000000000000000000000000000000000000000000000001&quot;,
+    &quot;maxLastByte&quot;: 9
+  }
+}
+</code></pre>
+<p>Use main for a single source. The handler selects the installed namespace. A valid self Invoke must store prefix followed by the exact input bytes at the given 32-byte key. Only this key may change. The optional prefix defaults to empty. Width is 1–255 bytes, with a total record size up to 256 bytes. The optional maximum applies to the final unsigned byte only. Missing, wrong-width or over-limit inputs must roll back. Incoming and outgoing directed Invoke may accept or reject but cannot change state.</p>
+<p>Probes append to the selected synchronous suite in the run directory. They cover zero, both sides of the maximum where representable, omission, wrong lengths, peer and outgoing routes, repeated writes and restoration to zero. The local ledger accepts at most 100 cases. This model is for a single operation with a fixed record layout. Different operations, roles and multi-key state transitions need project-specific expectations.</p>
+<h2 id="payment-contract">Payment contract</h2>
+<p>For a <a href="payment-network.html">payment tree</a> with an expected five percent distribution from the root, an example is</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;payments&quot;: {
+    &quot;rootBps&quot;: 500,
+    &quot;maxBps&quot;: 10000,
+    &quot;maxChildren&quot;: 2,
+    &quot;maxDepth&quot;: 2,
+    &quot;requireCallback&quot;: true
+  }
+}
+</code></pre>
+<p>Use only the fields justified by the contract. rootBps requires the sum of direct child amounts to equal the root amount multiplied by the rate and rounded down to whole drops. maxBps limits the sum of direct children independently for every parent. Rates range from 0 to 10000 basis points. Fees are separate. maxChildren ranges from 0 to 32, maxDepth from 0 to 8. The root is generation zero. requireCallback requires at least one child and exactly one callback per child. The relay starter uses the cap, depth, count and callback rules without a fixed ratio.</p>
+<p>These payment rules operate on <a href="network-discovery.html">discovered</a> or declared successful native Payment trees. Issued assets, external funding, delayed recovery and arbitrary transaction types require separate tests. Never infer mainnet readiness from a standalone run.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

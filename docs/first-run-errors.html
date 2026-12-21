@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First-run errors · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><article><h1 id="first-run-errors">First-run errors</h1>
+<p>An engine code identifies a category, not necessarily one root cause. Retain the actual RPC response, transaction hash, validation status, artifact hash and checker output.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely checks</th>
+<th>Safe next step</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cannot resolve <code>hooks-compiler</code> or <code>xahau</code></td>
+<td>Optional package not installed in its own directory</td>
+<td>Run the documented <code>npm ci --prefix ...</code>; do not install a random global package</td>
+</tr>
+<tr>
+<td>Docker CLI found but build fails</td>
+<td>Daemon stopped, wrong container mode, image absent</td>
+<td><code>doctor --docker --image EXPLICIT_IMAGE</code>; distinguish CLI, daemon and image</td>
+</tr>
+<tr>
+<td>Linux binary will not execute on Windows</td>
+<td>Wrong execution environment</td>
+<td>Use the documented <code>--wsl DISTRO</code> adapter or Linux shell</td>
+</tr>
+<tr>
+<td>Compiler lacks a transaction constant</td>
+<td>Header/version mismatch or typo</td>
+<td>Inspect the target header; do not invent a numeric constant</td>
+</tr>
+<tr>
+<td><code>temMALFORMED</code></td>
+<td>Invalid fields, mixed masks, serialization, invalid code, flags, or another preflight failure</td>
+<td>Inspect the exact transaction and final WASM; cleaner omission is only one possibility</td>
+</tr>
+<tr>
+<td>Guard checker rejects</td>
+<td>Missing/misplaced guard, wrong cumulative bound, unsupported structure/import/export, excessive depth</td>
+<td>Use the full checker log and exact production artifact</td>
+</tr>
+<tr>
+<td>Unexpected import/export</td>
+<td>Library lowering, uncleaned code or helper exports</td>
+<td>Inspect cleaned module; do not merely widen the policy</td>
+</tr>
+<tr>
+<td>Insufficient funds/reserve</td>
+<td>Fee versus available balance, new owner objects</td>
+<td>Review current quote/reserve, fund deliberately, then decide whether a new attempt is authorized</td>
+</tr>
+<tr>
+<td><code>tecHOOK_REJECTED</code></td>
+<td>A hook rejected during application</td>
+<td>Read expected HookHash/account and return code/string; identify which handler rejected</td>
+</tr>
+<tr>
+<td><code>tesSUCCESS</code> but no HookExecutions</td>
+<td>Wrong routing, mask/direction, operation path or stakeholder assumptions</td>
+<td>Check the installation and transaction; do not claim business success</td>
+</tr>
+<tr>
+<td><code>namespaceNotFound</code> or empty state</td>
+<td>No state written, wrong namespace/account, reset or wrong ledger</td>
+<td>Minimal accept has no records; use owner-setting&#39;s write before expecting data</td>
+</tr>
+<tr>
+<td>Timeout after signing/submission</td>
+<td>Outcome unknown</td>
+<td>Read the journal hash via <code>tx</code>; do not recreate the payment blindly</td>
+</tr>
+<tr>
+<td>Faucet funded an address but <code>actNotFound</code> persists</td>
+<td>Wrong seed algorithm/derived address, or funding not validated yet</td>
+<td>Use <code>loadWallet(seed, expectedAddress)</code>; reuse the cache and wait for validated <code>account_info</code></td>
+</tr>
+<tr>
+<td><code>Invoke: Destination and Account must not be equal</code></td>
+<td>Self call encoded as an equal-address Destination</td>
+<td>Omit Destination entirely for self-Invoke</td>
+</tr>
+<tr>
+<td>JSON syntax error after PowerShell redirection</td>
+<td>Windows PowerShell 5.1 may have written UTF-16LE</td>
+<td>Use the reporting CLI&#39;s direct UTF-8 <code>--out</code>; BOM-marked older JSON can be read by the shared reader</td>
+</tr>
+<tr>
+<td>Faucet says wait/cooldown</td>
+<td>Explicit rate rejection</td>
+<td>Retry the same cached address with bounded delay; an unknown funding outcome is not permission to request again</td>
+</tr>
+<tr>
+<td><code>tesPARTIAL</code> during namespace deletion</td>
+<td>Bounded cleanup not finished</td>
+<td>Inspect remaining state and the target&#39;s deletion rules before another authorized cleanup</td>
+</tr>
+</tbody></table></div>
+<p>For the broader workflow see <a href="testing.html">testing and debugging</a>. Primary references: <a href="https://xahau.network/docs/hooks/concepts/compiling-hooks/">compilation</a> and <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/sethook/">SetHook</a>.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

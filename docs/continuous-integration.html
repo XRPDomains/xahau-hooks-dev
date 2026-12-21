@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux checks and release evidence · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#review-the-node-pin">Review the node pin</a><a href="#compare-agent-responses">Compare agent responses</a><a href="#trace-a-pipeline-run">Trace a pipeline run</a><a href="#restricted-networks">Restricted networks</a></details><article><h1 id="linux-checks-and-release-evidence">Linux checks and release evidence</h1>
+<p>The Linux verification workflow runs on pull requests and pushes to main. The source job uses Node 22.16.0 and runs the following command on Ubuntu without installing optional npm packages.</p>
+<pre><code class="language-sh">node --test --test-reporter=tap tests/*.mjs
+</code></pre>
+<p>Inspect the TAP artifact for skipped cases. A green source job cannot establish compiler, guard or ledger behavior. On pull requests, the source job compares the merge result with its first parent. Changes to scripts/, assets/ (including toolchain), tests/, .github/, package-files.txt or .gitattributes enable the ledger job. Deletions and moves out of those paths count. A missing base fails the check. Documentation-only PRs and pushes to main run source only. Nightly at 03:23 UTC and on manual dispatch, both ledger and pin checks run.</p>
+<ul>
+<li>The ledger job installs pinned tools through the normal shared-state starter and verifies two handlers, guard, local installation, the pinned node digest, accepted and reverted cases, final state, invariant checks and node shutdown. It retains only the named reports for 14 days. Review coverage and any missing paths separately.</li>
+<li>The pin job checks the latest upstream stable release tag against the pinned date and build number. A newer or unrecognized tag produces a workflow warning. The release lookup uses the read-only workflow token in this step only. Local checks work without a token. A failed API request fails the job. Neither changes the pin.</li>
+</ul>
+<p>To reproduce the ledger gate from the skill directory, choose fresh sibling directories.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../demo --ledger --out ../evidence --summary
+node scripts/check-ledger-run.mjs ../evidence/report.json
+</code></pre>
+<p>The second command checks the Linux run on the same Linux host. WSL results must be identified as WSL. Only a completed hosted job establishes a GitHub-hosted runner result. Use the <a href="release-check.html">archive check</a> separately before publishing.</p>
+<p>Manual dispatch runs the installed suite with fresh standalone receipts and checks shutdown recovery. It builds a two-emitter batch, installs the pinned explorer decoder and builds the public ten-handler example at a fixed revision. The fixture script lives in <code>.github/prepare-fixtures.sh</code> in the repository checkout. It requires GitHub and npm access. It keeps the integration inputs outside the skill archive. A missing fixture or any skipped test fails this job. Review regression.tap separately from the dependency-free source suite, which still permits skips.</p>
+<p>The separate <a href="batch-build.html#run-the-110-example-compatibility-check">110-example check</a> runs on manual dispatch and on PRs changing the corpus fixtures, compatibility or Guard repair rules, batch builder, corpus checker or standalone runner. The automatic comparison combines unchanged passing entries with freshly checked candidates. The two Guard repairs also run through test-project, eight mock boundary checks and a separate standalone ledger. See automatic.json, guard-projects.json, guard-cases.json and guard-ledger.json. The full reviewed 110-entry ledger run remains a separate baseline. Its job uses an independent Ubuntu runner and uploads comparison and execution reports for 14 days.</p>
+<h2 id="review-the-node-pin">Review the node pin</h2>
+<p>Review warnings weekly and before each release. Compare upstream release notes and amendment changes with the features in scripts/standalone.py. Check replay compatibility, transaction metadata, guard behavior and the download asset name. Verify the binary checksum against trusted release evidence before updating scripts/standalone.mjs. Test the proposed change in a branch on Linux and Windows with WSL. Run the ledger gate, the relay example and recovery fixtures. Record versions, hashes, amendments and limitations. Keep the previous pin if results diverge until reviewed.</p>
+<h2 id="compare-agent-responses">Compare agent responses</h2>
+<p>Run <code>node scripts/eval-contracts.mjs</code> to print three operation prompts. Send all three prompts together to a fresh agent with the candidate SKILL.md and no answer key. Save a JSON object keyed by the prompt IDs, each value the agent&#39;s flat JSON answer. Run <code>node scripts/eval-contracts.mjs --answers responses.json</code>. The exit status is nonzero when required fields are missing or differ. Scores cover routing, authority, layout, failure behavior and allowed effects. The scorer ignores extra fields. Review contradictions and code separately.</p>
+<p>Record agent, model, skill commit, prompt IDs, raw outputs and field scores. Compare the same prompts before and after changes. Unit tests use hand-authored answers to check the scorer. In a repository checkout, CI also replays a recorded Codex response.</p>
+<pre><code class="language-sh">node .github/evals/check-record.mjs
+node scripts/eval-contracts.mjs --answers .github/evals/codex-answers.json
+</code></pre>
+<p>The first command detects changes to the skill, prompts or answers. The second scores the recorded answers against current expectations. This replay does not call a model or measure variation between runs. A version-only bump in the skill metadata is allowed. The checker restores the recorded version before comparing the original digest. When instructions or prompts change, repeat the blind exercise and preserve the raw JSON in .github/evals/codex-answers.json. Update record.json with the agent, source commit, method, skillVersion and inputs from <code>node .github/evals/check-record.mjs --inputs</code> and SHA-256 of the trimmed UTF-8 answer with LF line endings. Review the new answers and scores before merging. Do not refresh hashes alone.</p>
+<p>Before every stable release, collect a fresh blind run even if only the version changed. CI warns on a version-only mismatch and fails on changed guidance, mismatched digests or failed contract checks. For a working tree record the base commit and exact SKILL.md Git blob as <code>skillBlob</code>.</p>
+<p>To include an independent Claude Code or Cursor run, use the same blind procedure in that client. Save both <code>claude-code-record.json</code> and <code>claude-code-answers.json</code> or the corresponding <code>cursor-</code> pair in <code>.github/evals/</code>. Use the same record fields as Codex with the actual agent and method. CI validates each supplied pair. A missing half fails the check.</p>
+<h2 id="trace-a-pipeline-run">Trace a pipeline run</h2>
+<p>Start with <code>execute()</code> in scripts/test-project.mjs. The following modules live under scripts/.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Review here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pipeline-runtime.mjs</td>
+<td>Process logs, stage state and shared run context</td>
+</tr>
+<tr>
+<td>pipeline-build.mjs</td>
+<td>Source discovery, compiler setup, guard and build</td>
+</tr>
+<tr>
+<td>pipeline-mock.mjs</td>
+<td>Fixtures, network scenarios and generated cases</td>
+</tr>
+<tr>
+<td>pipeline-ledger.mjs</td>
+<td>Property runs, invariants and isolated ledger execution</td>
+</tr>
+<tr>
+<td>pipeline-report.mjs</td>
+<td>Coverage, final status and evidence output</td>
+</tr>
+</tbody></table></div>
+<h2 id="restricted-networks">Restricted networks</h2>
+<p>For a previously prepared host, keep its trusted skill installation and dependencies, supply the pinned binary via --xahaud FILE if needed and run --offline --ledger --dry-run before an offline rehearsal. The preview checks presence. Actual execution verifies the binary. See <a href="agent-mode.html">sandbox options</a> for a clean host. A portable air-gapped distribution would also need host-specific Node, npm dependencies, headers, guard and binary provenance, license review and verification without a network. The standard archive does not contain those runtimes.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

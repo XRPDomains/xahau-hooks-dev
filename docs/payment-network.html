@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment networks · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a aria-current="page" href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Test & deploy</div><details class="toc"><summary>On this page</summary><a href="#existing-projects">Existing projects</a><a href="#evidence-and-limits">Evidence and limits</a></details><article><h1 id="multi-account-and-multi-emission-testing">Multi-account and multi-emission testing</h1>
+<p>From the skill directory with <a href="isolated-ledger.html">standalone prerequisites</a>, choose a new directory and run one command.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new relay --project ../my-relay --ledger
+</code></pre>
+<p>The starter writes a C Hook, policy and tests/network.json. It creates four disposable accounts and installs the same module with different parameters on two of them. The fixed amounts are for a local exercise only.</p>
+<pre><code class="language-text">payer ── 1000000 drops ──&gt; splitter
+                            ├── 100 ──&gt; relay ── 25 ──&gt; recipient
+                            └──  50 ─────────────────&gt; recipient
+</code></pre>
+<p>The two siblings can settle in either order. Each emitting installation stores 01 against the child ID, then its callback writes 02. Three final-state assertions check the settled values. Expect four payment cases, three emitted children, two generations and three callbacks. Funding and SetHook bring the original transaction count to ten. <a href="property-testing.html">Seeded exploration</a> checks a second amount on another disposable ledger by default.</p>
+<h2 id="existing-projects">Existing projects</h2>
+<p>Run <code>node scripts/test-project.mjs --project ../my-relay --ledger</code> to repeat. From the project root with the skill installed for Codex, use <code>node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger</code>. Omit --ledger for local WASM simulation. Each run gets a fresh evidence directory.</p>
+<p>When a project has no network plan, try <a href="network-discovery.html">automatic discovery</a> first. The agent can also prepare tests/network.json from its contract and handler manifest. Confirm the intended recipients, amounts and state transitions with the project owner if unknown. Do not infer authorization or monetary rules from an observed execution. A simple example for a single forwarding module with one parameter follows.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;accounts&quot;: {
+    &quot;customer&quot;: [],
+    &quot;shop&quot;: [{&quot;name&quot;: &quot;main&quot;, &quot;params&quot;: {&quot;savings&quot;: &quot;$reserve&quot;}}],
+    &quot;reserve&quot;: []
+  },
+  &quot;payments&quot;: [
+    {&quot;from&quot;: &quot;customer&quot;, &quot;to&quot;: &quot;shop&quot;, &quot;amount&quot;: &quot;1000000&quot;},
+    {&quot;parent&quot;: 0, &quot;via&quot;: &quot;main&quot;, &quot;from&quot;: &quot;shop&quot;, &quot;to&quot;: &quot;reserve&quot;, &quot;amount&quot;: &quot;50000&quot;}
+  ]
+}
+</code></pre>
+<ul>
+<li>Use 2–8 account aliases. Each array gives installation order. Use main for a single source or names from hook/config/handlers.json for a batch. Modules can be reused on different accounts. A single account needs distinct hashes. Every built handler and each installation must execute.</li>
+<li>Each installation may specify a 32-byte hex namespace. By default the one-based handler index is padded to 32 bytes. Use the same namespace for shared state on one account. Identical namespaces on different accounts remain independent.</li>
+<li>Installation params and optional first-payment params map UTF-8 keys to hex bytes or $alias values. The runner binds aliases to the disposable 20-byte IDs. Put all inputs in this plan. It takes precedence over automatic generation. Keep tests/ledger.json in a separate run. Other recognized project tests still have to pass.</li>
+<li>Payment zero is signed once. Declare each child after its zero-based parent, with via naming the emitter on from. For one emitter list siblings in emit call order. Children with identical parent, emitter, sender, destination and amount are ambiguous and rejected. Amounts are decimal strings of 1–9999999 drops.</li>
+<li>Optional expectState entries have account, handler, value and either key (32-byte hex) or payment (index whose transaction hash is the key). A null value requires absence. Example for the relay starter is <code>{&quot;account&quot;:&quot;relay&quot;,&quot;handler&quot;:&quot;main&quot;,&quot;payment&quot;:3,&quot;value&quot;:&quot;02&quot;}</code>.</li>
+</ul>
+<h2 id="evidence-and-limits">Evidence and limits</h2>
+<p>The simulator runs before deployment and again against the fresh account IDs. The probe checks installation and collects validated descendants by parent hash, sending account, HookHash, destination, amount and generation. After shutdown the pipeline rechecks the receipt journal, replays WASM in ledger and transaction order with the real IDs, checks execution order, codes, callback flags and emission counts, and compares every installed namespace on each account. A matching simulation alone cannot establish business correctness.</p>
+<p>Read ledger/network.json for inputs, ledger/receipts.json for the signed transaction journal, validated payments and final snapshots, and ledger/comparison.json for the replay and installation hashes. These files contain project data. No private keys are required to review them.</p>
+<p>This mode covers one successful native Payment tree per disposable ledger, up to 32 children, eight generations and 16 ledger closes. It models Payment handlers on the sender and destination and the emitting module&#39;s callback. It does not model arbitrary host APIs, fee calculation, expiry, retries, issued assets or rejected children. Unsupported behavior or missing receipts fail the run. Use <a href="async-testing.html">timeline tests</a> for synthetic failure cases.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

@@ -1,0 +1,7 @@
+{
+  "name": "Xahau Hooks Dev",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "postCreateCommand": "node scripts/doctor.mjs",
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

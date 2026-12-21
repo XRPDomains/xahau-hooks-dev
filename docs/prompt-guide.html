@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt library · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a aria-current="page" href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Get started</div><details class="toc"><summary>On this page</summary><a href="#start-here">Start here</a><a href="#choose-your-next-task">Choose your next task</a><a href="#create">Create</a><a href="#review">Review</a><a href="#audit">Audit</a><a href="#debug">Debug</a><a href="#test">Test</a><a href="#compare-versions">Compare versions</a></details><article><h1 id="prompts-for-your-first-xahau-hooks">Prompts for your first Xahau Hooks</h1>
+<p><a href="#start-here">Start here</a> · <a href="#create">Create</a> · <a href="#review">Review</a> · <a href="#audit">Audit</a> · <a href="#debug">Debug</a> · <a href="#test">Test</a> · <a href="#compare-versions">Compare versions</a></p>
+<h2 id="start-here">Start here</h2>
+<p><strong>Your first prompt</strong> · Open the skill folder in your AI agent and paste this.</p>
+<pre><code class="language-text">Explain what a Xahau Hook is using one simple payment.
+Then create a Hook that accepts every transaction it sees.
+Test it locally and show me what happened.
+</code></pre>
+<h3 id="prefer-to-go-step-by-step">Prefer to go step by step?</h3>
+<p><strong>Just want an explanation?</strong> Copy this into your chat. You can try it without installing anything.</p>
+<pre><code class="language-text">What is a Xahau Hook? Explain it with one simple payment example.
+Show me what happens if the Hook says yes or no. No code yet.
+</code></pre>
+<p><strong>Ready to build?</strong> Open the skill folder in an agent with terminal access.</p>
+<pre><code class="language-text">Read SKILL.md and use the minimal starter in a new folder.
+Create a Hook that says yes every time it runs.
+Test it locally and show me where it says yes in the code.
+</code></pre>
+<p>Look for <code>accept</code> in the example. It means this Hook lets the transaction continue. Other Hooks and ledger rules can still reject it.</p>
+<h2 id="choose-your-next-task">Choose your next task</h2>
+<p>Open your project and select the Xahau Hooks skill. If your agent needs directions, start with “Read the skill&#39;s SKILL.md and follow it.” Copy one prompt at a time. You can ask in your own language. For a first project, use temporary local accounts and keep your wallet and seed phrase private.</p>
+<p><strong>Which prompt fits?</strong> Choose <em>review</em> to understand what the code does, <em>audit</em> to check it against a rule, or <em>debug</em> to explain a result you didn&#39;t expect.</p>
+<h2 id="create">Create</h2>
+<h3 id="start-with-an-idea">Start with an idea</h3>
+<pre><code class="language-text">I want to limit outgoing payments to 10 XAH each.
+Before writing code, ask me what should happen at exactly 10 XAH,
+whether fees count and which payments the rule should cover.
+Turn my answers into a short table of examples I can check.
+</code></pre>
+<h3 id="build-the-rule-we-agreed-on">Build the rule we agreed on</h3>
+<pre><code class="language-text">Create a new Hook in a fresh folder using the rules we just agreed on.
+Build it and run our examples on a disposable local ledger only.
+For each example, show what we expected and what actually happened.
+Tell me if any example couldn&#39;t run.
+</code></pre>
+<h3 id="learn-by-changing-one-thing">Learn by changing one thing</h3>
+<pre><code class="language-text">Create a shared-state demo in a new folder. Run it locally first.
+In a copy, change the maximum from 9 to 12.
+Show me what changed for values 9, 10, 12 and 13.
+Explain why an old test might now disagree with the new rule.
+</code></pre>
+<h2 id="review">Review</h2>
+<h3 id="understand-an-unfamiliar-project">Understand an unfamiliar project</h3>
+<pre><code class="language-text">Read this project without changing it. Pick one payment and walk me
+through the Hooks in the order they run. What can each Hook read,
+save or reject? Point to the file behind each step.
+</code></pre>
+<h3 id="review-a-proposed-change">Review a proposed change</h3>
+<pre><code class="language-text">Compare my current edits with the last commit. Explain what a user
+would notice. Which existing tests cover the change?
+Suggest one missing example. Leave my files untouched.
+</code></pre>
+<h2 id="audit">Audit</h2>
+<h3 id="check-who-can-change-a-setting">Check who can change a setting</h3>
+<pre><code class="language-text">Our rule is that only the owner can change the setting.
+Check the code and existing tests against that rule, including the
+first save and later updates. For each conclusion, show the evidence
+or say what is missing. Do not change files or send transactions.
+</code></pre>
+<h3 id="check-what-happens-after-a-rejection">Check what happens after a rejection</h3>
+<pre><code class="language-text">Audit this rule on a disposable local ledger. If the second Hook
+rejects an update, the previous value must survive.
+Show the value before the attempt, the reason for rejection and
+the value afterwards. Leave the Hook code unchanged.
+</code></pre>
+<p>An agent can check specific rules and document gaps. A passing check covers only the behavior examined. For an independent assessment, have another reviewer examine the rules and evidence.</p>
+<h2 id="debug">Debug</h2>
+<h3 id="separate-a-setup-problem-from-a-code-problem">Separate a setup problem from a code problem</h3>
+<pre><code class="language-text">My first build failed. Find the first step that failed and explain
+the relevant error in plain language. Is a tool missing, or does
+the code need a change? Show me the smallest next step.
+Do not install tools or change files yet.
+</code></pre>
+<h3 id="understand-an-unexpected-rejection">Understand an unexpected rejection</h3>
+<pre><code class="language-text">I expected this payment to pass. Read the latest local test results.
+Show me which rule rejected it and the input that rule received.
+Compare it with a payment that passed. If the report doesn&#39;t tell
+us enough, say what we need to check next.
+</code></pre>
+<h3 id="try-a-repair-on-a-copy">Try a repair on a copy</h3>
+<pre><code class="language-text">Try automatic compatibility repair for the failed build.
+Keep my original files and rules unchanged. Show the proposed edits,
+which checks ran on the copy and anything that still needs review.
+If no supported repair fits, explain why. Use local tests only.
+</code></pre>
+<h3 id="follow-a-missing-payment">Follow a missing payment</h3>
+<pre><code class="language-text">The first payment succeeded, but I can&#39;t see the follow-up payment.
+Use the existing local results to check whether it was requested,
+created and completed, and whether the Hook received a reply.
+Tell me the last step you can confirm. Do not resend anything.
+</code></pre>
+<h2 id="test">Test</h2>
+<h3 id="check-a-limit">Check a limit</h3>
+<pre><code class="language-text">My rule allows payments up to and including 10 XAH.
+Test 9.999999, 10 and 10.000001 XAH locally.
+I expect the first two to pass and the third to be rejected.
+Show any difference between my expectation and the result.
+</code></pre>
+<h3 id="check-a-sequence-of-changes">Check a sequence of changes</h3>
+<pre><code class="language-text">Use the contact-book example in a new folder. Save a contact,
+update it and read it back. Repeat the last update.
+Show me the saved value at each step and whether repeating
+the update changed anything. Use local tests only.
+</code></pre>
+<h3 id="find-gaps-after-a-green-test-run">Find gaps after a green test run</h3>
+<pre><code class="language-text">Read the latest test report. Which rules did we actually check?
+Separate simulated results from transactions confirmed by a local node.
+List the three most useful missing tests in order of importance.
+Flag any expected result inferred from the code rather than supplied by me.
+</code></pre>
+<h2 id="compare-versions">Compare versions</h2>
+<h3 id="decide-whether-a-change-is-ready">Decide whether a change is ready</h3>
+<pre><code class="language-text">Run the same local examples on the previous and current versions
+in separate folders. Keep my working files intact.
+Compare accepted payments, rejections and saved values side by side.
+For each difference, tell me whether our written rules explain it.
+Do not publish or deploy to a public network.
+</code></pre>
+<p><strong>Useful follow-up for any result</strong></p>
+<pre><code class="language-text">Give me a short answer I can share with a teammate.
+What did we check, what did we learn and what remains uncertain?
+Link to the saved results. Suggest one next step.
+</code></pre>
+<p>For commands, project setup and report fields, see the <a href="developer-guide.html#run-and-interpret-project-checks">developer guide</a>.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

@@ -56,9 +56,14 @@ export async function finishPipeline(
     if (plan.status === 'CANDIDATE')
       plan.status = report.result === 'PASS' && report.guard === 'PASS' ? 'VERIFIED_CANDIDATE' : 'FAILED_CANDIDATE';
     plan.pipelineResult = report.result;
+    if(plan.diff){
+      const repair={label:plan.label,diff:plan.diff,deployable:false};
+      for(const item of [...(report.modules??[]),...(report.artifacts??[])])item.repair=repair;
+      report.warnings.push(plan.label+' · '+plan.diff);
+    }
     writeJSON(dest('repair.json'), plan);
     report.nextSteps.unshift(plan.status === 'VERIFIED_CANDIDATE'
-      ? 'Review the candidate edits and dependencies in repair.json. Project sources are unchanged.'
+      ? 'Review repair/review.diff and repair.json. Apply approved edits separately and rebuild without --repair.'
       : 'Review repair.json and the failing stage. No verified repair was produced.');
   }
   const compact = agentSummary(report, state.failed || state.partial ? 1 : 0);

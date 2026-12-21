@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test coverage · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a aria-current="page" href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Test & deploy</div><article><h1 id="hook-test-coverage-and-quality-assessment">Hook test coverage and quality assessment</h1>
+<p>From the skill folder run one command with the <a href="isolated-ledger.html">standalone prerequisites</a>.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../coverage-demo --ledger
+</code></pre>
+<p>For an existing project omit --new. With the skill installed for Codex run <code>node .agents/skills/xahau-hooks-dev/scripts/test-project.mjs --ledger</code> from the project root. Ordinary mock-only runs also produce coverage after a successful build.</p>
+<h2 id="read-the-report">Read the report</h2>
+<p>Open coverage.md in the evidence directory shown by the command. Start with the handler rows, the invariant list and the follow-up actions. Use coverage.json for per-handler details. report.json includes a coverage summary.</p>
+<ul>
+<li>Baseline measures the two directions of each compiled WASM if and br_if across unique captured mock inputs. This includes local fixture and generated observations, property trials and fault fixtures. Speculative network discovery is excluded. Identical inputs with the same starting state and result count once per handler.</li>
+<li>With probes adds only new mock observations obtained during the final coverage pass. A retained case must add a conditional direction or a distinct outcome and return code. Its observed result must replay on the original module. Inspect the case before adopting it as an independent expectation.</li>
+<li>Validated executions are counted from completed disposable ledger receipt reviews. The original and optional payment variation are separate ledgerRuns. Each Hook execution is counted, including callbacks. An accept earlier in a chain can precede another handler&#39;s rollback. Emission totals count reported emissions. Check the settlement and state evidence for their outcome.</li>
+<li>Entry counts distinguish hook from cbak. Transaction counts identify Invoke, Payment and other recognized types. The source exit list groups literal return codes by accept or rollback and links to their source lines. Duplicate codes cannot prove which line ran. Dynamic expressions need review. Source triggers are hints and may be intentionally disabled by routing.</li>
+<li>Business checks use <a href="business-invariants.html">invariant evidence</a> from each phase. A successful check applies to the tested inputs only. Review uncovered contract conditions, missing peer routes and absent callbacks separately from the branch percentage.</li>
+</ul>
+<h3 id="scope-of-the-percentage">Scope of the percentage</h3>
+<p>The installed CI suite checks full coverage after probes for shared-state (32 directions), owner-setting (18) and relay (34). It replays the saved cases on the original modules. Probes can fail the second field read, toggle a Hook or callback argument, change a record prefix without changing its length, vary a destination or simulate a second-generation payment. Review the saved cases in coverage-cases before adopting them. These synthetic conditions do not increase baseline coverage or prove that a ledger transaction can reach every direction.</p>
+<p>The measurement pass creates a temporary WASM copy in memory. Counters preserve the original predicate. The runner checks each replay against the recorded outcome, code, message, state, emissions, host calls and state accesses before counting it. Only the original checked bytes can be installed.</p>
+<p>Sites are indexed by WASM function and byte offset within its body. Mask 0 means unseen, 1 true, 2 false and 3 both. Each site contributes two directions to the denominator. Percentages are truncated to two decimals. Compiler optimizations, unconditional branches, select and br_table are outside this metric. Ledger receipts provide no branch trace. A module without measured conditions shows n/a. Unsupported instructions, missing evidence or a truncated capture can make the report incomplete.</p>
+<h3 id="quality-and-optional-ci-threshold">Quality and optional CI threshold</h3>
+<ul>
+<li>FAILED indicates a failed run or a missed threshold.</li>
+<li>INCOMPLETE indicates limited evidence or a measurement problem.</li>
+<li>REVIEW indicates remaining follow-up items. The pipeline can pass with review items.</li>
+<li>MEASURED means there are no outstanding automated prompts. Human review of business correctness still applies.</li>
+</ul>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --ledger --min-branch-coverage 75 --coverage-budget 24
+</code></pre>
+<p>The threshold is optional and ranges from 0 to 100. It checks aggregate baseline directions across the build after test execution. A missing denominator or measurement error fails an explicit threshold. Extra cases cannot satisfy it. A threshold failure can occur after the temporary node has stopped. Choose a target appropriate to the project.</p>
+<p>The additional mock budget is 16 attempts per module by default, adjustable from 0 to 64. The runner tries host result fixtures, alternate sender and transaction inputs, and parameter variations. These are direct mock calls. Some simulate conditions that cannot occur on the ledger. They never alter project tests, sign or submit a transaction.</p>
+<h3 id="replay-a-proposed-case">Replay a proposed case</h3>
+<p>Use the original cleaned WASM for that handler and the case path from coverage.md. For a batch build insert the handler directory under build. For example, from the skill directory run</p>
+<pre><code class="language-sh">node scripts/mock-hook.mjs --wasm RUN/build/writer/artifact/hook.cleaned.wasm --cases RUN/coverage-cases/writer-1.json
+</code></pre>
+<p>Replace RUN and the case filename with actual paths. Each case contains the starting namespace state, fixture and observed results. Keep evidence private. A temporary input journal is removed at the end of the run. Capture is bounded at 8 MiB and 512 distinct inputs per handler. Inspect summary.issues before drawing conclusions.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

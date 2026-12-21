@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool reference · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a aria-current="page" href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Resources</div><details class="toc"><summary>On this page</summary><a href="#run-and-interpret-project-checks">Run and interpret project checks</a><a href="#install-the-skill-and-build-a-hook">Install the skill and build a Hook</a><a href="#quick-start-for-grok-and-other-file-based-agents">Quick start for Grok and other file-based agents</a><a href="#installation">Installation</a><a href="#agent-discovery-and-invocation">Agent discovery and invocation</a><a href="#contents-and-learning-path">Contents and learning path</a><a href="#bundled-tools">Bundled tools</a><a href="#evidence-and-compatibility">Evidence and compatibility</a><a href="#maintenance-and-contributing">Maintenance and contributing</a></details><article><h1 id="installation-agent-prompts-and-tool-reference">Installation, agent prompts and tool reference</h1>
+<p>Run commands from the skill root. <a href="readme.html">Back to the quick overview</a>.</p>
+<p>For plain-language examples see the <a href="prompt-guide.html">prompt library</a>. The steps below are for developers who want to run checks directly or inspect an agent&#39;s work.</p>
+<h2 id="run-and-interpret-project-checks">Run and interpret project checks</h2>
+<p>For local ledger tests use Linux x86_64 or Windows with Ubuntu WSL x86_64, Node.js 20.12+, npm, Python 3 and g++ with C++17 support. See <a href="environment-setup.html">environment setup</a>, the <a href="windows-first-hook.html">Windows walkthrough</a> and <a href="first-run-errors.html">first-run errors</a>.</p>
+<p>From the extracted skill folder, preview a new project, create it and then rerun the checks. The first two commands require a fresh project path. For an existing project use only the third command with your own project path.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --dry-run
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
+node scripts/test-project.mjs --project ../my-first-hook --ledger --agent-report
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Evidence to inspect</th>
+<th>Further reading</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Did the run finish?</td>
+<td>Check the exit code, <code>result</code>, <code>failedStage</code> and <code>nextAction</code> in agent-summary.json. Confirm node shutdown for ledger runs.</td>
+<td><a href="test-project.html">Pipeline options</a> · <a href="agent-mode.html">Agent reports</a></td>
+</tr>
+<tr>
+<td>Did the original build pass?</td>
+<td>With <code>--repair</code>, read repair.json for the original failure, edits, hashes and candidate status. Recheck the adopted changes without the flag.</td>
+<td><a href="build-diagnostics.html">Compiler and Guard diagnostics</a></td>
+</tr>
+<tr>
+<td>What did the tests prove?</td>
+<td>Compare declared expectations with generated cases. Check ledger receipts separately from coverage.md and the mock results.</td>
+<td><a href="business-invariants.html">Business rules</a> · <a href="test-coverage.html">Coverage</a></td>
+</tr>
+<tr>
+<td>Did every handler run?</td>
+<td>Inspect the ordered manifest, routing and per-handler results. Compare state before and after a rejection.</td>
+<td><a href="multi-handler.html">Multi-Hook builds</a> · <a href="multi-hook-testing.html">Shared-state tests</a></td>
+</tr>
+<tr>
+<td>Did follow-up payments settle?</td>
+<td>Trace each emitted transaction to its parent and verify callbacks separately.</td>
+<td><a href="payment-network.html">Payment networks</a> · <a href="async-testing.html">Async tests</a></td>
+</tr>
+</tbody></table></div>
+<h2 id="install-the-skill-and-build-a-hook">Install the skill and build a Hook</h2>
+<p>From this checkout with Node 20+, install into an existing project. Select <code>antigravity</code>, <code>codex</code>, <code>claude</code> or <code>cursor</code>. The installer refuses to overwrite a previous copy.</p>
+<pre><code class="language-sh">node scripts/install-skill.mjs --agent codex --project &quot;../my-project&quot;
+cd &quot;../my-project&quot;
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --example minimal --setup --wsl Ubuntu
+node .agents/skills/xahau-hooks-dev/scripts/build-hook.mjs --source hook/src/hook.c --wsl Ubuntu
+</code></pre>
+<p>These commands use Windows Node and Ubuntu WSL with g++. On Linux or inside WSL omit <code>--wsl Ubuntu</code>. To build without a checker replace that option with <code>--compile-only</code> on both commands. The second build needs your own C file. See <a href="agent-build.html">agent build workflow</a> for other agents, supported examples, project-specific builds and troubleshooting.</p>
+<p>For older examples using PREPARE_PAYMENT_SIMPLE or PREPARE_PAYMENT_SIMPLE_TRUSTLINE, add <code>--legacy-payment</code> to a local build. The first matching build downloads a pinned macro.h, verifies its SHA-256 and caches it locally. This changes the header profile for matching entries. See <a href="batch-build.html">compatibility and native checks</a> before using the results.</p>
+<h2 id="quick-start-for-grok-and-other-file-based-agents">Quick start for Grok and other file-based agents</h2>
+<p>Clone/extract the complete folder into a readable location; native skill discovery is optional. Start with this direct-file prompt (replace both paths):</p>
+<pre><code class="language-text">Read /path/to/xahau-hooks-dev/SKILL.md and follow it.
+From the skill folder, start with node scripts/doctor.mjs --source-only.
+Task: review /path/to/project/hook.c for pointer/length safety and guard budget.
+Only load the references needed for this review. Do not edit, sign or deploy.
+Use source-only mode if the compiler/checker is unavailable.
+Report findings with file/line, trigger, evidence and unverified stages.
+</code></pre>
+<p>With Node 20+, the first terminal command can be <code>node scripts/doctor.mjs --source-only</code> from the skill root. It requires no npm install, native compiler, Docker or WSL and spawns no tool probes. For permitted lint/scaffold/layout/unsigned work, follow <a href="environment-setup.html#source-only-mode-no-compiler-required">source-only mode</a>. Without Node, source/protocol review still works; executable checks remain NOT_RUN. A chat-only Grok session cannot execute these tools without host-provided file/terminal access.</p>
+<p>For compiler-free WASM inspection and unsigned first-install practice, use the <a href="assets-examples-prebuilt-readme.html">prebuilt minimal Hook</a>, with a recorded producer guard PASS and source/build provenance. It verifies only that bundled pass-through example, not a modified project.</p>
+<p>Prefer one relevant reference initially: <a href="c-essentials.html">C essentials</a> for pointer/length review; <a href="state.html">State</a> for binary layouts; <a href="environment-setup.html">Environment setup</a> for missing tools. Expand only when a finding or next stage needs it. Example trigger phrases: “review this Xahau hook.c”, “check Hook guards”, “decode HookState”, “prepare an unsigned SetHook”. Agent lifecycle hooks and a general wallet adapter are different tasks.</p>
+<p><strong>New to Hooks? Start with <a href="quickstart.html">QUICKSTART.md</a></strong>: install the optional compiler, build and guard-check a small hook, prepare a testnet install, explicitly sign/submit, write a setting and read its state back. Optional examples are restricted to a fresh testnet installation; they never automatically deploy an existing project.</p>
+<p><strong>Windows / Cursor:</strong> <a href="windows-first-hook.html">First Hook on Windows</a> starts with a PowerShell local build + guard pipeline, before wallets or deployment. It also explains Cursor discovery, an optional scoped project rule and how to interpret fresh-output errors.</p>
+<p>If the machine lacks Node/npm, compiler dependencies or a checker, start with <a href="environment-setup.html">environment setup</a>. For NFT and issued-currency issuers, use the <a href="issuer-examples.html">issuer examples</a>: small C policy Hooks, offline transaction plans, negative cases and validated readback. Live issuance and asset transfers require project-specific verification.</p>
+<p>The <a href="agent-workflow.html">agent workflow</a> adds cached testnet wallet/funding, both seed algorithms, generic unsigned Invoke payloads, direct UTF-8 reports and a configured lint/test/build/guard/install/smoke/readback pipeline. Local validation is the default; live steps require explicit submission options and a reviewed project contract.</p>
+<p>The <a href="offline-framework.html">offline framework</a> adds a shared WASM mock runner, a schema-driven standalone codec/unsigned Invoke generator, a matching contact-book C example, and guard diagnostics combining declared budgets, observed visits and real checker totals. The <a href="auto-forward.html">auto-forward example</a> demonstrates emitted Payment, correlated callback and bounded owner retry, with saved standalone-node success/failure/recovery evidence. Native expiry and weak state-write fault injection remain unverified.</p>
+<p><a href="explorer-abi.html">Optional explorer ABI integration</a>, informed by XRPLWin&#39;s ABI skill, exports fixed-layout state projections and checks them with a separately obtained pinned explorer decoder. It complements the unsigned client schema, including negative overlap/endian tests; publication and installed-Hook identity need their own evidence.</p>
+<h2 id="installation">Installation</h2>
+<p>Clone this repository, download its source, or extract a release archive. Install the <strong>whole skill folder</strong>, named <code>xahau-hooks-dev</code>, at one of the locations below. Project paths are relative to the project where you want to use the skill; personal paths are relative to your home directory.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Project installation</th>
+<th>Personal installation</th>
+<th>Explicit invocation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Claude Code</td>
+<td><code>.claude/skills/xahau-hooks-dev/</code></td>
+<td><code>~/.claude/skills/xahau-hooks-dev/</code></td>
+<td><code>/xahau-hooks-dev</code></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>.cursor/skills/xahau-hooks-dev/</code></td>
+<td><code>~/.cursor/skills/xahau-hooks-dev/</code></td>
+<td>Type <code>/</code> in Agent chat and select <code>xahau-hooks-dev</code></td>
+</tr>
+<tr>
+<td><a href="https://antigravity.google/docs/skills/">Antigravity</a></td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td>Use project scope here</td>
+<td>Ask it to read <code>SKILL.md</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td><code>~/.agents/skills/xahau-hooks-dev/</code></td>
+<td><code>$xahau-hooks-dev</code></td>
+</tr>
+<tr>
+<td>Grok / other file-and-terminal agents</td>
+<td>Clone/extract into a readable directory</td>
+<td>No special discovery path assumed</td>
+<td><a href="agent-mode.html">Short prompts for review or ledger tests</a></td>
+</tr>
+</tbody></table></div>
+<p>For Antigravity, use <code>node scripts/install-skill.mjs --agent antigravity --project ../my-project</code>. Codex and Antigravity share the same workspace folder. Install once.</p>
+<p>Choose one installation per agent/scope to avoid conflicting copies. Some existing Codex installations also use <code>~/.codex/skills/</code>; keep a working installation there if your host discovers it. Do not assume one agent reads another agent&#39;s directories.</p>
+<p>The installed structure should look like:</p>
+<pre><code class="language-text">xahau-hooks-dev/
+    SKILL.md
+    README.md
+    agents/
+    references/
+    scripts/
+    assets/
+    tests/
+</code></pre>
+<p>On Windows, <code>~</code> normally corresponds to <code>%USERPROFILE%</code>; for example, Claude Code&#39;s personal installation is <code>%USERPROFILE%\.claude\skills\xahau-hooks-dev</code>. Refresh/restart the agent session if the skill does not appear. Check your host&#39;s current documentation for custom directories, managed installations, or remote environments.</p>
+<p>For example, to install directly from GitHub for Claude Code on macOS/Linux:</p>
+<pre><code class="language-sh">mkdir -p ~/.claude/skills
+git clone https://github.com/XRPDomains/xahau-hooks-dev.git ~/.claude/skills/xahau-hooks-dev
+</code></pre>
+<p>For Cursor or Codex, use the corresponding destination from the table. Run this only when the destination does not exist. Review and pin a trusted revision when reproducibility matters; cloning the default branch is not a version pin.</p>
+<p>Installation paths and invocation are documented by <a href="https://code.claude.com/docs/en/skills">Claude Code</a>, <a href="https://cursor.com/docs/skills">Cursor</a>, and <a href="https://learn.chatgpt.com/docs/build-skills">Codex</a>. These are installation instructions, not a claim that this release has been behaviorally tested in every agent.</p>
+<p>The skill is portable: it contains no project addresses, seeds, RPC presets, private environment files, or dependencies on a particular repository. Keep the <code>references</code>, <code>assets</code>, and <code>scripts</code> directories alongside <code>SKILL.md</code> when moving it.</p>
+<h2 id="agent-discovery-and-invocation">Agent discovery and invocation</h2>
+<p><code>SKILL.md</code> is the shared entrypoint: its name and description help compatible hosts select the skill, and its body routes the agent to relevant references. <code>agents/openai.yaml</code> is optional Codex-specific metadata; other hosts do not need it to follow the shared instructions. Discovery and permission behavior remain controlled by each host.</p>
+<p>Use your agent&#39;s invocation from the table, followed by the task. The task prompts below deliberately avoid host-specific command syntax. Without native skill discovery, use the <a href="#quick-start-for-grok-and-other-file-based-agents">direct-file prompt above</a>, specifying your project and permitted actions.</p>
+<p>Replace the paths and task fields before sending. The agent must be able to read the skill and project directories. Running the bundled tools requires a terminal with Node.js 20+; compiling and deploying Hooks requires the project&#39;s separate toolchain and network access. A chat-only agent can discuss the instructions but cannot verify local builds or submit transactions without those capabilities.</p>
+<p>For repeated use, add a short pointer to the project&#39;s supported instruction file, such as <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or a Cursor project rule:</p>
+<pre><code class="language-text">For Xahau C/WASM Hook tasks, read /path/to/xahau-hooks-dev/SKILL.md first.
+Load only the references needed for the task. Follow this project&#39;s protocol
+and respect the network actions explicitly authorized for the current task.
+</code></pre>
+<p>Installing or invoking the skill does not authorize deployment, signing, or spending funds. Xahau blockchain Hooks in this package are unrelated to agent lifecycle hooks provided by coding tools.</p>
+<h3 id="create-a-hook">Create a hook</h3>
+<pre><code class="language-text">Use the xahau-hooks-dev skill to create a minimal owner-controlled settings hook.
+Project: /path/to/project. Target: my configured Xahau test network.
+I am new to C: explain buffer lengths and API return checks beside the code.
+Define operations, state layout, errors and invariants first; implement and test.
+Build and validate the production artifact if the required tools are available.
+Do not deploy or submit transactions. Report unverified assumptions explicitly.
+</code></pre>
+<h3 id="review-and-fix">Review and fix</h3>
+<pre><code class="language-text">Use the xahau-hooks-dev skill to review hook/ against protocol/.
+Focus on authorization, pointer/length safety, guard budgets, state cleanup,
+weak execution, pending/refund recovery, and production-WASM behavior.
+Reproduce each actionable finding before fixing it where feasible.
+Changes may touch hook/ and tests/; do not change the protocol or deploy.
+Report severity, trigger, impact, location, evidence and remaining gaps.
+</code></pre>
+<h3 id="investigate-a-build-failure">Investigate a build failure</h3>
+<pre><code class="language-text">Use the xahau-hooks-dev skill to diagnose the guard-check failure in this build log.
+Inspect the exact cleaned artifact and pinned compiler/checker versions.
+Do not weaken validation, arbitrarily raise guards, or assume exported helpers
+are accepted by production. Propose or implement the smallest verified fix.
+</code></pre>
+<h3 id="read-and-write-a-hook">Read and write a hook</h3>
+<pre><code class="language-text">Use the xahau-hooks-dev skill to document and demonstrate direct RPC reads and writes
+for the operations defined in this project&#39;s protocol. Show key derivation,
+byte decoding, Invoke or Payment fields, and transaction result interpretation.
+Use my explicit endpoint/network configuration. Prepare unsigned writes only.
+Do not create an SDK or indexer and do not sign or submit transactions.
+</code></pre>
+<h3 id="deploy-or-upgrade">Deploy or upgrade</h3>
+<pre><code class="language-text">Use the xahau-hooks-dev skill to deploy the reviewed artifact to the test network
+specified in config, using the signer already configured for this task.
+Verify network identity, artifact/checker evidence, hook configuration and fees.
+Preserve existing state. Submit once, verify installed hashes, run the documented
+bootstrap and smoke checks, and report transaction hashes and state readback.
+Stop on unexplained failure; do not deploy mainnet or print signing secrets.
+</code></pre>
+<p>These are prompts, not permissions granted by installing the skill. Adapt paths, scope, target network, and desired outcome before use.</p>
+<h2 id="contents-and-learning-path">Contents and learning path</h2>
+<ol>
+<li><a href="architecture.html">Architecture</a>: operations, roles, state machines, project organization.</li>
+<li><a href="c-essentials.html">C essentials</a>: pointers, lengths, integers, binary data, lifetime.</li>
+<li><a href="runtime.html">Runtime/API contracts</a>: return values, routing, slots, execution phases.</li>
+<li><a href="build.html">Build/resources</a>: guards, inlining, memory, reproducible toolchains.</li>
+<li><a href="state.html">State</a>: layouts, key derivation, inventories, migration.</li>
+<li><a href="emit.html">Emit/recovery</a>: asynchronous outcomes and idempotent compensation.</li>
+<li><a href="read-write.html">Read/write</a>: RPC, unsigned transaction construction, result handling.</li>
+<li><a href="deployment.html">Deployment</a>: install, bootstrap, smoke and upgrade.</li>
+<li><a href="testing.html">Testing/debugging</a>: probes, failure injection, troubleshooting.</li>
+<li><a href="compatibility.html">Compatibility/sources</a>: authoritative references and version boundaries.</li>
+</ol>
+<p>First-run guides: <a href="toolchain-setup.html">toolchain setup</a>, <a href="hookon.html">HookOn calculator</a>, <a href="funding-and-fees.html">funding/fees/reserve</a>, <a href="first-run-errors.html">common errors</a>, and <a href="assets-examples-deploy-readme.html">testnet signing references</a>.</p>
+<p>Beginners should start with C essentials, then <a href="assets-examples-readme.html">examples</a>. References are loaded on demand rather than injected together.</p>
+<h2 id="bundled-tools">Bundled tools</h2>
+<h3 id="core-commands">Core commands</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>From the skill folder</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>node scripts/doctor.mjs --source-only</code></td>
+<td>Check Node without installing dependencies</td>
+</tr>
+<tr>
+<td><code>node scripts/test-project.mjs --new owner-setting --project ../demo --ledger</code></td>
+<td>Create, build and test one example. Omit <code>--new owner-setting</code> for reruns</td>
+</tr>
+<tr>
+<td><code>node scripts/init-project.mjs --help</code></td>
+<td>Create files without running the pipeline</td>
+</tr>
+<tr>
+<td><code>node scripts/mock-hook.mjs --help</code></td>
+<td>Run simulated cases against a compiled Hook</td>
+</tr>
+</tbody></table></div>
+<h3 id="advanced-tools">Advanced tools</h3>
+<p>For most projects, use the commands above. The pipeline calls the individual tools below. See <a href="advanced-workflows.html">advanced workflows</a> for specialized cases.</p>
+<p>Requires Node.js <strong>20+</strong>. Core scripts have no third-party npm dependencies. The optional compiler and signing/WebSocket examples have their own exact dependency versions and locks; see <a href="toolchain-setup.html">toolchain setup</a> and <a href="assets-examples-deploy-readme.html">the deployment reference</a>. Run commands from this skill directory or use absolute script paths.</p>
+<pre><code class="language-sh">node scripts/doctor.mjs
+node scripts/lint-source.mjs --source /path/to/hook.c
+node scripts/doctor.mjs --docker
+node scripts/doctor.mjs --docker --image xahau-hooks-dev-toolchain:1.1
+node scripts/hookon.mjs --types Payment,Invoke
+node scripts/init-project.mjs --out /new/project/path --name my-hook
+node scripts/inspect-artifact.mjs --wasm /path/to/final.wasm --policy assets/minimal-artifact-policy.json
+node scripts/inspect-artifact.mjs --wasm /path/to/final.wasm --policy /path/to/project-policy.json --guard /path/to/guard_checker
+node scripts/decode-state.mjs --layout assets/state-layout.example.json --hex 01000000000000002A
+node scripts/read-state.mjs --config /path/to/network.json --account rAddress --namespace HEX64 --out snapshot.json
+node scripts/summarize-tx.mjs --file /path/to/tx-response.json
+node --test tests/tools.test.mjs tests/beginner-tools.test.mjs tests/optional-examples.test.mjs tests/usability.test.mjs tests/environment.test.mjs tests/issuer-examples.test.mjs tests/agent-workflow.test.mjs
+node scripts/validate-package.mjs
+</code></pre>
+<ul>
+<li>Artifact inspection without a guard checker reports <strong>NOT_RUN</strong> for the guard stage. A structural PASS is not a deployment PASS. Without a policy it reports observations and exits 2.</li>
+<li>Source lint emits heuristic review findings with line numbers; it does not preprocess C or prove return checking, memory safety or guard correctness. <code>NO_FINDINGS</code> is not an audit PASS. See <a href="testing.html">testing</a>.</li>
+<li>Project initialization creates only a new source/documentation layout. Its parent must exist; an existing destination is refused. It does not install a toolchain, initialize Git or touch a network.</li>
+<li>The sample artifact policy accepts only the minimal pass-through example. Derive other policies from reviewed source and the target API; do not expand the policy just to silence an unknown import/export.</li>
+<li><code>read-state</code> requires an explicit <strong>HTTP(S)</strong> JSON-RPC endpoint and expected network ID. The optional <code>assets/examples/deploy/read-state-websocket.mjs</code> supports WS(S) using the locked Xahau library. Both pin validated reads and check network identity; neither signs or subscribes. Use the appropriate transport rather than passing a WebSocket URL to the HTTP reader.</li>
+<li><code>read-state --config</code> expects a JSON file with <code>endpoint</code> and <code>networkId</code>; alternatively use <code>--endpoint URL --network-id ID</code>. For custom application writes see the <a href="deployment.html#project-submitter-template">project submitter template</a>; for strings/URLs see <a href="state.html#variable-length-state-example">variable-length state</a>.</li>
+<li><code>summarize-tx</code> accepts a saved JSON <code>tx</code> response. <code>tesSUCCESS</code> alone does not prove the hook ran or that an emitted workflow completed.</li>
+<li>Commands emit JSON, errors to stderr, and nonzero exit codes on failure. The optional testnet submission reference requires <code>--submit</code>, a matching signer, explicit fee cap and new journal; no helper automatically resubmits a transaction. Network writes require authorization for the current task.</li>
+</ul>
+<p>The external guard checker must be executable in Node&#39;s operating environment, or use the explicit Windows <code>--wsl DISTRO</code> adapter for a Linux checker. No arbitrary shell commands are passed. The success marker matches the reviewed checker family; a different checker output format needs an explicit reviewed adapter, not a false PASS. Import/export inspection checks names and kinds, not function signatures; the production validator remains required.</p>
+<p>See <a href="assets-readme.html">asset formats</a> for configuration details. Tool tests use local fixtures and mock HTTP/WebSocket servers, never a live network. Optional codec/signer/issuer tests report SKIP when their npm dependencies are absent; install the relevant lock to exercise them. Issuer WASM probes also require the optional npm compiler, build fresh production artifacts and instrument only test copies for memory access; guard validation is a separate command.</p>
+<h2 id="evidence-and-compatibility">Evidence and compatibility</h2>
+<p>Use <a href="assets-report-template.html">the report template</a>. Keep compilation, static guard validation, native tests, mocked probes, node validation, live transactions, and recovery tests separate. Unavailable tools or untested phases remain <strong>NOT_RUN</strong>, not PASS.</p>
+<p>The release checks cover project-local CLI installation, fresh and cached builds, guard, isolated ledger receipts and native Payment callbacks. A passing run can still have quality findings. Review generated expectations and coverage against your project contract. Public network behavior, GUI discovery and custom runtimes need separate verification.</p>
+<p>See <a href="verification.html">release verification</a> for the actual checks and untested stages of this release.</p>
+<p>Network capabilities and APIs evolve. The skill is not a frozen protocol specification: record the exact target headers, validator, amendments, toolchain, dependencies, artifact hashes and test evidence in each project. Consult <a href="compatibility.html">compatibility</a> before adopting an example. A successful testnet deployment or review is not a mainnet certification.</p>
+<h2 id="maintenance-and-contributing">Maintenance and contributing</h2>
+<p>Add a rule when a reproducible failure demonstrates its value. Include symptom, cause, applicable versions, fix and regression coverage. Distinguish official rules from observed toolchain behavior. Avoid copying application-specific roles, constants or state keys into general guidance.</p>
+<p>For changes, run the tool tests, validate local Markdown links and skill frontmatter, and execute any changed example at its claimed verification level. Never publish secrets, wallet seeds, real signing fixtures or private incident logs. Release archives should contain the skill folder, not runtime caches, <code>node_modules</code>, build outputs or local credentials.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {args, integer, jsonFile, main, print, required} from './lib.mjs';
+import {candidateReview} from './repair-review.mjs';
 import {guardResult} from './guard.mjs';
 import {wslPath} from './wsl-path.mjs';
 main(() => {
@@ -16,7 +17,7 @@ main(() => {
   const module = new WebAssembly.Module(bytes);
   const imports = WebAssembly.Module.imports(module).map(x => `${x.module}.${x.name}:${x.kind}`).sort();
   const exports = WebAssembly.Module.exports(module).map(x => `${x.name}:${x.kind}`).sort();
-  const report = {bytes:bytes.length, sha256:crypto.createHash('sha256').update(bytes).digest('hex'),
+  const report = {repair:candidateReview(artifact),bytes:bytes.length, sha256:crypto.createHash('sha256').update(bytes).digest('hex'),
     wasmValid:true, imports, exports, structure:'NOT_CONFIGURED', guard:'NOT_RUN'};
   if (a['--policy']) {
     const p = jsonFile(a['--policy']);

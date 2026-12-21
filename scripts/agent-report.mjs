@@ -36,9 +36,37 @@ export function agentSummary(r,exit){
     cases:{passed:uncounted?null:(r.projectCases??0)-(r.failedProjectCases??0),
       failed:uncounted?null:r.failedProjectCases??0,generated:r.generatedCases??0,
       ledger:r.ledger?.cases??0},
-    ...(r.repair?{repair:{status:r.repair.status,appliedToProject:false,candidate:r.repair.candidate}}:{}),
+    ...(r.repair?{repair:{status:r.repair.status,appliedToProject:false,candidate:r.repair.candidate,
+      label:r.repair.label,diff:r.repair.diff,deployable:false}}:{}),
     quality:r.coverage?.quality??'NOT_RUN',failedStage:failed?.name??null,
     nextAction:next,evidence:r.out??null,plan:r.plan??null,source:r.source??null};
+}
+
+// A preview only reads local files. Starting WSL to probe a distro belongs in doctor.
+function onPath(tool){
+  return (process.env.PATH??'').split(path.delimiter).filter(Boolean).some(dir=>{
+    try{
+      const file=path.join(dir,tool);
+      fs.accessSync(file,fs.constants.X_OK);
+      return fs.statSync(file).isFile();
+    }catch{return false;}
+  });
+}
+
+export function previewHost(a,{platform=process.platform,arch=process.arch,has=onPath,root}={}){
+  if(a['--source-only']||a['--compile-only'])return [];
+  const tools=a['--ledger']?['g++','python3']:['g++'];
+  if(arch!=='x64'||!['linux','win32'].includes(platform))
+    return ['Use Linux x86_64 or Windows x64 with Ubuntu WSL for the supported full setup.'];
+  if(platform==='win32'){
+    const proof=root&&path.join(root,'build/guard/provenance.json');
+    const distro=a['--wsl']??(proof&&exists(proof)?jsonFile(proof)?.wsl:null)??'Ubuntu';
+    const label=/^[a-zA-Z0-9_][a-zA-Z0-9_. -]*$/.test(distro)?JSON.stringify(distro):'DISTRO';
+    const status=has('wsl.exe')?'WSL tools unverified':'wsl.exe missing from PATH';
+    return [status+'. Check '+tools.join(' and ')+' in WSL before setup. Run node scripts/doctor.mjs --wsl '+label+' for the selected distribution.'];
+  }
+  const missing=tools.filter(tool=>!has(tool));
+  return missing.length?['Missing from PATH: '+missing.join(', ')+'. Check Linux prerequisites with node scripts/doctor.mjs.']:[];
 }
 
 export function preview(root,project,a){
@@ -84,6 +112,7 @@ export function preview(root,project,a){
     }
     steps.push('Measure mock coverage and write evidence');
   }
-  return {result:blocked.length?'BLOCKED':'DRY_RUN',plan:{project,sources,steps,downloads,blocked,evidence},
-    nextSteps:[blocked.length?'Provide missing local tools or allow setup.':'Preview only. Remove --dry-run to execute.']};
+  const warnings=previewHost(a,{root});
+  return {result:blocked.length?'BLOCKED':'DRY_RUN',plan:{project,sources,steps,downloads,blocked,warnings,evidence},
+    nextSteps:[blocked.length?'Provide missing local tools or allow setup.':warnings[0]??'Preview only. Remove --dry-run to execute.']};
 }

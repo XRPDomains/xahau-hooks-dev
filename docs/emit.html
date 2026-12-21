@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emission, callbacks and recovery · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#establish-the-actual-runtime-contract">Establish the actual runtime contract</a><a href="#separate-milestones">Separate milestones</a><a href="#failure-and-idempotency">Failure and idempotency</a><a href="#tests-required-for-a-production-claim">Tests required for a production claim</a></details><article><h1 id="emission-callbacks-and-recovery">Emission, callbacks and recovery</h1>
+<p>For concrete C, exact state layout, native standalone reproduction and evidence boundaries, use <a href="auto-forward.html">auto-forward</a>. Its shared mock tests exercise error branches; native success, child engine failure and bounded owner recovery were separately validated.</p>
+<h2 id="establish-the-actual-runtime-contract">Establish the actual runtime contract</h2>
+<p>Before implementation inspect pinned headers, enabled amendments, node source and a known working example for the same runtime. Document preparation API signature, supported transaction serialization, fee/burden/generation rules, callback routing and how success/failure is observable. Modern preparation APIs may differ from older hand-built <code>EmitDetails</code> templates; do not mix them.</p>
+<p><code>cbak(reason)</code> receives a runtime-defined reason, not an assumed engine result. Do not promise that <code>otxn_slot</code> exposes transaction result metadata. Verify the exact callback object/result path for this node. Cover accepted-but-failed execution, expiry and callback absence according to the supported contract. If the contract remains unresolved, deliver a design and unverified boundary rather than a fabricated callback implementation.</p>
+<h2 id="separate-milestones">Separate milestones</h2>
+<pre><code class="language-text">input validated -&gt; pending persisted -&gt; emission accepted
+    -&gt; emitted transaction validated -&gt; application postcondition verified
+    -&gt; finalized OR recoverable/refund state
+</code></pre>
+<p>Emission accepted by the API is not successful ledger execution. A successful mint/offer is not recipient ownership. A parent <code>tesSUCCESS</code> is not confirmation of every emitted child. Map every business transition to an observable ledger fact.</p>
+<p>Use deterministic correlation keys with collision/replay protection. Store the destination, amount, operation phase and information needed for recovery. Validate destination and refund amount independently of untrusted callback input.</p>
+<h2 id="failure-and-idempotency">Failure and idempotency</h2>
+<p>Reserve needed emission capacity before building dependent transactions. Verify every serialization/preparation/emission return value. Do not delete pending merely because a refund was requested: define what happens if that refund expires, fails or its confirmation is missed. Record enough state to prevent duplicate refund while permitting legitimate recovery.</p>
+<p>Make callback and public reconciliation idempotent. Authorize retries by the pending operation and ledger evidence, not an arbitrary caller-supplied amount. Define whether callback order matters and how stale or duplicate events behave. Bound the number of emissions and retry generations.</p>
+<h2 id="tests-required-for-a-production-claim">Tests required for a production claim</h2>
+<ul>
+<li>Successful child transaction and final readback.</li>
+<li>Preparation/emission rejection with no false completion.</li>
+<li>Validated child engine failure and supported expiry/failure callback.</li>
+<li>Repeated callback/reconciliation and callback absence recovery.</li>
+<li>Refund failure/retry without loss or double payment.</li>
+<li>State write failure at each transition, including native weak-phase behavior.</li>
+</ul>
+<p>Mocked tests can check state-machine branches and serialization fixtures, but cannot establish real callback routing, native rollback semantics or acceptance by consensus. Keep those verification gaps visible.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

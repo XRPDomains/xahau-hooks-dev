@@ -1,0 +1,51 @@
+Xahau Hooks Dev documentation
+
+Serve HTML with Content-Type: text/html; charset=utf-8 for browsers and CLI readers.
+For Nginx use "charset utf-8;" in the site location. For Apache use
+"AddDefaultCharset UTF-8" in the site directory configuration.
+Check the response with curl -I after deployment.
+
+Publish the contents of docs/ to any static directory. For example, put
+index.html and its siblings in a server directory named xahau-hooks-dev-skill.
+Use a trailing slash for the directory URL. Configure the server to redirect
+directory requests to the slash form and serve index.html by default.
+Keep all generated files together. Do not publish the repository root, build tools,
+project directories, node_modules, wallet files or local test evidence.
+
+Serve HTML (including extensionless routes) and evidence.json with
+Cache-Control: no-cache so browsers revalidate them. Keep query strings
+in the CDN cache key. Each build adds a content hash to CSS, JavaScript
+and logo URLs. After changing a previous long-lived cache policy, purge
+old HTML at the CDN and hard-refresh existing browser tabs.
+
+The site uses relative URLs, standard HTML, CSS, SVG, JSON and JavaScript.
+It needs no rewrite rules, domain setting, runtime package manager or database.
+No analytics or third-party scripts are loaded. HTTPS is recommended for the
+clipboard. Release downloads and upstream sources require internet access.
+
+Build the site with Vite 8 and npm. Use Node 20.19+ on the 20.x line or
+Node 22.12 and newer. These requirements apply to the docs build only.
+Run from the repository root.
+
+  npm ci --prefix tools/docs --ignore-scripts
+  npm run dev --prefix tools/docs
+  npm run build --prefix tools/docs
+  npm run preview --prefix tools/docs
+
+Dev and preview are optional local servers. Stop either with Ctrl+C.
+Vite reads source in tools/docs and rebuilds docs/ from scratch. Never
+put hand-edited files in docs/. The relative base works at any depth.
+A classic JS bundle keeps the downloaded HTML usable via file URLs too.
+
+The build renders package Markdown, the quick guides in tools/docs, and
+a self-contained test snapshot. It checks local page links and section anchors.
+Installation links point to the repository specified in package.json.
+Release instructions belong in the repository README. A new release alone
+does not require a site rebuild. To refresh measured results on a running
+server, replace evidence.json with a compatible public report. The browser
+loads it on the overview and evidence pages. Keep tools/docs/evidence.json
+in sync for future builds and offline use. No live GitHub API is needed.
+Test a nested path and a narrow screen before release.
+
+Only deploy the static output. The skill installer uses package-files.txt.
+Git release archives omit docs/ and tools/docs/ via .gitattributes.

@@ -4,22 +4,38 @@
 
 A Hook is a small program on a Xahau account. It can reject a payment, save a setting or trigger another transaction. With this skill, you can start in plain language, even if you've never written C.
 
-[Download **1.7.5**](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.5/xahau-hooks-dev-1.7.5.zip) · [Quickstart](QUICKSTART.md) · [Example prompts](#what-can-i-ask-my-agent-to-do) · [Release notes](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.5)
+[GitHub repository](https://github.com/XRPDomains/xahau-hooks-dev) · [Quickstart](QUICKSTART.md) · [Copy a prompt](references/prompt-guide.md) · [Releases](https://github.com/XRPDomains/xahau-hooks-dev/releases)
 
 ## Try it with your AI agent
 
-1. Extract the ZIP and open the whole `xahau-hooks-dev` folder in your agent.
-2. Give the agent file and terminal access, then paste this prompt.
+Give your agent this request if it can access GitHub and your project files.
 
 ```text
-Read SKILL.md and use the shared-state starter to create a new project
+Read https://github.com/XRPDomains/xahau-hooks-dev and its SKILL.md.
+Find the latest stable release. Tell me the version and install the complete
+skill for this project, preserving any existing installation and local edits.
+Check my setup. Do not use my wallet or submit public transactions.
+```
+
+<!-- repo-install-start -->
+### Choose a version
+
+- **New project** · Open the [latest stable release](https://github.com/XRPDomains/xahau-hooks-dev/releases/latest). Choose the packaged skill under Assets and compare its SHA-256 with the matching release report.
+- **Reproduce a previous run** · Choose the same tag from [all releases](https://github.com/XRPDomains/xahau-hooks-dev/releases). To reproduce the **1.7.6** examples, ask your agent to use tag `v1.7.6`. Check the version in `SKILL.md` and keep the tag with your test results.
+- **Contribute** · Use a checkout of the main branch for development. It may contain changes since the latest release.
+
+<!-- repo-install-end -->
+If you prefer to install manually, open the complete skill folder in an agent with file and terminal access. Then try this prompt.
+
+```text
+Read SKILL.md and use the owner-setting starter to create a new project
 called my-first-hook in a fresh folder. Check my setup first.
 Build and test it on a disposable local ledger only.
-Show me what happens when the account saves 3 and then tries to save 10.
+Compare the owner's update with an update from another account.
 Explain the result in plain language and tell me where to find the tests.
 ```
 
-**What should happen?** Two Hooks work together. The first saves a number. The second rejects numbers above 9. When you try 10, the whole update is undone and the stored value stays **3**. That rejection is a passing test. [See all four example cases](references/multi-hook-testing.md#first-project).
+**What should happen?** One Hook lets the owner save a setting. Another account's update is rejected and the original setting survives. For a second exercise, [test two Hooks sharing a value](references/multi-hook-testing.md#first-project).
 
 **No wallet or real funds needed.** The demo uses temporary accounts. First use downloads build tools and a 184 MB node. Want to check first? Ask “Preview the setup and downloads without installing anything.” [Check system requirements](references/environment-setup.md).
 
@@ -29,6 +45,7 @@ Copy the whole skill folder to the path for your agent, then open your project i
 
 | Agent | Where to put the folder | How to start |
 |---|---|---|
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/xahau-hooks-dev/` | Ask it to read `SKILL.md` in the workspace |
 | Codex | `.agents/skills/xahau-hooks-dev/` | Type `$xahau-hooks-dev` and your request |
 | Claude Code | `.claude/skills/xahau-hooks-dev/` | Type `/xahau-hooks-dev` and your request |
 | Cursor | `.cursor/skills/xahau-hooks-dev/` | Type `/` in Agent chat and select the skill |
@@ -38,22 +55,31 @@ If the skill doesn't appear, point your agent to `SKILL.md` directly. [More inst
 
 ## What can I ask my agent to do?
 
-| Goal | Prompt to try | Learn more |
-|---|---|---|
-| Turn an idea into a Hook | “Only the owner can change my setting. Explain the rules before writing code.” | [Project examples](references/build-contracts.md) |
-| Review existing code | “Who can change this value? Show me the relevant lines. Don't edit anything.” | [C review guide](references/c-essentials.md) |
-| Find missing tests | “Try values just below, at and above my limit. Which cases are still missing?” | [Test generation](references/generate-chain.md) · [Coverage](references/test-coverage.md) |
-| Test multiple Hooks | “Show me whether a rejected payment undoes both Hooks’ changes.” | [Shared state](references/multi-hook-testing.md) |
-| Follow a payment | “Trace the payment across accounts. Which follow-up transactions completed?” | [Multi-account tests](references/payment-network.md) · [Callbacks](references/async-testing.md) |
-| Fix a failed build | “Try a repair on a copy. Show the changes and rerun the same checks.” | [Automatic repair](references/build-diagnostics.md#automatic-compatibility-repair) |
+Pick a row and paste the request into your agent. You can ask in your own language.
+
+| I want to… | Try asking… |
+|---|---|
+| [Plan a Hook](references/prompt-guide.md#create) | “I want to limit outgoing payments to 10 XAH. Ask me about exceptions before writing code.” |
+| Create and test it | “Build the rule we agreed on in a new folder. Use a local ledger and show me one payment that passes and one that doesn't.” |
+| [Review a Hook](references/prompt-guide.md#review) | “Explain this Hook as if I'm new to Xahau. Who can use it and what does it save? Don't edit anything.” |
+| [Audit a rule](references/prompt-guide.md#audit) | “Only the owner should be able to update this setting. Check the code and tests. Show the evidence and any gaps. Don't change files.” |
+| [Debug a rejection](references/prompt-guide.md#debug) | “I expected this payment to pass. Which rule rejected it? Compare it with one that worked.” |
+| Check my setup | “Why did the build stop? Explain the first error before installing or changing anything.” |
+| Try a fix | “Try automatic repair on a copy. Show me what changed and which checks passed. Leave my original files alone.” |
+| [Test a limit](references/prompt-guide.md#test) | “The maximum is 10 XAH. Test just below, exactly at and just above 10 on a local ledger.” |
+| Check several Hooks | “When the second Hook rejects an update, does the first change disappear? Show me the saved value before and after.” |
+| Follow a payment | “Read the test results. Did the follow-up payment finish? Show me the last confirmed step. Don't resend anything.” |
+| [Compare versions](references/prompt-guide.md#compare-versions) | “Run the same local tests before and after my change. Which results are different?” |
+
+**[Browse the full prompt library](references/prompt-guide.md)** for longer examples you can copy, including what to ask when all tests pass.
 
 ### Start with an editable Hook
 
-“Create an `owner-setting` project. Show me where to change the rule and how to test it.” [Build guide](references/agent-build.md).
+“Create an `owner-setting` project. Show me where to change the rule and how to test it.”
 
 ### Build a contact book
 
-“Create a `contact-book` project. Walk me through saving and updating a contact.” [Review a contact update](references/agent-build.md#review-a-contact-update).
+“Create a `contact-book` project. Walk me through saving and updating a contact.”
 
 ## Which kind of test do I need?
 
@@ -65,29 +91,17 @@ If the skill doesn't appear, point your agent to `SKILL.md` directly. [More inst
 
 A [local ledger](references/isolated-ledger.md) runs on one node. Use testnet to check behavior across a network.
 
-**After a test**, ask “What passed, what was rejected as expected, and what couldn't you verify?” Check generated tests against your own rules. If the agent tried a repair, review `repair.json` before applying changes to your project.
+**After a test**, ask “What passed, what was rejected as expected, and what couldn't you verify?” Check generated tests against your own rules. If the agent tried a repair, ask to see the changes before adopting them.
 
-<details>
-<summary>Prefer the terminal? Show setup and commands</summary>
+## Going further
 
-For local ledger tests use Linux x86_64 or Windows with Ubuntu WSL x86_64, Node.js 20.12+, npm, Python 3 and g++ with C++17 support. [Setup](references/environment-setup.md) · [Windows walkthrough](references/windows-first-hook.md) · [Common first-run errors](references/first-run-errors.md)
-
-From the skill folder, create a demo in a new directory.
-
-```sh
-node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
-```
-
-For repeat runs, remove `--new shared-state`. Add `--dry-run` to preview or `--repair` to try supported fixes.
-
-[All test options](references/test-project.md) · [Build several Hooks](references/multi-handler.md) · [Developer guide](references/developer-guide.md)
-
-</details>
+- **Learning by doing?** Follow the [first project walkthrough](QUICKSTART.md) or [try another prompt](references/prompt-guide.md).
+- **Developing a project?** See the [developer guide](references/developer-guide.md#run-and-interpret-project-checks) for terminal commands, setup, test reports and troubleshooting.
 
 ## What's been verified?
 
-[Version 1.7.5](VERIFICATION.md) · 202 installed tests passed. Of 110 examples, 90 passed the Guard checker unchanged and 20 passed after automatic repairs. The full ledger test used a separately reviewed copy.
+[Verification history](VERIFICATION.md) records which versions were tested and distinguishes automatic repairs from the separately reviewed ledger examples.
 
-[CI results](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50741898684) · [ZIP checksum and release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.5/release-report-1.7.5.json) · [Contributing](references/continuous-integration.md)
+[CI results](https://github.com/XRPDomains/xahau-hooks-dev/actions) · [Contributing](references/continuous-integration.md)
 
 [Roadmap](PLAN.md) · [MIT license](LICENSE)

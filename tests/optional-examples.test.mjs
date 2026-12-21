@@ -34,6 +34,11 @@ test('optional signer stays offline without submit and rejects mainnet, stale ev
     const run=(...extra)=>spawnSync(process.execPath,[path.join(root,'assets/examples/deploy/submit-testnet.mjs'),
       '--config',config,'--tx',transaction,'--evidence',proof,...extra],{encoding:'utf8',timeout:60000,env:{...process.env,XAHAU_TESTNET_SEED:''}});
     const offline=run();assert.equal(offline.status,0,offline.stderr);assert.equal(JSON.parse(offline.stdout).stage,'OFFLINE_REVIEW_ONLY');
+    fs.writeFileSync(proof,JSON.stringify({...evidence,repair:{deployable:false,diff:'review.diff'}}));
+    const rejected=run('--submit');
+    assert.equal(rejected.status,1);
+    assert.match(rejected.stderr,/generated repair — review the diff/);
+    fs.writeFileSync(proof,JSON.stringify(evidence));
     const missingCap=run('--submit');assert.equal(missingCap.status,1);assert.match(missingCap.stderr,/max-fee-drops/);
     fs.writeFileSync(proof,JSON.stringify({...evidence,sha256:'wrong'}));assert.equal(run().status,1);
     fs.writeFileSync(proof,JSON.stringify(evidence));

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png"><link rel="stylesheet" href="site.css"><script defer src="app.js"></script></head>
+<body class="{{mode}}"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="{{repo}}">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation">{{nav}}</nav><main id="content">{{heading}}{{toc}}<article>{{html}}</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="{{repo}}/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

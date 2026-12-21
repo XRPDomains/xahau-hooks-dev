@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification for 1.7.5 · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#compatibility-and-execution">Compatibility and execution</a><a href="#node-compatibility">Node compatibility</a><a href="#local-rehearsal-and-agent-evaluation">Local rehearsal and agent evaluation</a><a href="#local-linux-rehearsal">Local Linux rehearsal</a><a href="#verification-for-170-rc15">Verification for 1.7.0-rc.15</a><a href="#verification-for-170-rc14">Verification for 1.7.0-rc.14</a><a href="#verification-for-170-rc13">Verification for 1.7.0-rc.13</a><a href="#verification-for-170-rc12">Verification for 1.7.0-rc.12</a><a href="#verification-for-170-rc11">Verification for 1.7.0-rc.11</a><a href="#verification-for-170-rc10">Verification for 1.7.0-rc.10</a><a href="#verification-for-170-rc9">Verification for 1.7.0-rc.9</a><a href="#earlier-170-rc6-evidence">Earlier 1.7.0-rc.6 evidence</a><a href="#earlier-170-rc5-evidence">Earlier 1.7.0-rc.5 evidence</a><a href="#earlier-170-rc4-evidence">Earlier 1.7.0-rc.4 evidence</a><a href="#earlier-170-rc3-evidence">Earlier 1.7.0-rc.3 evidence</a><a href="#historical-verification-for-170-rc2">Historical verification for 1.7.0-rc.2</a><a href="#historical-verification-for-170-rc1">Historical verification for 1.7.0-rc.1</a><a href="#historical-verification-for-161">Historical verification for 1.6.1</a><a href="#161-guard-mock-and-constant-codec-fixes--2026-11-01">1.6.1 guard mock and constant codec fixes — 2026-11-01</a><a href="#historical-160-direct-filesource-only-follow-up--2026-10-27">Historical 1.6.0 direct-file/source-only follow-up — 2026-10-27</a><a href="#160-optional-explorer-abi-integration--2026-10-27">1.6.0 optional explorer ABI integration — 2026-10-27</a><a href="#150-combined-framework-work-and-test-robustness">1.5.0 combined framework work and test robustness</a><a href="#independent-130-feedback-relayed-by-the-user">Independent 1.3.0 feedback relayed by the user</a><a href="#cursor-feedback-and-windows-onboarding-follow-up">Cursor feedback and Windows onboarding follow-up</a><a href="#130-agent-workflow-fixes--2026-10-26">1.3.0 agent workflow fixes — 2026-10-26</a><a href="#historical-120-environment-and-issuer-updates--2026-10-26">Historical 1.2.0 environment and issuer updates — 2026-10-26</a><a href="#included-usability-and-source-review-updates--2026-10-25">Included usability and source-review updates — 2026-10-25</a><a href="#historical-110-baseline--2026-10-25">Historical 1.1.0 baseline — 2026-10-25</a><a href="#reproducible-artifact-evidence">Reproducible artifact evidence</a><a href="#test-scope">Test scope</a></details><article><h1 id="verification-for-175">Verification for 1.7.5</h1>
+<p>The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50740880614">Ubuntu run on the repair implementation</a> passed 202 installed tests with zero skips. The <a href="https://github.com/XRPDomains/xahau-hooks-dev">release report</a> identifies the packaged commit, ZIP checksum and release checks.</p>
+<h2 id="compatibility-and-execution">Compatibility and execution</h2>
+<p>The <a href="https://github.com/Handy4ndy/XahauHooks101/tree/6a5b9b688630796c53d327bba47d304ae5ac713e">pinned XahauHooks101 corpus</a> contains 110 examples. The default build compiled 92 and passed Guard for 90. CI retained those 90 and rebuilt the remaining 20 from separate candidates. All 20 passed Guard, including 18 compiler repairs and two Guard repairs. This measures build compatibility for that revision.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Guard repair</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Single URI emission</td>
+<td>123,735 estimated instructions</td>
+<td>16,474</td>
+</tr>
+<tr>
+<td>Multiple URI emissions</td>
+<td>Rejected memcpy import</td>
+<td>23,887</td>
+</tr>
+</tbody></table></div>
+<p>Both candidates passed the project pipeline with explicit emitter policies. Eight mock checks tested URI lengths 192, 193, 256 and 257 bytes. A separate standalone run with Remit enabled confirmed six settled mints and checked token ownership and URI bytes. The new length encoding and rejection of oversized inputs require application review.</p>
+<p>The full ledger comparison used a separate reviewed copy with seven patched sources. All 110 executions matched expectations, including 47 accepts, 63 rollbacks and 13 settled children. The full ledger result does not establish behavioral equivalence for every generated repair. Review lint findings and project assertions before adoption. See the <a href="continuous-integration.html">CI evidence guide</a>.</p>
+<h1 id="verification-for-174">Verification for 1.7.4</h1>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/pull/4">PR #4</a> introduced the fixture and coverage changes in commit 12a2c12. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50569580011">installed Ubuntu suite</a> passed all 195 tests, including nested tests, with zero skips. The five previously skipped checks exercised discovery across two emitters, a pinned explorer decoder, native receipt replay, sequence generation and prerequisite generation. The separate source job skips checks requiring dependencies.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Starter</th>
+<th align="right">Baseline</th>
+<th align="right">With mock probes</th>
+<th align="right">Added cases replayed on original WASM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>shared-state</td>
+<td align="right">21/32</td>
+<td align="right">32/32</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td>owner-setting</td>
+<td align="right">14/18</td>
+<td align="right">18/18</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>relay</td>
+<td align="right">20/34</td>
+<td align="right">34/34</td>
+<td align="right">15</td>
+</tr>
+</tbody></table></div>
+<p>These counts cover the two directions of each measured WASM if and br_if. Synthetic failures can exercise branches that valid ledger transactions cannot reach. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50569572343">shared-state ledger check</a> verified both handlers, 27 cases including seven rollbacks, 61 invariant checks, matching final state and shutdown. The <a href="https://github.com/XRPDomains/xahau-hooks-dev">release report</a> records the final commit, test results and ZIP checksum.</p>
+<h1 id="verification-for-173">Verification for 1.7.3</h1>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/pull/3">PR #3</a> introduced the new pin in commit 3f1fcff. Its <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489639357">installed Ubuntu suite</a> passed 181 tests with five optional fixtures skipped and zero failures. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50489640335">PR ledger run</a> matched the previous version on both WASM hashes, 27 cases, seven rollbacks, 61 invariant checks and final state. Windows with Ubuntu WSL matched those results. Mock coverage remains REVIEW at 29/32 branch directions after additional probes.</p>
+<p>See the <a href="https://github.com/XRPDomains/xahau-hooks-dev">1.7.3 release</a> for the tagged commit, archive checksum and final test results.</p>
+<h2 id="node-compatibility">Node compatibility</h2>
+<p>The <a href="https://github.com/Xahau/xahaud/releases/tag/2026.12.7-release%2B4453">4453 release</a> passed a clean archive trial on Ubuntu WSL x86_64 with Node 22.16.0. The Linux binary matched SHA-256 <code>7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c</code>. The four configured amendments were unchanged. Shared-state passed 27 cases including seven rollbacks on both cold and offline runs. Owner-setting passed 30 cases. Both explicit and discovered relay networks completed three emissions and three callbacks. A forced job failure confirmed shutdown. These checks cover standalone operation only.</p>
+<h1 id="verification-for-172">Verification for 1.7.2</h1>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50485873124">PR #2 on hosted Ubuntu</a> triggered the ledger job automatically for f17d15f. The source suite passed 124 tests and skipped 57 optional checks. The ledger gate passed 27 cases and 61 invariant checks with both handlers executed, final state matched and the standalone node stopped. Mock branch coverage remains REVIEW at 21/32 directions, rising to 29/32 with extra cases. The pin monitor is reserved for scheduled and manual runs.</p>
+<h2 id="local-rehearsal-and-agent-evaluation">Local rehearsal and agent evaluation</h2>
+<p>The split pipeline passed the shared-state ledger gate on Ubuntu under WSL with Node 22.16.0 (27 cases and 61 checks). A fresh Codex session received the skill at 6ead97b and three prompts together. Its recorded answers matched 38 of 38 scored fields. This is one sample. The <a href="continuous-integration.html">CI guide</a> explains replay and refresh. The release changes only the version field in SKILL.md. The checker still rejects changes to the instructions.</p>
+<h1 id="verification-for-171">Verification for 1.7.1</h1>
+<p>The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50482944583">GitHub-hosted Ubuntu run</a> on candidate aebb662 passed all three jobs. The source suite passed 124 tests and skipped 57 optional checks. The disposable shared-state node verified 27 cases including seven rollbacks, 61 ledger checks and matching final state. Both handlers executed and the node stopped. Mock branch coverage remained REVIEW at 21/32 directions before additional probes and 29/32 after them.</p>
+<p>The pin monitor reported a newer upstream release (2026.12.7-release+4453). The tested standalone pin remains 2026.10.13-release+4119 pending compatibility review. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/actions/workflows/linux.yml">workflow</a> uses Node 24 actions with Node 22.16.0 for the project tests.</p>
+<h2 id="local-linux-rehearsal">Local Linux rehearsal</h2>
+<p>The <a href="continuous-integration.html">Linux workflow</a> separates dependency-free tests from scheduled ledger checks. The local rehearsal used Linux Node 22.16.0 on Ubuntu x86_64 under WSL. A fresh shared-state project passed guard, 27 ledger cases and 61 invariant checks. Both handlers ran, state matched and the node stopped. The clean source run passed 124 tests and skipped 57. A separate run on the refactored pipeline with compiler and ledger client installed passed 169 and skipped 14 optional fixture checks. That run preceded the three maintenance tests. The counts overlap. The 1.7.1 scorer tests used hand-authored fixtures.</p>
+<h1 id="verification-for-170">Verification for 1.7.0</h1>
+<p>Use the <a href="release-check.html">archive check</a> on a fresh extraction and the <a href="quickstart.html">one-command example</a> for a first project. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/release-report.json">release report</a> records the tested ZIP checksum, host, suite totals and isolated ledger outcomes. Earlier candidate measurements below are historical.</p>
+<p>For a repository regression run use Node with --test and the test files under tests. Inspect skipped tests explicitly. Compiler, deployment client and reference fixtures are optional for contributors. A full release run includes the ABI checkout, comparison sources, prior receipts and the pinned standalone binary. These machine-local dependencies stay outside the ZIP.</p>
+<p>The tested scope covers CLI entry points on Windows with Ubuntu WSL. Agent GUI discovery, public network deployment, consensus across nodes and independent review of inferred business expectations are separate tasks.</p>
+<h1 id="verification-for-170-rc23">Verification for 1.7.0-rc.23</h1>
+<p>On Windows with Ubuntu WSL the <a href="test-project.html#faster-repeats-and-recovery">performance trial</a> used a prepared toolchain and the same shared-state project with --ledger --offline. Each run used a fresh node.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th align="right">Build interval</th>
+<th align="right">Total</th>
+<th align="right">Cache hits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First compile</td>
+<td align="right">23.74 s</td>
+<td align="right">79.81 s</td>
+<td align="right">0/2</td>
+</tr>
+<tr>
+<td>Unchanged repeat</td>
+<td align="right">7.40 s</td>
+<td align="right">52.57 s</td>
+<td align="right">2/2</td>
+</tr>
+<tr>
+<td>Forced --no-cache</td>
+<td align="right">25.99 s</td>
+<td align="right">67.53 s</td>
+<td align="right">0/2</td>
+</tr>
+</tbody></table></div>
+<p>All three produced identical handler hashes, guard PASS, 27 ledger cases, 61 ledger checks, 21/32 baseline mock branch directions and a stopped node. These are individual observations with variable concurrent load. Reuse does not eliminate guard checks, scenario execution or node startup.</p>
+<p>The targeted handler, performance and project suites passed 14 tests with no skips. The three performance tests also passed from a fresh installed package with a stricter policy fixture. The full repository suite was not repeated this round.</p>
+<p>The <a href="release-check.html">release check</a> passed from the extracted candidate. It checked the three CLI installation layouts, fresh setup, offline reuse and a source-only network with a second settlement order. Both shared-state runs rechecked guard and policy. All four nodes stopped. Quality findings remain separate from pipeline success.</p>
+<h1 id="verification-for-170-rc22">Verification for 1.7.0-rc.22</h1>
+<p>The <a href="release-check.html">release check</a> passed from a fresh archive on Windows with Ubuntu WSL. Codex, Claude Code and Cursor installations matched all 227 manifest files and launched CLI help. The Codex path ran the full starter trials. GUI skill selection was not tested.</p>
+<p>Cold setup took 151 seconds and cached offline replay took 71 seconds on this host with concurrent tests. Both produced matching WASM hashes, 27 ledger cases, 7 rollbacks and 61 ledger checks. Source-only payment discovery took 46 seconds. Each of two runs had two installations, three emitted payments across two generations and three callbacks. All four disposable nodes stopped.</p>
+<p>An unchanged invoke_parameter_exact.c from Handy4ndy/XahauHooks101 in an otherwise empty project used the local test policy and automatic inputs. The Cursor CLI path exercised 31 cases including 18 rollbacks with 49 ledger checks. Two lint findings and the absence of authored assertions still require review.</p>
+<p>An overnight interruption affected the initial install and regression pass (177 of 182 passed). After the source hint changes all five affected test files including generator coverage were run again. All 34 tests passed including the new numeric trigger and SBUF case. These were separate runs. The clean install was repeated in a fresh directory.</p>
+<h1 id="verification-for-170-rc21">Verification for 1.7.0-rc.21</h1>
+<p>The configured regression run passed 181 tests without skips. The four <a href="test-coverage.html">coverage tests</a> also passed from the extracted package after the final probe and reporting refinements. Tests cover both conditional opcodes, nonzero and negative predicates, source byte preservation, receipt accounting, replay with existing state, unsupported input and threshold behavior.</p>
+<p>A fresh shared-state installation on Windows with Ubuntu WSL confirmed 27 application transactions and 61 ledger checks. Writer executed 27 times and limit executed 24 times. Measured conditional directions rose from 21/32 to 29/32 with eight additional mock observations. The forwarding trial recorded two emissions and two callbacks across two disposable ledgers. It covered 51/116 directions before and 65/116 after additional probes. Both br_table sites are excluded. All nodes reported STOPPED.</p>
+<p>An owner-setting trial intentionally missed a 95 percent threshold. A separate test confirmed a 90 percent threshold fails with 14/18 baseline directions even when extra probes reach 17/18. All 25 saved cases across the three trials replayed on the corresponding original artifacts. Branch measurements are offline evidence only.</p>
+<h1 id="verification-for-170-rc20">Verification for 1.7.0-rc.20</h1>
+<p>The configured regression run passed 176 tests without skips. After refining amount selection, restricting idempotence checks to self Invoke and adding a payment reduction test, all five <a href="property-testing.html">property tests</a> passed. A separate mock run with seed 2026 added 36 transactions and completed 68 checks across the extended sequence.</p>
+<p>A temporary setting writer stored the wrong prefix for one generated input. Seed 42 exposed it, the reducer took a 22-operation input down to one operation, seed 53 replayed the saved failure, and restoring the correct source passed the regression. A separate payment cap example reduced the root amount to one drop in the mock.</p>
+<p>A fresh ZIP trial on Windows with Ubuntu WSL installed the tools and ran shared-state with 27 application transactions including seven expected rollbacks. All 61 ledger assertions passed. The relay example tried four amounts and both sibling orders in the mock, then checked four payments and three callbacks on each of two disposable nodes. Each ledger passed 24 assertions. The forwarding example settled 49999 drops from 999999 on the additional node. A prior second startup had encountered a busy WSL port. The runner now waits briefly for port release after confirmed shutdown. Both sequential node trials reported STOPPED.</p>
+<h1 id="verification-for-170-rc19">Verification for 1.7.0-rc.19</h1>
+<p>The configured suite passed 171 tests with zero skips. Seven focused checks passed on the extracted package after the emission-count checks and an additional contract mismatch test were added. <a href="business-invariants.html">Business invariant tests</a> include incorrect fees, changed recipients, invalid input, peer state changes, rollback, record layout and sibling totals.</p>
+<p>Windows and Ubuntu WSL standalone trials used fresh disposable accounts. The newly extracted shared-state starter installed the pinned tools, ran 4 project cases plus 11 new probes on the ledger, verified 5 expected rollbacks and passed 35 ledger assertions. The relay starter passed 24 ledger assertions on four payments, including three callbacks. The forwarding starter passed four ledger assertions and suggested a 500 basis point root distribution for review. All three nodes stopped.</p>
+<p>The owner-setting trial passed 42 ledger assertions over 18 cases. With no declared policy, a separate copy generated a proposed record layout and retained REVIEW_REQUIRED. When a test policy required prefix 02 and the Hook stored 01 the preflight reported both byte strings and blocked deployment before node startup.</p>
+<h1 id="verification-for-170-rc18">Verification for 1.7.0-rc.18</h1>
+<p>The configured regression run passed 164 tests without skips. The extracted package passed four focused discovery tests, including an additional pipeline test that reuses the candidate as a project fixture. A one-attempt search stopped before startup or deployment. An authored network remained byte-identical.</p>
+<p>With <a href="network-discovery.html">automatic discovery</a> on Windows and Ubuntu WSL, three projects without tests/network.json passed guard, replay and local ledger checks. All reported matching final state and node shutdown.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Project</th>
+<th align="right">Accounts</th>
+<th align="right">Installations</th>
+<th align="right">Emitted Payments</th>
+<th align="right">Callbacks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Clean relay-source starter</td>
+<td align="right">5</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Two-module manifest with distinct emitting handlers</td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Single forwarding module</td>
+<td align="right">3</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+</tbody></table></div>
+<p>The clean extraction installed dependencies and downloaded the pinned node in one command. Discovery found sibling payments and a second generation from dynamic parameter reads. The manifest run activated both emitters in one chain. The forwarding run also recorded six separate mock scenarios. These observations establish local execution and replay consistency. Business rules still require independent review.</p>
+<h1 id="verification-for-170-rc17">Verification for 1.7.0-rc.17</h1>
+<p>The configured suite passed 161 tests with zero skips. After the Windows readiness and input checks changed, all 11 focused tests passed on the extracted package. <a href="payment-network.html">Payment network</a> checks include changes to installation, parent ID, generation, emitter hash, amount, destination, callbacks, duplicate or missing children and account state.</p>
+<p>On Windows with Ubuntu WSL, a clean ZIP extraction installed the compiler, checker, ledger client and pinned node with one relay command. Four disposable accounts and two installations produced ten validated transactions including setup. The parent settled at ledger 10, both siblings at 11 and a grandchild at 12. All three callbacks ran. Each child ID ended at 02 in the correct account namespace.</p>
+<p>A separate two-module manifest used five accounts, three installations, twelve transactions, two generations and three callbacks. The three-account example from the guide initially encountered a refused connection before deployment. The supervisor now waits for loopback forwarding from Windows. A fresh run passed with one emitted Payment and one callback. All trials used the local standalone node and reported shutdown.</p>
+<h1 id="verification-for-170-rc16">Verification for 1.7.0-rc.16</h1>
+<p>The configured suite reported 152 passes, two failures and zero skips. Two build subprocesses returned null status after exceeding their time budgets. A serial rerun of both affected files passed all 21 tests, including the five nested cases missed on the first run. A clean extraction also built and settled the forwarding starter with the pinned binary.</p>
+<p>The <a href="isolated-ledger.html">managed ledger runner</a> exercised three fresh standalone databases on Windows with Ubuntu WSL and xahaud 2026.10.13-release+4119. No public network transaction was submitted.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Starter</th>
+<th align="right">Validated transactions including setup</th>
+<th>Observations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>owner-setting</td>
+<td align="right">11</td>
+<td>Eight generated ledger cases, three expected rollbacks and matching final state</td>
+</tr>
+<tr>
+<td>shared-state</td>
+<td align="right">7</td>
+<td>Clean tool and node installation, four project cases and one expected rollback</td>
+</tr>
+<tr>
+<td>auto-forward</td>
+<td align="right">5</td>
+<td>One incoming Payment at ledger 7, one emitted Payment with callback at ledger 8 and matching pending and settled state</td>
+</tr>
+</tbody></table></div>
+<p>All three nodes reported STOPPED. An injected failure after startup also stopped the owned node. Mock-only expiry and retry cases are excluded from the native counts.</p>
+<h2 id="verification-for-170-rc15">Verification for 1.7.0-rc.15</h2>
+<p>The configured run passed 152 of 154 tests with two failures caused by a missing warning in the saved report. After moving the write after warning collection, all four pipeline tests passed on rerun. An installed Codex project passed guard, 16 existing contact tests and 18 generated cases from the project root.</p>
+<p>A clean copy in a path with spaces created a minimal project, installed compiler dependencies, built the pinned checker in WSL Ubuntu, passed guard and replayed three generated cases. Repeated owner-setting runs preserved separate evidence with six project cases and eight generated cases. A deliberately altered save outcome failed the pipeline with the file, case name and mismatched field even though generated cases still replayed.</p>
+<p>The three-handler template passed six existing and 24 generated cases. The pickup run prepared two independent prerequisites and reported no adjacent sequence. The forwarding starter selected the asynchronous runner and recorded six mock scenarios. All these trials used local artifacts. No deployment or live ledger settlement was performed.</p>
+<h2 id="verification-for-170-rc14">Verification for 1.7.0-rc.14</h2>
+<p>The configured suite passed 150/150 with zero skips. All four timeline tests passed again after adding callback fault coverage reporting.</p>
+<p>The <a href="async-testing.html">timeline runner</a> exercised parent emission, success, failure, expiry, duplicate callback, callback write failure, retry with stale delivery and an emit fault. Additional WASM tests covered reverse settlement order, a module without cbak, a rejecting callback and a late parent rollback that discarded the earlier emission. The shared Payment fixture now encodes sfAmount under field 393217.</p>
+<p>The compiled forwarding artifact matched the saved artifact hash. Three parents and their children matched existing standalone evidence at ledgers 63, 64, 67, 68, 71 and 72. The example test separately checked the six state records and partial Payment amounts and destinations. No fresh ledger submission was made. Expiry, duplicate callbacks and write faults used mock inputs.</p>
+<h2 id="verification-for-170-rc13">Verification for 1.7.0-rc.13</h2>
+<p>All 33 focused tests passed with no skips. The generator uses buffer sizes for raw inputs and accepts explicit project identifiers through --params. The integration replay tests supplied their own identifiers and matched the saved results.</p>
+<h2 id="verification-for-170-rc12">Verification for 1.7.0-rc.12</h2>
+<p>The configured suite passed 145/145 with no skips, including the project-specific replay tests. Automatic selection and explicit targeting of collect generated identical chain files.</p>
+<p>The <a href="prerequisites.html">pickup example</a> passed build and guard for all three handlers. The planner found two independent prerequisites in 25 offline probes. Stock and assignment both contributed a key to the incoming collect transaction. Removing stock or assignment produced rollback 3004 or 3005. An alternate sender on the identical prepared snapshot produced 3007. None of these rejected transactions committed changes.</p>
+<p>The order workflow also reached dispatch. A one-probe limit returned NO_SETUP_FOUND without publishing a suite.</p>
+<h2 id="verification-for-170-rc11">Verification for 1.7.0-rc.11</h2>
+<p>The configured suite passed 137/137 with zero skips. The additional project-specific sequence test passed separately.</p>
+<p>The <a href="sequences.html">workflow example</a> compiled and passed guard for all three handlers. Eleven mock probes discovered request, approve and dispatch. The positive suite replayed successfully. Skipping request or approval caused the expected rollback (2002 or 2003) with no committed changes from the rejected transaction.</p>
+<h2 id="verification-for-170-rc10">Verification for 1.7.0-rc.10</h2>
+<p>The configured suite passed 129/129 with zero skips. The <a href="generate-chain.html">generator</a> produced 10 shared-state cases and 24 three-handler cases. All 34 matched isolated xahaud 2026.10.13-release+4119 receipts, including 18 rollbacks. The comparisons covered ordered results, state changes and final snapshots. The three-handler run reused only routing from the example suite. The node was stopped after testing.</p>
+<p>The shared-state suite was identical with automatic compilation and reused WASM. Holding the suite fixed while lowering the accepted maximum from 9 to 8 caught the changed result at 9.</p>
+<h2 id="verification-for-170-rc9">Verification for 1.7.0-rc.9</h2>
+<p>The configured suite passed 123/123 with zero skips. The <a href="multi-hook-testing.html">generic framework</a> exercised three standalone accounts on a local xahaud 2026.10.13-release+4119 ledger configured like rc.8. The node was stopped after testing. All eleven case traces matched mock execution, observed state changes and final snapshots. The generic suites use teaching modules.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Suite</th>
+<th align="right">Cases</th>
+<th>Observations</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Three handlers</td>
+<td align="right">6</td>
+<td>Two successful shared writes, late and early rejection, directed pass-through, Payment selection and a single-record update across ledgers 12–17.</td>
+</tr>
+<tr>
+<td>Writer and limit</td>
+<td align="right">4</td>
+<td>Read a pending write, reject level 10 with 44e, preserve level 3 and accept 9 across ledgers 22–25.</td>
+</tr>
+<tr>
+<td>Separate namespaces</td>
+<td align="right">1</td>
+<td>At ledger 30 the limit handler could not see the pending record and rejected with 44d. Both namespaces remained empty.</td>
+</tr>
+</tbody></table></div>
+<p>The initial read of an uncreated namespace returned namespaceNotFound. The reader now resolves only that specific response to empty state at the requested ledger. The offline regression tests reject mutations to execution order, installation order, validation, ledger index, receipt count and state. No public network or asynchronous settlement was tested.</p>
+<p>Earlier rc.7 and rc.8 build results and the optional <a href="names-chain.html">integration case study</a> are archived together.</p>
+<h2 id="earlier-170-rc6-evidence">Earlier 1.7.0-rc.6 evidence</h2>
+<p>The configured suite passed 113 tests with zero skips including version validation and a generated standalone reader. The <a href="contact-upgrade.html">contact upgrade</a> used xahaud 2026.10.13-release+4119, SHA-256 <code>1c5b2988c88c9a49abb95bc8974289f253167cf0b5121d7412b60b37533d0d2a</code>, on disposable network 2133900 with HooksUpdate2 configured. The node was stopped after testing.</p>
+<p>Both contact modules passed 16 cases each, policy and guard (813 bytes and 1807 instructions each). The v1 SHA-256 matches rc.5. The v2 SHA-256 is <code>3836d84e50822c2faea2347e01025e2977cb0345809755e7b4634af51f830489</code>. Eight transactions validated successfully. Snapshots at ledgers 8, 9 and 10 had three unchanged v1 records. Ledger 11 changed Alice only. Slot zero retained its hash and both writers used the same contact namespace. A separate offline check accepted the receipts and rejected a copy with Bob&#39;s final state changed to 00. No public network or pending callback behavior was tested.</p>
+<h2 id="earlier-170-rc5-evidence">Earlier 1.7.0-rc.5 evidence</h2>
+<p>The configured Windows suite passed 110/110 before adding the final migration case. After adding it, the focused build and contact suites passed 7/7 with no skips. The mock transferred three prior keys to a distinct writer. Only the intended record changed after a successful write. The reader remains version 01 only. This does not establish ledger migration readiness.</p>
+<p>The contact-book scaffold generated 13 project files. Separate 154-file installations used Windows Node v26.13.1 with Ubuntu WSL and the Codex directory, then Linux Node v22.16.0 inside Ubuntu WSL and the Claude Code directory. Each built the editable C entry, passed its policy, guard and 16 ordered mock cases. No GUI discovery, independent Linux host, network validation or deployment was tested in these runs.</p>
+<ul>
+<li>Cleaned WASM was 813 bytes with SHA-256 <code>3570bfa7aa5ddf032a362030bd0b0e8054f0088931d57a67eb111bdbe246b0c9</code>.</li>
+<li>The fixture SHA-256 was <code>deec710c4da41318af62a8aeb3053c6f25bd56028cd1901b3a54a1cb2023b0ad</code>. The pinned checker reported 1807 instructions. The observed maxima for the three guard sites were 1, 21 and 29 visits.</li>
+<li><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/contact-project.test.mjs">Scaffold tests</a> check raw state keys and simulate an incorrect expected snapshot for the final replacement.</li>
+</ul>
+<h2 id="earlier-170-rc4-evidence">Earlier 1.7.0-rc.4 evidence</h2>
+<p>The configured Windows Node and Ubuntu WSL suite passed 108 tests with zero skips. In an independently installed project with spaces in its path, the first owner build with setup and a repeat without setup both produced 683 bytes, SHA-256 <code>a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe</code>, guard count 740 and six passing assertions on outcome, code and state. A deliberate wrong signer return-code expectation stopped the build. Separate guarded runs passed three contact-book cases (813 bytes, count 1807) and three owner state preservation and replacement cases. These are mock results only.</p>
+<p>Linux Node v22.16.0 inside Ubuntu WSL used a separate Linux filesystem, empty npm cache, a checksum-verified Node archive and native g++ without --wsl. The setup and repeat runs both matched the Windows SHA-256, 683 bytes, count 740, policy PASS and six passing cases. No independent Linux machine, Docker or macOS host was exercised in this iteration.</p>
+<h2 id="earlier-170-rc3-evidence">Earlier 1.7.0-rc.3 evidence</h2>
+<p>The <a href="plan.html#step-1--verify-and-report-issue-1">issue 1 checklist</a> covers the eight feedback areas. The configured Windows/Ubuntu WSL run passed 107 tests with zero skips, including additional decimal truncation vectors and a loopback installation mismatch. That mismatch produced one SetHook submission and no smoke Invoke. A clean Git checkout uses the LF lock hash.</p>
+<p>Fresh project exercise on Windows with Ubuntu WSL. An independent agent installed the rc.2 ZIP under a path containing spaces, created an editable owner-setting project, selected the matching policy and ran six offline tests. The same exercise with the new rc.3 template produced the same 683 bytes and SHA-256 <code>a55c8567fa57a6236218cd97af7dc80e589af77742c6aa822304d295c321a1fe</code>, structural PASS, 740 worst-case instructions, guard PASS and six successful cases. The test exercised direct scripts and project installation. Host UI discovery was not evaluated.</p>
+<p>Seven separate teaching adaptations addressed the remaining five compiler and two guard failures in the rc.2 compatibility benchmark. All seven passed each of the three checker builds and 24 focused mock assertions across the seven examples. The unchanged upstream result remains 105 compiled and 103 guard passes. The adaptations were not deployed. The two URI examples retain lexical review hints for their do/while(0) transaction macros. See <a href="build-diagnostics.html">diagnostics</a>.</p>
+<h2 id="historical-verification-for-170-rc2">Historical verification for 1.7.0-rc.2</h2>
+<p>Local checks on 2026-12-18 using the same Windows, WSL, corpus and checker revisions as rc.1 below. No Testnet or Mainnet submissions.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th align="right">Compiled</th>
+<th align="right">Passed all three checkers</th>
+<th align="right">Mock loaded</th>
+<th align="right">Behavioral scenarios</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Default pinned headers</td>
+<td align="right">92/110</td>
+<td align="right">90</td>
+<td align="right">90</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td>Optional legacy Payment header</td>
+<td align="right">105/110</td>
+<td align="right">103</td>
+<td align="right">103</td>
+<td align="right">11</td>
+</tr>
+</tbody></table></div>
+<p>The default and compatibility builds produced identical bytes for the original 92 successful entries. The optional profile recovered 13 additional builds. The remaining five C errors include a second declaration of amount_xfl in Emit_IOU/invoke_multi_iou_emit.c. The same two Remit_URI entries failed guard validation. Loading alone does not verify execution. The additional scenarios check issued XPN serialization and failure handling in a Remit_IOU example. See <a href="batch-build.html">reproduction steps</a>.</p>
+<p>The disposable standalone node used the <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/auto-forward-evidence.json">recorded release binary identity</a>, independently rechecked against the upstream release digest. On network 2133900 with HooksUpdate2 enabled, the three-module chain passed installed hash order, two Invoke executions, state creation and directed Invoke preservation. Four mints at URI lengths 8, 192, 193 and 200 matched owner and bytes. The auto-forward probe verified success, tecDST_TAG_NEEDED and successful owner retry with a distinct child. No native expiry or weak callback-write fault was forced. The disposable node was stopped.</p>
+<h2 id="historical-verification-for-170-rc1">Historical verification for 1.7.0-rc.1</h2>
+<p>Local Windows Node 26.13.1 and Ubuntu WSL, 2026-12-18. <a href="batch-build.html">Workflow and boundaries</a>. The candidate is unpublished.</p>
+<ul>
+<li>Six bundled modules compiled and passed their own structural policies and the pinned checker. Cleaned sizes in sample order were 171, 683, 813, 2209, 984 and 829 bytes. Earlier hashes for modified examples below belong to older sources.</li>
+<li>On XahauHooks101 revision <code>6a5b9b688630796c53d327bba47d304ae5ac713e</code>, 105/110 files raised lexical hints, 92 compiled and the same 90 passed three checker builds. Revisions were <code>5c05e107c0211dcedb7adcf73dab1f6012747fe7</code>, <code>22678ca539b5771a90ee84e7278730dfcfa09ad4</code> and <code>b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b</code>. The two December builds had identical binary SHA-256. WSL g++ emitted upstream format warnings while compiling them.</li>
+<li>Fourteen failures referenced older Payment macros. Four other C files failed compilation. Guard failures were Remit_URI/invoke_multi_uri_remit.c (memcpy import) and Remit_URI/invoke_uri_remit.c (123735 worst-case instructions vs checker limit 65535).</li>
+<li>Of the 90, mock loading rose from 32 to 83. Seven Remit_IOU examples still require float_sto. Nine targeted scenarios passed across sender flags, exact incoming XAH and multi-URI Remit. Other loaded examples have no behavioral claim.</li>
+<li>Reported URI, self-routing, HookHash, HookResult, reservation, parameter and lockfile cases are covered offline. The deployment pipeline test used a loopback ledger. No public ledger, native expiry, native weak-phase fault injection or automatic agent UI discovery was tested.</li>
+</ul>
+<h2 id="historical-verification-for-161">Historical verification for 1.6.1</h2>
+<p>Date: 2026-11-01. These are package verification results, not a live deployment certification. Historical release evidence is retained below with its original scope.</p>
+<h2 id="161-guard-mock-and-constant-codec-fixes--2026-11-01">1.6.1 guard mock and constant codec fixes — 2026-11-01</h2>
+<ul>
+<li>Fixed the two reproducible review findings. Successful mocked <code>_g</code> calls now return 1, consistent with the pinned node contract; guard overflow still rolls back with code -16. Codec constants are checked against canonical encoded bytes, accepting equivalent hex case/AccountID representations while rejecting actual value differences and unsafe integer inputs. Regenerate previously generated standalone clients to incorporate the fix.</li>
+<li>Added six dependency-free regression groups covering guard return/boolean-loop execution/overflow, byte and account constants, preserved numeric/string semantics and portable generated clients. Against an isolated copy of pre-fix HEAD, five groups fail and the existing numeric/string semantics group passes; all six pass on the fixed code. A separately compiled C guard-return probe (128-byte production WASM) passed the pinned guard checker at 17 instructions and now accepts with return code 42 in the mock, where it previously rolled back 1001. This is mocked execution plus source-contract comparison, not a new native node run.</li>
+<li><strong>92/92 Node tests PASS, zero skips</strong>, including the pinned optional explorer decoder, plus package syntax/link validation. The patch does not change Hook C production examples, prebuilt bytes, compiler/checker locks or signing/network restrictions. Version is 1.6.1; no release archive was rebuilt.</li>
+<li>The remaining review observations are verification/design boundaries, not closed defects: linter analysis remains lexical, mocks do not emulate consensus/weak execution, native expiry and native weak callback-write fault injection remain NOT_RUN, and formal independent host evaluations remain as previously recorded. They require separate analysis/native fault instrumentation or external host execution; this patch does not replace those missing checks with a PASS or claim production certification.</li>
+</ul>
+<h2 id="historical-160-direct-filesource-only-follow-up--2026-10-27">Historical 1.6.0 direct-file/source-only follow-up — 2026-10-27</h2>
+<ul>
+<li>Added early Grok/file-and-terminal prompts, concise trigger/load guidance and a source-only fallback for failed/slow dependency setup. User-relayed Grok feedback reports real use, but no versioned session transcript/logs were supplied; independent formal Grok evaluation remains <strong>NOT_RUN</strong>. No agent-specific “friendly” certification is inferred.</li>
+<li><code>doctor --source-only</code> reports SOURCE_TOOLS_READY for the supported Node runtime without subprocesses or optional dependency/native probes. An isolated package copy containing only the three doctor/helper modules, no package manifests/dependencies and an empty PATH passed its CLI test. Compiler status is null/NOT_CHECKED there; full doctor reports observed/missing prerequisites separately from actual build execution.</li>
+<li>Rebuilt original minimal.c with the locked compiler, obtaining the same 171-byte SHA-256 <code>8edda57b05db46e794d11d0843e87551f5dfe13f00715baf3bb0c6463beb3b17</code>; the pinned production checker through Ubuntu WSL passed at 30 worst-case instructions. The <a href="assets-examples-prebuilt-readme.html">prebuilt sample</a> includes exact bytes, source/header/lock/compiler provenance and an unmodified producer inspection. It is only the pass-through example; consumer guard execution, node acceptance and deployment remain <strong>NOT_RUN</strong>.</li>
+<li><strong>86/86 Node tests PASS, zero skips</strong>, including the optional pinned explorer decoder. Four added groups cover source-only readiness/isolation/flag conflicts, artifact/provenance/lock integrity and compiler-free inspection/unsigned preparation with stale evidence rejected. A structure-only consumer inspection reports guard NOT_RUN rather than claiming the producer&#39;s check as a new local run. Package syntax/local links, skill frontmatter and whitespace checks passed. Package metadata at that verification baseline was 1.6.0.</li>
+</ul>
+<h2 id="160-optional-explorer-abi-integration--2026-10-27">1.6.0 optional explorer ABI integration — 2026-10-27</h2>
+<ul>
+<li>Reviewed XRPLWin&#39;s ABI skill at <code>9e0eed4830535ed6b288820fb6aa116e0fd9844e</code> and its MIT license. Added original optional schema-export/check orchestration, with the upstream parser/validator kept in a separate checkout and hash-pinned before import. Core dependencies and submission behavior are unchanged; package version is 1.6.0.</li>
+<li><strong>82/82 Node tests PASS, zero skips</strong> with <code>XAHAU_ABI_UPSTREAM</code> pointing at that prepared checkout. Four core export groups plus the optional integration group/nine subgroups cover key/version/BE/amount distinctions, unsupported-layout rejection, exclusive output, actual account decoding, overlaps/uncovered/unused projections, namespace fallback, expected-value checks, short-key/AccountID collisions, snapshot metadata, worker deadline and modified-parser rejection. Without the optional checkout, that integration group reports SKIP rather than downloading dependencies.</li>
+<li>Contact-book export from the existing production artifact binds SHA-256 <code>c2afadd11f7bcecf2c7088c89bf88a4844e00f87b9460a5f86ca2257e8e8b465</code> separately from calculated HookHash <code>D1DB5C6BB5393AB2E311271C635FD861264E98B7302C13288F7D35283E8ABD8E</code>. Its bare ABI and full manifest passed the pinned upstream local validator. Two explicitly synthetic source-layout vectors and a separately supplied saved mocked-WASM state record each passed coverage with correct decoded values. The latter is a file input, not live state evidence.</li>
+<li>Local reports remain under ignored <code>build/contact-explorer/</code> and <code>build/contact-explorer-manifest/</code>. No public state dump, node installation/HookHash verification, explorer sign-in, upload or published-page comparison was performed: <strong>NOT_RUN</strong>. Package syntax/local links, skill frontmatter and whitespace checks passed. See <a href="explorer-abi.html">explorer ABI integration</a> for reproducible commands and attribution.</li>
+</ul>
+<h2 id="150-combined-framework-work-and-test-robustness">1.5.0 combined framework work and test robustness</h2>
+<ul>
+<li>The combined 1.4/1.5 feature work passed <strong>68/68 Node tests, zero skips</strong>. Package metadata identifies this combined release as 1.5.0; 1.4.0 was not published separately. See <a href="offline-framework.html">offline framework</a> and <a href="auto-forward.html">auto-forward</a> for commands and boundaries.</li>
+<li>Production contact-book WASM is 762 bytes, SHA-256 <code>c2afadd11f7bcecf2c7088c89bf88a4844e00f87b9460a5f86ca2257e8e8b465</code>, checker total 1781. Auto-forward WASM is 2209 bytes, SHA-256 <code>c556dd67da3a945d533563dc9e6557520ec8907c4a2848f48b4c3cd5fd2eea0c</code>, checker totals 11090 (hook) and 1008 (callback). Both original artifacts passed their exact import/export policies and the pinned checker through WSL.</li>
+<li>A disposable native standalone node verified emitted Payment success, validated <code>tecDST_TAG_NEEDED</code>, correlated callback state changes, and bounded owner retry after clearing the destination requirement. <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/auto-forward-evidence.json">Saved evidence</a> identifies the binary/revision and artifact. Native expiry, native weak callback state-write faults and public-network deployment remain <strong>NOT_RUN</strong>; corresponding offline branches do not establish native semantics.</li>
+<li>Following reported VM startup timeouts, the remaining 5/10/20-second CLI subprocess ceilings were raised to 60 seconds. The two affected test files passed <strong>8/8 tests, zero skips</strong> after that change. Request-timeout tests, worker execution bounds and production submission logic were not changed. Package syntax/local links and whitespace checks passed.</li>
+</ul>
+<h2 id="independent-130-feedback-relayed-by-the-user">Independent 1.3.0 feedback relayed by the user</h2>
+<p>The user supplied an agent&#39;s report of Claude end-to-end use, 56/56 passing tests in a clean container, and independently rebuilt issuer artifacts with matching SHA-256 and guard PASS. This is user-relayed external evidence, not a second run performed by this package&#39;s author; raw evaluator logs and transaction hashes were not supplied here. The evaluator attributed earlier VM-only subprocess failures to timeouts; the robustness change above addresses that reported symptom. Independent Cursor evaluation remains <strong>NOT_RUN</strong>. The historical independent-evaluation row below describes the original 1.1.0 baseline only.</p>
+<h2 id="cursor-feedback-and-windows-onboarding-follow-up">Cursor feedback and Windows onboarding follow-up</h2>
+<p>The user subsequently supplied a Cursor assessment reporting successful build/test/guard use on the user&#39;s machine and identifying discovery/PowerShell onboarding friction. This is <strong>REPORTED_PARTIAL_USE</strong>, with no independently supplied Cursor version, transcript, commands or artifact hashes. It does not establish slash-menu discovery or a complete Cursor install/submit/readback evaluation; formal Cursor end-to-end evaluation remains <strong>NOT_RUN</strong>. The two inspected personal/project <code>.cursor/skills/xahau-hooks-dev</code> paths were absent at this follow-up; no Cursor installation or project rule was created by the author.</p>
+<p>The <a href="windows-first-hook.html">Windows walkthrough</a> documents explicit Cursor installation, scoped rule guidance and a local-only PowerShell pipeline. Package syntax/links and its pipeline evidence are checked separately from Cursor behavior. This documentation follow-up does not change signing/submission logic or broaden deployment authorization.</p>
+<p>The walkthrough&#39;s local pipeline block was executed in Windows PowerShell against the existing installed dependencies and Ubuntu checker: lint/build/guard <strong>PASS</strong>, final <code>LOCAL_VALIDATION_ONLY</code>, tests and every wallet/ledger stage <strong>NOT_RUN</strong>. Evidence is retained locally under <code>build/first-hook-9b91dc4196ca401096ed89a1fcbb44f0/evidence.json</code>. Cursor cloning/discovery, fresh-machine prerequisite installation, funding and submission were not exercised. Package validation passed for 116 files, 140 local links and 55 JavaScript modules; skill frontmatter validation and <code>git diff --check</code> passed.</p>
+<h2 id="130-agent-workflow-fixes--2026-10-26">1.3.0 agent workflow fixes — 2026-10-26</h2>
+<p>This update responds to a second agent&#39;s reported operational issues. The seed-algorithm default and Self-Invoke restriction were reproduced against the locked Xahau library. PowerShell encoding guidance distinguishes Windows PowerShell 5.1 from newer versions; no live faucet rate/latency constant is assumed.</p>
+<ul>
+<li><strong>56/56 Node tests PASS, zero skips</strong> across seven test files. Ten workflow groups add both generated seed families/address mismatch, BOM-marked UTF-16 JSON input and direct UTF-8 output, generic Invoke business-field validation, fee/network/trace rejection, journal-before-submit and unknown-outcome handling, account validation latency, cached local faucet identity/cooldown and no-repeat behavior, stopped pipeline evidence and a complete configured pipeline against a local mock ledger.</li>
+<li>The complete mock pipeline uses disposable test-generated keys, real offline signing and exactly two submissions <strong>to a local WebSocket fixture</strong>, then verifies mocked installed identity, execution and state bytes. It does not submit to a real network or read an existing user seed. The test asserts the public evidence/stdout do not contain the generated seed.</li>
+<li>A separate local-only owner-setting pipeline run completed lint, explicitly selected tool tests, npm compilation and pinned production guard-check through WSL Ubuntu. Artifact remained 632 bytes with SHA-256 <code>74a3ead81a1d305bcd4fa3832d76e8525b6a73d88841aa954d7d350d86fb6f87</code>; wallet/install/smoke/readback were NOT_RUN in that real-tool run. Local evidence is generated under <code>build/agent-workflow-local/</code> and is not packaged as live deployment evidence.</li>
+<li>Funding tests inject a fake faucet transport. No live faucet request, testnet account provisioning or testnet SetHook/Invoke was performed. Exact current reserve calculation, live provider behavior, real cooldown responses, OS credential permissions and application-specific failure recovery still require controlled project verification.</li>
+<li>Report CLI syntax/local links and skill metadata were validated. The source and installed skill are version 1.3.0. No versioned ZIP was rebuilt.</li>
+</ul>
+<h2 id="historical-120-environment-and-issuer-updates--2026-10-26">Historical 1.2.0 environment and issuer updates — 2026-10-26</h2>
+<ul>
+<li><strong>46/46 Node tests PASS, zero skips</strong> across the six documented test files. The ten new groups cover missing/wrong dependency metadata, command failures versus timeouts, Windows npm entrypoint discovery, per-task readiness, real offline Xahau codec plans, saved receipt/readback failures, local WebSocket ledger pinning/pagination/network mismatch, CLI boundaries, and compiled issuer WASM policy branches with mocked hosts.</li>
+<li><code>doctor --wsl Ubuntu --guard build/guard/guard_checker</code> ran on Windows Node 22.17.0/npm 10.9.2 and observed Ubuntu GCC 13.3.0. No packages were installed by doctor. A cold WSL probe initially timed out; diagnostics now retain TIMED_OUT separately from NOT_FOUND, and the explicit recheck observed the installed compiler. Guard file presence remains NOT_RUN for artifact validation.</li>
+<li>Both original cleaned issuer artifacts passed their dedicated import/export policies and the same pinned production checker/WSL route as the 1.1.0 baseline. Compiler locks/header versions are unchanged. The test-only memory-export variants were used only for mocked probes, never as production guard evidence.</li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>New example</th>
+<th align="right">Cleaned bytes</th>
+<th>Artifact SHA-256</th>
+<th align="right">Checker worst-case instructions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>URIToken issuer mint policy</td>
+<td align="right">735</td>
+<td><code>26643349c46eff4939fc18a94b256e1ad3b6198049675708f4ec5c81f3736d10</code></td>
+<td align="right">949</td>
+</tr>
+<tr>
+<td>Issued TST Payment policy</td>
+<td align="right">984</td>
+<td><code>09939b7c7ddedb7fa2f72e03c8f2cfba8319a002e9a7d2d351e433708e2beba5</code></td>
+<td align="right">1644</td>
+</tr>
+</tbody></table></div>
+<p>The mocked XFL hosts exercise integer sample values and API-error branches; they do not validate the native node&#39;s decimal/XFL implementation. WebSocket tests use a local mock server, not testnet. Actual fresh-machine OS installation, Docker build/run, target-node acceptance, issuer SetHook, mint/buy/burn, trust lines, issue/transfer/redemption, stakeholder routing and emitted failure recovery remain <strong>NOT_RUN</strong>. No seed read, transaction signing/submission or release ZIP was performed. New package syntax/links and skill frontmatter were also validated locally.</p>
+<h2 id="included-usability-and-source-review-updates--2026-10-25">Included usability and source-review updates — 2026-10-25</h2>
+<p>These changes respond to a skill-using agent reporting an actual build -&gt; guard -&gt; install -&gt; register -&gt; read -&gt; resolve workflow. That report is operational feedback relayed by the user, separate from the local regression evidence below; its live transactions have not been independently retrieved.</p>
+<p>Verified locally on 2026-10-25, after the 1.1.0 baseline below:</p>
+<ul>
+<li><strong>36/36 Node tests PASS, zero skips</strong>: existing 29 plus seven regression groups in <code>tests/usability.test.mjs</code>. Includes actual npm compilation into missing nested parents and refusal to overwrite existing output, HTTP CLI reads against a local mock RPC, URL-vs-file diagnostics, source lint findings/exit codes, variable UTF-8 state, project contract/trace validation, real offline Xahau codec and submitter rejection boundaries from an unrelated cwd.</li>
+<li>Native <code>variable-state.test.c</code>: <strong>PASS</strong> with Ubuntu GCC, strict C11 warnings, AddressSanitizer and UndefinedBehaviorSanitizer. C key and URL byte output matches the JS fixture vectors. This validates a native byte codec, not a guarded production Hook or C UTF-8 validation.</li>
+<li>Skill frontmatter validation: <strong>PASS</strong> via <code>quick_validate.py</code> in WSL Ubuntu. Package syntax and local links are checked with <code>node scripts/validate-package.mjs</code>.</li>
+<li>Project submitter: <strong>offline and pre-submit rejection tests only</strong>. No seed read, signing, live network request, transaction submission, live register/resolve or failure-recovery trial was performed. Fee/submit/poll stages still require controlled testnet verification after project adaptation.</li>
+<li>Source lint is a lexical heuristic with documented false positives/negatives. It does not close every source-audit obligation and is not a replacement for compiler analysis, manual review or production guard checking.</li>
+<li>The skill-using agent&#39;s 1112-instruction/on-chain fee observation is documented as agent-reported evidence, with the fee relationship checked against official documentation. No transaction hash was supplied for independent retrieval.</li>
+</ul>
+<p>The 1.2.0 source and installed skill were synchronized at that baseline. No versioned ZIP was rebuilt.</p>
+<h2 id="historical-110-baseline--2026-10-25">Historical 1.1.0 baseline — 2026-10-25</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+<th>Evidence/boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Skill frontmatter</td>
+<td>PASS</td>
+<td>Official skill-creator <code>quick_validate.py</code>, Ubuntu Python/PyYAML</td>
+</tr>
+<tr>
+<td>Node behavioral tests</td>
+<td>PASS</td>
+<td>29 tests across <code>tools.test.mjs</code>, <code>beginner-tools.test.mjs</code>, <code>optional-examples.test.mjs</code>; optional Xahau dependency installed</td>
+</tr>
+<tr>
+<td>JavaScript syntax/local Markdown links</td>
+<td>PASS</td>
+<td><code>node scripts/validate-package.mjs</code>; excludes Git and runtime/build caches</td>
+</tr>
+<tr>
+<td>Decimal/hex/BE C helper tests</td>
+<td>PASS</td>
+<td>Ubuntu GCC 13.3.0; strict C11 warnings plus AddressSanitizer/UndefinedBehaviorSanitizer</td>
+</tr>
+<tr>
+<td>Optional npm installation</td>
+<td>PASS</td>
+<td><code>npm ci --ignore-scripts</code> with separate toolchain and reference signer locks</td>
+</tr>
+<tr>
+<td>Minimal example compilation</td>
+<td>PASS</td>
+<td>171-byte cleaned WASM; artifact SHA-256 below</td>
+</tr>
+<tr>
+<td>Owner-setting example compilation</td>
+<td>PASS</td>
+<td>632-byte cleaned WASM; artifact SHA-256 below</td>
+</tr>
+<tr>
+<td>Production guard validation</td>
+<td>PASS</td>
+<td>Both examples, matching import/export policies; native Linux checker through explicit WSL adapter</td>
+</tr>
+<tr>
+<td>Xahau transaction codec</td>
+<td>PASS</td>
+<td>Offline serialization round-trip for SetHook and example Invoke with <code>xahau@4.2.0</code></td>
+</tr>
+<tr>
+<td>Signer boundaries</td>
+<td>PASS</td>
+<td>Offline review does not connect; mainnet, stale evidence and missing fee caps are rejected before signing/submission</td>
+</tr>
+<tr>
+<td>Docker build/run</td>
+<td>NOT_RUN</td>
+<td>Docker Linux daemon unavailable; Dockerfile is a separate unexecuted recipe</td>
+</tr>
+<tr>
+<td>Target-node artifact validation</td>
+<td>NOT_RUN</td>
+<td>No assertion that the pinned checker equals every deployed node&#39;s current rules</td>
+</tr>
+<tr>
+<td>Live install/write/readback</td>
+<td>NOT_RUN</td>
+<td>No wallet seed read, signing or transaction submission in this task</td>
+</tr>
+<tr>
+<td>Callback / native weak-phase recovery</td>
+<td>NOT_RUN</td>
+<td>No complete emitted workflow shipped</td>
+</tr>
+<tr>
+<td>Independent agent evaluation</td>
+<td>NOT_RUN</td>
+<td>Not performed; instructions were not behaviorally tested in Claude/Cursor</td>
+</tr>
+</tbody></table></div>
+<h2 id="reproducible-artifact-evidence">Reproducible artifact evidence</h2>
+<p>Compiler reference: <code>hooks-compiler@0.2.0</code>, headers from <code>@xahau/hooks-cli@3.0.0</code>, Node 22.17.0. Exact dependencies are in <code>assets/toolchain/package-lock.json</code>. Each build also records source/header hashes and compiler metadata. No force-inlining patch was applied.</p>
+<p>Checker source: <code>Xahau/xahaud</code> revision <code>5c05e107c0211dcedb7adcf73dab1f6012747fe7</code>; input checksums in <code>assets/toolchain/guard-sources.json</code>. Built with Ubuntu GCC 13.3.0. Both commands exited zero with the explicit success marker:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th align="right">Cleaned bytes</th>
+<th>Artifact SHA-256</th>
+<th align="right">Checker worst-case instructions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>minimal</td>
+<td align="right">171</td>
+<td><code>8edda57b05db46e794d11d0843e87551f5dfe13f00715baf3bb0c6463beb3b17</code></td>
+<td align="right">30</td>
+</tr>
+<tr>
+<td>owner-setting</td>
+<td align="right">632</td>
+<td><code>74a3ead81a1d305bcd4fa3832d76e8525b6a73d88841aa954d7d350d86fb6f87</code></td>
+<td align="right">714</td>
+</tr>
+</tbody></table></div>
+<p>Artifact SHA-256 is not ledger HookHash. This evidence does not establish callback behavior, application failure recovery, reserve sufficiency or live acceptance by a different node revision.</p>
+<h2 id="test-scope">Test scope</h2>
+<p>Core tests cover exact-length binary decoding, layout overlap/gaps, uint64 precision, wrong/missing network ID, validated-ledger pagination, duplicates/malformed state, timeout/page cap, trace interpretation, artifact policy and checker evidence. Beginner tests add active-high SetHook masking, directional field constraints, unsigned first-install/setting shape, stale evidence, WSL paths, mainnet read permission and exact dependency locks. Optional tests exercise the real Xahau codec and invoke the signer only in offline/pre-submit rejection paths.</p>
+<p>The earlier 1.0.0 baseline had 16 Node tests and native helper coverage; production example compilation was not performed then. The 1.1.0 additions close the reproducible npm build/guard gap while leaving network stages explicitly unverified. No release ZIP was rebuilt automatically.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

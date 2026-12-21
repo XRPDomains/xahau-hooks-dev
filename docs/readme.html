@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xahau Hooks Dev · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#try-it-with-your-ai-agent">Try it with your AI agent</a><a href="#use-the-skill-in-your-own-project">Use the skill in your own project</a><a href="#what-can-i-ask-my-agent-to-do">What can I ask my agent to do?</a><a href="#which-kind-of-test-do-i-need">Which kind of test do I need?</a><a href="#going-further">Going further</a><a href="#what39s-been-verified">What&#39;s been verified?</a></details><article><h1 id="xahau-hooks-dev">Xahau Hooks Dev</h1>
+<p><strong>Describe a rule for your Xahau account. Ask your AI agent to build it, test it and show you what happened.</strong></p>
+<p>A Hook is a small program on a Xahau account. It can reject a payment, save a setting or trigger another transaction. With this skill, you can start in plain language, even if you&#39;ve never written C.</p>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub repository</a> · <a href="quickstart.html">Quickstart</a> · <a href="prompt-guide.html">Copy a prompt</a> · <a href="https://github.com/XRPDomains/xahau-hooks-dev">Releases</a></p>
+<h2 id="try-it-with-your-ai-agent">Try it with your AI agent</h2>
+<p>Give your agent this request if it can access GitHub and your project files.</p>
+<pre><code class="language-text">Read https://github.com/XRPDomains/xahau-hooks-dev and its SKILL.md.
+Find the latest stable release. Tell me the version and install the complete
+skill for this project, preserving any existing installation and local edits.
+Check my setup. Do not use my wallet or submit public transactions.
+</code></pre>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev">Choose a version in the repository</a>
+If you prefer to install manually, open the complete skill folder in an agent with file and terminal access. Then try this prompt.</p>
+<pre><code class="language-text">Read SKILL.md and use the owner-setting starter to create a new project
+called my-first-hook in a fresh folder. Check my setup first.
+Build and test it on a disposable local ledger only.
+Compare the owner&#39;s update with an update from another account.
+Explain the result in plain language and tell me where to find the tests.
+</code></pre>
+<p><strong>What should happen?</strong> One Hook lets the owner save a setting. Another account&#39;s update is rejected and the original setting survives. For a second exercise, <a href="multi-hook-testing.html#first-project">test two Hooks sharing a value</a>.</p>
+<p><strong>No wallet or real funds needed.</strong> The demo uses temporary accounts. First use downloads build tools and a 184 MB node. Want to check first? Ask “Preview the setup and downloads without installing anything.” <a href="environment-setup.html">Check system requirements</a>.</p>
+<h2 id="use-the-skill-in-your-own-project">Use the skill in your own project</h2>
+<p>Copy the whole skill folder to the path for your agent, then open your project in a new chat.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Where to put the folder</th>
+<th>How to start</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://antigravity.google/docs/skills/">Antigravity</a></td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td>Ask it to read <code>SKILL.md</code> in the workspace</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td>Type <code>$xahau-hooks-dev</code> and your request</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>.claude/skills/xahau-hooks-dev/</code></td>
+<td>Type <code>/xahau-hooks-dev</code> and your request</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>.cursor/skills/xahau-hooks-dev/</code></td>
+<td>Type <code>/</code> in Agent chat and select the skill</td>
+</tr>
+<tr>
+<td>Grok or another file-based agent</td>
+<td>Any folder the agent can read</td>
+<td>Ask it to read the full path to <code>SKILL.md</code> and follow it</td>
+</tr>
+</tbody></table></div>
+<p>If the skill doesn&#39;t appear, point your agent to <code>SKILL.md</code> directly. <a href="developer-guide.html#installation">More installation options</a> · <a href="agent-mode.html">Working without a terminal</a></p>
+<h2 id="what-can-i-ask-my-agent-to-do">What can I ask my agent to do?</h2>
+<p>Pick a row and paste the request into your agent. You can ask in your own language.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Try asking…</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="prompt-guide.html#create">Plan a Hook</a></td>
+<td>“I want to limit outgoing payments to 10 XAH. Ask me about exceptions before writing code.”</td>
+</tr>
+<tr>
+<td>Create and test it</td>
+<td>“Build the rule we agreed on in a new folder. Use a local ledger and show me one payment that passes and one that doesn&#39;t.”</td>
+</tr>
+<tr>
+<td><a href="prompt-guide.html#review">Review a Hook</a></td>
+<td>“Explain this Hook as if I&#39;m new to Xahau. Who can use it and what does it save? Don&#39;t edit anything.”</td>
+</tr>
+<tr>
+<td><a href="prompt-guide.html#audit">Audit a rule</a></td>
+<td>“Only the owner should be able to update this setting. Check the code and tests. Show the evidence and any gaps. Don&#39;t change files.”</td>
+</tr>
+<tr>
+<td><a href="prompt-guide.html#debug">Debug a rejection</a></td>
+<td>“I expected this payment to pass. Which rule rejected it? Compare it with one that worked.”</td>
+</tr>
+<tr>
+<td>Check my setup</td>
+<td>“Why did the build stop? Explain the first error before installing or changing anything.”</td>
+</tr>
+<tr>
+<td>Try a fix</td>
+<td>“Try automatic repair on a copy. Show me what changed and which checks passed. Leave my original files alone.”</td>
+</tr>
+<tr>
+<td><a href="prompt-guide.html#test">Test a limit</a></td>
+<td>“The maximum is 10 XAH. Test just below, exactly at and just above 10 on a local ledger.”</td>
+</tr>
+<tr>
+<td>Check several Hooks</td>
+<td>“When the second Hook rejects an update, does the first change disappear? Show me the saved value before and after.”</td>
+</tr>
+<tr>
+<td>Follow a payment</td>
+<td>“Read the test results. Did the follow-up payment finish? Show me the last confirmed step. Don&#39;t resend anything.”</td>
+</tr>
+<tr>
+<td><a href="prompt-guide.html#compare-versions">Compare versions</a></td>
+<td>“Run the same local tests before and after my change. Which results are different?”</td>
+</tr>
+</tbody></table></div>
+<p><strong><a href="prompt-guide.html">Browse the full prompt library</a></strong> for longer examples you can copy, including what to ask when all tests pass.</p>
+<h3 id="start-with-an-editable-hook">Start with an editable Hook</h3>
+<p>“Create an <code>owner-setting</code> project. Show me where to change the rule and how to test it.”</p>
+<h3 id="build-a-contact-book">Build a contact book</h3>
+<p>“Create a <code>contact-book</code> project. Walk me through saving and updating a contact.”</p>
+<h2 id="which-kind-of-test-do-i-need">Which kind of test do I need?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Choose</th>
+<th>Best for</th>
+<th>What you learn</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source review</td>
+<td>A first look or a restricted workspace</td>
+<td>How the code works and what needs checking. The Hook hasn&#39;t run yet.</td>
+</tr>
+<tr>
+<td>Build and mock tests</td>
+<td>Quick feedback while editing</td>
+<td>Whether the Hook builds and behaves as expected in simulated cases.</td>
+</tr>
+<tr>
+<td>Isolated ledger</td>
+<td>Checking interactions before testnet</td>
+<td>What a local Xahau node actually accepted, rejected or saved.</td>
+</tr>
+</tbody></table></div>
+<p>A <a href="isolated-ledger.html">local ledger</a> runs on one node. Use testnet to check behavior across a network.</p>
+<p><strong>After a test</strong>, ask “What passed, what was rejected as expected, and what couldn&#39;t you verify?” Check generated tests against your own rules. If the agent tried a repair, ask to see the changes before adopting them.</p>
+<h2 id="going-further">Going further</h2>
+<ul>
+<li><strong>Learning by doing?</strong> Follow the <a href="quickstart.html">first project walkthrough</a> or <a href="prompt-guide.html">try another prompt</a>.</li>
+<li><strong>Developing a project?</strong> See the <a href="developer-guide.html#run-and-interpret-project-checks">developer guide</a> for terminal commands, setup, test reports and troubleshooting.</li>
+</ul>
+<h2 id="what39s-been-verified">What&#39;s been verified?</h2>
+<p><a href="verification.html">Verification history</a> records which versions were tested and distinguishes automatic repairs from the separately reviewed ledger examples.</p>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/actions">CI results</a> · <a href="continuous-integration.html">Contributing</a></p>
+<p><a href="plan.html">Roadmap</a> · <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/LICENSE">MIT license</a></p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

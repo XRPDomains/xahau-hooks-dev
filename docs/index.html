@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="home"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a aria-current="page" href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><details class="toc"><summary>On this page</summary><a href="#choose-your-starting-point">Choose your starting point</a><a href="#when-to-use-other-tools">When to use other tools</a></details><article><section class="hero">
+<div class="eyebrow"><i></i> Open source &nbsp; / &nbsp; Developer toolkit</div>
+<h1 id="xahau-hooks-dev">Xahau Hooks Dev</h1>
+<p>An AI-native development and testing toolkit for Xahau Hooks. From idea to compiled, deployed and tested Hooks.</p>
+<a class="primary" href="#start">Get started <span>↓</span></a><a class="plain" href="evidence.html">View test results ↗</a>
+<div class="requirements"><a href="developer.html#prepare-your-machine">Local ledger setup</a> · Linux or Windows with Ubuntu WSL (x86_64)<br>Node.js 20.12+, npm, Python 3 and g++ (C++17)</div>
+</section>
+<div class="heading" id="start"><h2 id="choose-your-starting-point">Choose your starting point</h2>
+<p>New to Hooks and using an AI agent? <a href="prompt-guide.html#start-here">Start with the first prompt</a>.</p></div>
+<div class="intro">
+<b>Before you start · 60 seconds</b>
+<p><strong>Xahau</strong> is a blockchain that records transactions. A <strong>Hook</strong> is a small program on your account that can accept or reject one.</p>
+<p>A <strong>skill</strong> gives your agent instructions and tools. An <strong>isolated ledger</strong> lets you test on a private, temporary blockchain on your computer.</p>
+<b>Your first 15 minutes · allow extra time for setup and downloads</b>
+<p><a href="#demo">1. Try the demo</a> → <a href="agent.html#1-pick-one-agent">2. Pick an agent</a> → <a href="first-test.html">3. Test one Hook</a> → <a href="first-test.html#read-the-report">4. Read the report</a></p>
+</div>
+<div class="choices">
+<a href="agent.html"><span class="tile">✧</span><b>Build with an AI agent</b><p>Describe your rule in plain language. Let your agent create the files, run tests and explain the results.</p><strong>Try your first prompt →</strong></a>
+<a href="developer.html"><span class="tile">&lt;/&gt;</span><b>Write your own Hook</b><p>Start from editable C code or use your existing project. Run the same checks directly in your terminal.</p><strong>Open the developer guide →</strong></a>
+</div>
+<h2 id="demo">What happens when a Hook says no?</h2>
+<p>A Hook is a small program attached to a Xahau account. It can remember a value, reject a transaction or trigger a follow-up payment. Here two Hooks share one setting. The first writes a number. The second rejects values above 9.</p>
+<section class="demo">
+<div class="controls"><b>Try an update</b><div><button data-number="3">Save 3</button><button data-number="9">Save 9</button><button data-number="10">Save 10</button><button id="reset">Reset</button></div></div>
+<div class="flow" aria-live="polite"><div>Writer<em id="write">Proposes 10</em></div><div>Limit check<em id="check">10 exceeds 9</em></div><div>Saved value<em id="value">3 · unchanged</em></div></div>
+<p id="outcome">Rejected as expected. The first write is undone, so the account still holds 3.</p></section>
+<p class="small">Interactive illustration starting at 3. It runs in your browser. To verify the rule on a real local node, follow the <a href="first-test.html#exercise-2-two-hooks">shared-state walkthrough</a>.</p>
+<h2 id="workflow">From a rule to a tested Hook</h2>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>What to do</th><th>What to keep</th></tr></thead><tbody>
+<tr><td>01 &nbsp; Design</td><td>Agree on who can act and what must happen.</td><td><a href="prompt-guide.html#create">Examples with expected results</a></td></tr>
+<tr><td>02 &nbsp; Build</td><td>Compile C to WebAssembly and check it with Guard.</td><td><a href="agent-build.html">Build record and module hash</a></td></tr>
+<tr><td>03 &nbsp; Test</td><td>Simulate inputs and check changes to saved values.</td><td><a href="test-coverage.html">Test and coverage reports</a></td></tr>
+<tr><td>04 &nbsp; Deploy locally</td><td>Install on a temporary account and run transactions.</td><td><a href="isolated-ledger.html">Receipts and final state</a></td></tr>
+</tbody></table></div>
+<p>Use this workflow before changing a live account. A standalone node lets you repeat tests without a personal wallet. It runs on one machine and cannot establish how a public network will behave.</p>
+<h2 id="compare">One workflow for both ways of building</h2>
+<p>We recommend running the same checks after every change, whether you write C by hand or ask an agent to draft it. Keep the expected results in your project so that a later edit can be checked against the same rules.</p>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Ask your agent</th><th>Work directly</th></tr></thead><tbody>
+<tr><td>Get started</td><td><a href="agent.html">Describe the rule</a> and agree on examples.</td><td><a href="developer.html">Edit a C starter</a> and its test cases.</td></tr>
+<tr><td>Review a change</td><td><a href="prompt-guide.html#audit">Request a rule-by-rule audit</a> with evidence.</td><td>Compare <a href="business-invariants.html">declared rules</a> with saved values and receipts.</td></tr>
+<tr><td>Resolve a failure</td><td><a href="prompt-guide.html#debug">Ask for the first failing step</a> and a proposed fix.</td><td>Review the <a href="build-diagnostics.html">compiler log and repair diff</a> on a copy.</td></tr>
+<tr><td>Check a release</td><td>Ask for expected rejections and untested assumptions.</td><td>Replay <a href="property-testing.html">saved cases</a> and compare the final state.</td></tr>
+</tbody></table></div>
+<h2 id="when-to-use-other-tools">When to use other tools</h2>
+<p>Use a separate SDK for your app and an indexer for transaction history. Full local tests need Linux x86_64 or Windows with WSL. For native macOS or Windows without WSL, consider a <a href="environment-setup.html">Linux development container</a>.</p>
+<p>A standalone node can check your rules on one machine. It cannot demonstrate consensus between validators or replace public testnet trials or an independent audit.</p>
+<section data-evidence="summary"><h2 id="results">Test snapshot · 1.7.5</h2>
+      <div class="stats"><div><b>202 / 202</b>Installed tests passed</div>
+      <div><b>110 / 110</b>Examples passed Guard</div>
+      <div><b>61</b>Shared-state rule checks</div></div>
+      <p>Guard checks the compiled program against Xahau execution rules. Of the examples, 90 unchanged and 20 repaired on copies. Repairs changed only temporary copies of the source. <a href="evidence.html">See the results and limits →</a></p></section>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

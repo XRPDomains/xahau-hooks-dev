@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-forward: emitted Payment, callback and bounded recovery · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#protocol-and-state">Protocol and state</a><a href="#reproduce-locally">Reproduce locally</a><a href="#evidence-and-limits">Evidence and limits</a></details><article><h1 id="auto-forward-emitted-payment-callback-and-bounded-recovery">Auto-forward: emitted Payment, callback and bounded recovery</h1>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/auto-forward.c">auto-forward.c</a> is a teaching implementation that forwards floor(5% of a qualifying incoming native Payment) to an install-time <code>savings</code> AccountID. This is a single-operation example, not a general escrow/refund service. Requires the runtime&#39;s <code>prepare</code> API and <strong>HooksUpdate2</strong>; do not assume a public endpoint has activated it.</p>
+<p>For offline generation, regression and saved receipt comparison, use the <a href="async-testing.html">timeline runner</a>.</p>
+<h2 id="protocol-and-state">Protocol and state</h2>
+<p>Only incoming direct native Payments to the Hook account qualify; outgoing self payments and emitted generations pass without forwarding. Partial-payment and other noncanonical flags are rejected. Payments below 20 drops have no forward amount. Savings must differ from the Hook account. Configure <code>savings</code> as 20 raw AccountID bytes in HookParameters; no public configuration operation exists.</p>
+<p>Use one Hook, one namespace and one outstanding transfer. Pending or failed operations block another qualifying incoming Payment with rollback. A successful record can be replaced by the next operation. The record is 95 bytes at key ASCII <code>AFWD</code> followed by 28 zero bytes:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Bytes</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>1</td>
+<td>version <code>01</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>1 pending, 2 success, 3 confirmed failure</td>
+</tr>
+<tr>
+<td>2</td>
+<td>32</td>
+<td>current emitted child transaction ID</td>
+</tr>
+<tr>
+<td>34</td>
+<td>8</td>
+<td>forward amount, drops, unsigned BE</td>
+</tr>
+<tr>
+<td>42</td>
+<td>20</td>
+<td>savings AccountID</td>
+</tr>
+<tr>
+<td>62</td>
+<td>1</td>
+<td>attempts, max 3 including initial emission</td>
+</tr>
+<tr>
+<td>63</td>
+<td>32</td>
+<td>original incoming parent transaction ID</td>
+</tr>
+</tbody></table></div>
+<p>The C builds a 34-byte partial Payment (type, native Amount, Destination). After checked <code>etxn_reserve(1)</code>, <code>prepare</code> supplies native emission details/fee. Its signed return is checked before conversion to length. <code>emit</code> must return exactly 32 bytes and the pending record write must succeed; otherwise strong invocation rolls back. The forward amount excludes fees: the Hook account separately pays execution/emission fees and must retain reserve.</p>
+<p>Callback correlates <code>otxn_id(...,0)</code> with the stored child. <code>reason=0</code> reads actual result via <code>meta_slot</code> -&gt; <code>sfTransactionResult</code> -&gt; one byte; zero means success, otherwise confirmed failure. <code>reason=1</code> is the tested-source expiry path. Other reasons, missing metadata, wrong child, duplicate callback or settled state do not finalize the current operation. This mapping is tied to the pinned runtime below, not inferred from a normal transaction slot.</p>
+<p>Retry is an owner self-Invoke with Destination omitted and <code>op</code> bytes <code>retry</code> (<code>7265747279</code>). It is allowed only from status 3, with fewer than three attempts. The amount and destination come from stored state, and the child ID changes. Retry of pending/unknown or exhausted operations rolls back. No caller can supply a replacement amount or destination.</p>
+<p>Callbacks run weakly. A callback state-write failure leaves the record pending even if the child already moved funds; return code 2005 is diagnostic, not reversal. Callback absence/unknown result likewise remains pending. Stop and reconcile the saved child hash, validated result, balance and state; this example deliberately provides no blind pending reset/resend command. A production application needs an independently reviewed ledger-proof reconciliation/migration procedure for that case.</p>
+<h2 id="reproduce-locally">Reproduce locally</h2>
+<p>Build and validate the unmodified production artifact:</p>
+<pre><code class="language-sh">node assets/toolchain/compile.mjs --source assets/examples/auto-forward.c --out build/forward
+node scripts/profile-guards.mjs --source assets/examples/auto-forward.c --wasm build/forward/hook.cleaned.wasm --policy assets/auto-forward-artifact-policy.json --guard build/guard/guard_checker --wsl Ubuntu --out build/forward/profile.json
+node --test tests/framework.test.mjs
+</code></pre>
+<p>The <a href="isolated-ledger.html">managed ledger mode</a> downloads a pinned binary for one successful transfer. For the manual three-transfer integration below, independently obtain and verify the node for the pinned release. On a disposable standalone ledger, enable HooksUpdate2 explicitly at genesis. Example config (replace every absolute data/log path, keep ports bound to loopback):</p>
+<pre><code class="language-ini">[server]
+port_rpc
+port_ws
+[port_rpc]
+ip = 127.0.0.1
+port = 18274
+admin = 127.0.0.1
+protocol = http
+[port_ws]
+ip = 127.0.0.1
+port = 18275
+admin = 127.0.0.1
+protocol = ws
+[network_id]
+2133900
+[node_size]
+tiny
+[node_db]
+type=NuDB
+path=/ABSOLUTE/DISPOSABLE/DB
+[database_path]
+/ABSOLUTE/DISPOSABLE/DB
+[debug_logfile]
+/ABSOLUTE/DISPOSABLE/debug.log
+[features]
+HooksUpdate2
+</code></pre>
+<p>Start <code>xahaud --standalone --start --conf /ABSOLUTE/local.cfg</code> using a fresh database. Never point this config at an existing ledger. The local <code>[features]</code> rule override is not proof of public amendment activation; the feature RPC can still report its amendment ledger entry disabled while local rules enable the API. The probe establishes behavior by installing/executing the actual artifact on this configured node.</p>
+<p>After <code>npm ci</code> in <code>assets/examples/deploy</code>, explicitly run:</p>
+<pre><code class="language-sh">node assets/examples/deploy/probe-auto-forward-local.mjs --wasm build/forward/hook.cleaned.wasm --out build/forward/native-evidence.json
+</code></pre>
+<p>The probe has a fixed loopback endpoint and dedicated NetworkID 2133900. It requires admin <code>ledger_accept</code> before deriving a disposable genesis signer, generates fresh owner/savings wallets in memory, journals hashes before single submission, closes ledgers, and checks validated receipts, callback HookHash/account/return code/state writes, child amounts, state and savings balance changes. It tests success, <code>tecDST_TAG_NEEDED</code>, then owner recovery after clearing RequireDestTag. It does not print/store seeds or work on remote/testnet/mainnet. Output journal is exclusive; retain an incomplete report after failure rather than replaying against shared state. Stop the disposable node after the run.</p>
+<h2 id="evidence-and-limits">Evidence and limits</h2>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/auto-forward-evidence.json">Saved evidence summary</a> identifies the runtime release/revision, production/checker hashes, child receipts and final states observed locally. The native node binary digest was checked against the official release asset. Source behavior was inspected at that same revision; the checker has a separately pinned older revision recorded in the report. This combination passed locally; it does not certify all nodes or amendments.</p>
+<p>Offline WASM tests cover preparation/emission/state-write faults, authorization, unknown/duplicate/wrong callbacks, pending replay refusal, metadata failure, expiry fixture and attempt exhaustion. Native tests establish successful callback execution, validated child engine failure and subsequent recovery. Native expiry and native weak state-write fault injection are <strong>NOT_RUN</strong>; mock coverage cannot close those gaps. No public-network deployment was performed.</p>
+<p>Authoritative references: <a href="https://xahau.network/docs/hooks/functions/emitted-transaction/prepare/">prepare API</a>, <a href="https://xahau.network/docs/hooks/functions/developer-defined/cbak-callback/">callback API</a>, <a href="https://github.com/Xahau/xahaud/releases/tag/2026.10.13-release%2B4119">pinned node release</a>, <a href="https://github.com/Xahau/xahaud/blob/d20e8ffb561034101d24668adbe9a513f639cb37/src/xrpld/app/hook/detail/HookAPI.cpp">HookAPI source</a>.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

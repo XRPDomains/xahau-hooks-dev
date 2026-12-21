@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xahau Hooks development · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#1-start-from-an-idea">1. Start from an idea</a><a href="#2-build-and-test">2. Build and test</a><a href="#3-review-or-debug">3. Review or debug</a><a href="#route-by-task">Route by task</a></details><article><h1 id="xahau-hooks-development">Xahau Hooks development</h1>
+<p>Inspect the requested project&#39;s instructions, protocol, sources, tests and build first. Preserve the user&#39;s scope. A review does not authorize edits. Installing a skill grants no permission to sign, submit, deploy or publish. Run bundled commands from the directory containing this file with the intended project path. Read only the references needed for the current operation.</p>
+<h2 id="1-start-from-an-idea">1. Start from an idea</h2>
+<p>Define the operation before coding. Specify trigger, route, authority, allowed effects and failures. Distinguish incoming and outgoing transactions. Self Invoke omits Destination. Check the signer separately. Define state keys, version, total bytes, offsets, widths, byte order and units. Distinguish zero storage from a stored zero. Agree on one accepted and one rejected example and their expected final state. Ask about consequential ambiguities, never invent authority or transfers.</p>
+<p>For a beginner, explain the rule in plain language. Start with one <a href="build-contracts.html">owner setting</a>. Use the minimal starter for a pass-through request. For a new project only, choose a path that does not exist.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new owner-setting --project ../my-first-hook --dry-run
+</code></pre>
+<h2 id="2-build-and-test">2. Build and test</h2>
+<p>Use the project&#39;s canonical build for unsupported layouts. For supported existing projects run <code>node scripts/test-project.mjs --project DIR</code>. Omit --new on repeats. Add --dry-run to preview tools and downloads, --offline to require cached dependencies or --agent-report for compact JSON. A preview does not prove readiness. In restricted hosts start with <code>node scripts/doctor.mjs --source-only</code>. Report unavailable stages honestly.</p>
+<p>Add --ledger for requested local deployment tests. The runner signs with disposable accounts on a loopback standalone node. Check receipts, state and shutdown. This does not verify public consensus. Never use personal wallets for examples. Keep seeds and private caches on the signing machine.</p>
+<p>Inspect the final cleaned WASM, its hash, allowed imports and exports, project policy and Guard separately. Flag LOCAL_TEST_DEFAULT. Confirm project assertions ran. Generated observations need independent expectations. Report mock coverage separately from ledger execution. Try --repair only when requested or authorized to attempt fixes. Review repair.json and retest adopted changes without --repair. A passing candidate leaves the original unchanged.</p>
+<h2 id="3-review-or-debug">3. Review or debug</h2>
+<p>Trace each rule to code and evidence. Check signed API results before casting, buffer capacity, exact returned lengths, overflow, not-found versus other errors, failed state writes and deletions. Derive worst-case guard visits including helper reuse and the final condition. Never relax policies or inflate guards to hide failures.</p>
+<p>Check HookOn and routing before relying on a Hook for authorization. Distinguish issuer rights from application ownership. Verify rollback across handlers. Track parent, emitted child, settlement and callback separately. Verify runtime metadata before interpreting callback reasons. Reproduce failures, report location, trigger, impact and evidence, then retest authorized fixes.</p>
+<h2 id="route-by-task">Route by task</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Read</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Setup, sandbox or another agent</td>
+<td><a href="environment-setup.html">Environment</a> · <a href="agent-mode.html">Agent mode</a></td>
+</tr>
+<tr>
+<td>Contract, safe C, API behavior</td>
+<td><a href="architecture.html">Architecture</a> · <a href="c-essentials.html">C</a> · <a href="runtime.html">Runtime</a></td>
+</tr>
+<tr>
+<td>Builds, retries and failures</td>
+<td><a href="test-project.html">Pipeline</a> · <a href="build-diagnostics.html">Diagnostics</a></td>
+</tr>
+<tr>
+<td>Many Hooks or accounts</td>
+<td><a href="multi-handler.html">Handlers</a> · <a href="multi-hook-testing.html">Shared state</a> · <a href="payment-network.html">Networks</a></td>
+</tr>
+<tr>
+<td>Rules, callbacks or quality</td>
+<td><a href="business-invariants.html">Invariants</a> · <a href="async-testing.html">Async</a> · <a href="test-coverage.html">Coverage</a></td>
+</tr>
+<tr>
+<td>State, activation or migration</td>
+<td><a href="state.html">State</a> · <a href="hookon.html">HookOn</a> · <a href="deployment.html">Deployment</a></td>
+</tr>
+<tr>
+<td>Public actions, funding or handoff</td>
+<td><a href="agent-workflow.html">Agent workflow</a> · <a href="funding-and-fees.html">Fees</a></td>
+</tr>
+<tr>
+<td>Specialized tools, ABI, issuers and compatibility</td>
+<td><a href="advanced-workflows.html">Advanced workflows</a></td>
+</tr>
+</tbody></table></div>
+<p>Before public actions confirm authorization, network, account, amendments, fees, reviewed artifact and recovery plan. Stop on unexplained failures. After an uncertain submission recover by transaction hash and validated ledger evidence. Never silently replay a fee-bearing transaction.</p>
+<p>Use the <a href="assets-report-template.html">report template</a>. Separate source review, build, Guard, mock, isolated ledger and validated public outcomes. Include versions, hashes, failed or skipped checks, evidence paths and remaining assumptions.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

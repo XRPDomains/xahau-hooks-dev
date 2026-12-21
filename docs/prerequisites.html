@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepare data and prerequisites for a target Hook · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#review-the-result">Review the result</a><a href="#adapt-to-another-project">Adapt to another project</a></details><article><h1 id="prepare-data-and-prerequisites-for-a-target-hook">Prepare data and prerequisites for a target Hook</h1>
+<p>Run from the skill directory after <a href="generate-chain.html">compiler setup</a>. Use Node 20.12 or newer. The first command creates an example project. For an existing project, skip it and replace collect with the handler name from the manifest.</p>
+<pre><code class="language-sh">node scripts/init-project.mjs --template pickup --name pickup --out ../pickup
+node scripts/generate-chain.mjs --prepare --target collect --project ../pickup --out ../trial
+</code></pre>
+<p>Preparation works offline on a single account with at least two handlers. It compiles the project or reuses a matching <code>--build DIR</code>. It needs no wallet or handwritten tests. The generated suites include mock identities and belong in the offline runner. Automatic compilation skips guard validation.</p>
+<h2 id="review-the-result">Review the result</h2>
+<p>The pickup starter needs stock and a permit. Separate self-Invoke calls stock the item and assign the recipient. The recipient then sends an incoming Invoke to collect. Neither setup action needs the other.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>prerequisites.json</td>
+<td>Review each writer, reader, namespace and key. Steps start at one. A missing read can also mean successful first-time initialization.</td>
+</tr>
+<tr>
+<td>setup.json</td>
+<td>Replay the transactions that create prerequisites.</td>
+</tr>
+<tr>
+<td>prepared-state.json</td>
+<td>Reuse the resulting bytes and identities with --context. Keep project snapshots private.</td>
+</tr>
+<tr>
+<td>goal.json</td>
+<td>Run only the target on the prepared snapshot. Compare its result with the last step of chain.json.</td>
+</tr>
+<tr>
+<td>without-step-N.json</td>
+<td>Replay all remaining transactions after removing step N. For pickup, missing stock gives 3004 and missing assignment gives 3005.</td>
+</tr>
+<tr>
+<td>alternate-peer.json</td>
+<td>For an incoming goal, only the sender changes. The pickup example expects 3007 and no committed changes.</td>
+</tr>
+<tr>
+<td>report.json</td>
+<td>Inspect search limits, roles, assumed routing and unsupported phases. Rollback counts cover the main path only. See each control&#39;s verification file separately.</td>
+</tr>
+</tbody></table></div>
+<p>Replay the whole sequence after source changes and a fresh build. Preserve the reviewed expectations. A snapshot alone will skip regressions in setup.</p>
+<pre><code class="language-sh">node scripts/test-chain.mjs --suite ../trial/chain.json --build ../next
+node scripts/test-chain.mjs --suite ../trial/without-step-1.json --build ../next
+node scripts/test-chain.mjs --suite ../trial/alternate-peer.json --build ../next
+</code></pre>
+<h2 id="adapt-to-another-project">Adapt to another project</h2>
+<ul>
+<li>Omit <code>--target</code> to find a qualifying consumer automatically. With a target, the named handler must read state changed by an earlier transaction. The planner requires at least one dependency between different handlers. A read is evidence of data flow. Review the business outcome separately.</li>
+<li>Use <code>--routing FILE</code> for explicit types and namespaces. Otherwise the generator assumes a shared namespace and guesses transaction types from source. Use <code>--context FILE</code> for a known initial snapshot, account and peer as described in <a href="sequences.html">sequence discovery</a>.</li>
+<li>The mock supplies a Hook account, an external sender and, for an incoming goal, an alternate sender. For raw parameters with capacity 20 the planner tries the peer AccountID. Check the ABI and override guesses with <code>--params key=hex</code>. These public identifiers cannot sign transactions.</li>
+<li>The search explores distinct committed states breadth first. It prioritizes retries of transactions that previously rolled back after reading state. It uses source-derived inputs and skips boundary mutations. Each setup step must affect the final execution trace or state delta when omitted. A difference does not prove which individual key caused it.</li>
+<li>Defaults are 3 total transactions, 64 probes and 64 inputs. Adjust <code>--depth</code> (2–8), <code>--budget</code> (1–512) or <code>--max-cases</code> (1–100). Replay and alternate sender checks run outside the probe budget. The first qualifying path is returned. Use <code>--sequence</code> separately to explore adjacent transitions.</li>
+<li>If no setup qualifies, the command exits with status 1 and writes <code>NO_SETUP_FOUND</code>. Check exhausted, missingReads, input hints, selected target and namespaces. Supply a trusted snapshot or add the actual producer if the manifest omits it. No successful baseline is generated for an unresolved goal.</li>
+<li>Use the <a href="async-testing.html">timeline runner</a> for explicit child outcomes and callback fixtures. Preparation models synchronous Invoke and Payment paths. Source hints for emissions and callbacks are reported separately. Emitted transaction settlement, token creation, callbacks and real account funding need independent evidence. Unsupported execution can stop the run with INCOMPLETE.</li>
+</ul>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

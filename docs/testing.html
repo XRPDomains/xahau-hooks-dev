@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing, audit and debugging · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#evidence-levels">Evidence levels</a><a href="#derive-cases-from-the-protocol">Derive cases from the protocol</a><a href="#review-record">Review record</a><a href="#diagnose-by-stage">Diagnose by stage</a></details><article><h1 id="testing-audit-and-debugging">Testing, audit and debugging</h1>
+<p>Use the <a href="offline-framework.html">offline framework</a> for shared WASM fixtures, schema/client vectors and guard observations. The <a href="auto-forward.html">auto-forward probe</a> adds an explicitly started disposable standalone node test for real emission/callback/recovery. Default regression tests do not start a node, download one, or submit to a public ledger.</p>
+<p>The <a href="explorer-abi.html">optional explorer ABI tests</a> include four dependency-free export tests plus an integration group enabled only by <code>XAHAU_ABI_UPSTREAM</code>. That group uses a pinned external decoder to catch uncovered/overlapping records, unused projections, endian-value mismatches, cross-hook namespace fallback and short-key/AccountID collisions. A local coverage PASS is not proof of complete on-ledger inventory or successful explorer publication.</p>
+<h2 id="evidence-levels">Evidence levels</h2>
+<p>For an initial source pass, run <code>node scripts/lint-source.mjs --source hook/src/hook.c</code>. JSON findings include file, line and rule. Exit codes: <code>0</code> = no heuristic findings, <code>1</code> = review findings, <code>2</code> = invalid input. It reports obvious discarded Hook API calls, direct unsigned declaration/cast of API results, and loops lacking a recognized <code>_g</code>, <code>GUARD</code> or <code>XH_GUARD</code> in their header/first body statement.</p>
+<p>This is a lexical hint tool, not C analysis or enforcement of every invariant. Comments/strings are masked; macros/includes/conditional compilation are not expanded. It cannot prove that an assigned signed result is later checked, infer unsigned types through typedefs/reassignments, detect all discarded calls, validate guard budgets/placement in compiled WASM, or prove authorization, rollback and recovery. Custom guard macros and do/while tails can produce false positives; disabled code can be flagged. Review findings in context and record the reason for dismissing them. <code>NO_FINDINGS</code> never means audit PASS; retain manual source review, native tests and production artifact validation.</p>
+<p>The <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/variable-state.test.c">native variable-state test</a> is a starting point for round-trip and key-derivation regression coverage. From the skill root on Linux/WSL:</p>
+<pre><code class="language-sh">cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined assets/examples/variable-state.test.c -o /tmp/xh-variable-state-test
+/tmp/xh-variable-state-test
+node --input-type=module -e &#39;import {labelKey,encodeText} from &quot;./assets/examples/variable-state.mjs&quot;; console.log(labelKey(&quot;abc&quot;).toString(&quot;hex&quot;)); console.log(encodeText(&quot;https://example.com&quot;).toString(&quot;hex&quot;));&#39;
+</code></pre>
+<p>The final two commands must produce the same two hex lines; the native executable also asserts lengths 1..200, bounds, malformed states and sentinel preservation. Replace the schema/fixtures for your application. This C example is a native codec, with unguarded loops and libc calls; do not copy it into a production Hook without target-specific adaptation and artifact validation.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Proves</th>
+<th>Does not prove</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source review</td>
+<td>Identified invariants and plausible defects</td>
+<td>Actual runtime behavior</td>
+</tr>
+<tr>
+<td>Native C helper tests</td>
+<td>Parser/buffer arithmetic under that compiler</td>
+<td>Hook API, guards, WASM execution</td>
+</tr>
+<tr>
+<td>Mocked production-WASM probes</td>
+<td>Branch behavior under explicit host mocks</td>
+<td>Native weak phase/callback/consensus</td>
+</tr>
+<tr>
+<td>Static checker / node validation</td>
+<td>Artifact acceptance/resource analysis</td>
+<td>Business correctness</td>
+</tr>
+<tr>
+<td>Validated live transactions</td>
+<td>Observed network behavior for tested cases</td>
+<td>Untested faults or all future inputs</td>
+</tr>
+<tr>
+<td>Controlled native fault injection</td>
+<td>Specific recovery/rollback failure path</td>
+<td>Every environmental failure</td>
+</tr>
+</tbody></table></div>
+<p>Keep missing levels explicit. One large PASS count cannot replace the distinction.</p>
+<h2 id="derive-cases-from-the-protocol">Derive cases from the protocol</h2>
+<p>For each operation cover valid input, minimum/maximum bytes, one beyond each bound, missing/wrong type, malformed hex/UTF-8/number, unauthorized caller, missing state, duplicate/reordered request and maximum inventory. If JSON is supported, include nested keys, quoted braces, escaped quotes, duplicate fields and trailing garbage according to the parser&#39;s policy.</p>
+<p>For payment-dependent operations cover wrong asset, wrong amount, destination, partial-payment semantics and insufficient funds/reserve. For asset rights, test issuer versus current owner and transactions that bypass the hook account entirely. For cleanup include predefined and custom keys, primary/reverse mappings and failed enumeration writes.</p>
+<p>Fault-inject every significant state/emit boundary. Check terminal rollback behavior in mocks, count guard visits by ID, preserve the real artifact exports/imports, and exercise maximum supported inputs. Avoid tests that merely assert the implementation contains a particular string or mirrors its own encoder without independent vectors.</p>
+<h2 id="review-record">Review record</h2>
+<p>Each finding includes severity, location, concrete trigger, expected/actual behavior, impact, reproduction level, fix and regression. Separate confirmed defects from questions and documented limitations. Close a finding with evidence, not a comment saying it was fixed. A request to review is not blanket permission to redesign roles or deploy.</p>
+<h2 id="diagnose-by-stage">Diagnose by stage</h2>
+<p>CLI integration tests allow 60 seconds per child process, including Node/dependency startup, to accommodate slow VMs and loaded CI hosts. This is a timeout ceiling, not a fixed delay or an automatic retry. Intentional short request-timeout tests and WASM execution limits remain separate; increasing the CLI ceiling does not change runtime or submission timeouts. A killed process or <code>status=null</code> requires checking the spawn error/signal before diagnosing a protocol defect.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>First evidence to collect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C compilation failure</td>
+<td>First actual error, pinned header signatures, flags</td>
+</tr>
+<tr>
+<td>Unsupported imports/exports</td>
+<td>Cleaned artifact inspection, optimizer/cleaner logs</td>
+</tr>
+<tr>
+<td>Guard/depth rejection</td>
+<td>Exact checker revision/log, disassembly of failing production path</td>
+</tr>
+<tr>
+<td>SetHook rejection</td>
+<td>Validated tx result or submission stage, node capabilities, actual bytes</td>
+</tr>
+<tr>
+<td>Success but unchanged state</td>
+<td>Expected HookExecutions, routing, operation parse, namespace/key</td>
+</tr>
+<tr>
+<td>Unexpected rollback</td>
+<td>Return code/string, API returns and exact input</td>
+</tr>
+<tr>
+<td>Pending never completes</td>
+<td>Parent/child correlation, actual result path, callbacks/recovery journal</td>
+</tr>
+<tr>
+<td>Connection timeout</td>
+<td>Endpoint, stage, connection/request timing, known tx hash</td>
+</tr>
+</tbody></table></div>
+<p>Reproduce narrowly; change one cause; run targeted regressions plus required artifact validation. Stop live dependent steps after unexplained failure. Do not repeatedly rebuild the frontend, take screenshots, or rerun unrelated suites for a hook-only edit.</p>
+<p>For C helpers, run strict warnings and native ASan/UBSan when available. Keep sanitizer builds separate from WASM. Add malformed inputs and property/fuzz tests where parsers or encoders warrant them; retain minimized failing inputs.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

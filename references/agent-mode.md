@@ -1,5 +1,7 @@
 # Running Hooks in a sandbox or coding agent
 
+A pipeline preview (`--dry-run`) lists missing downloads or offline blockers in `plan.downloads` and `plan.blocked`. Read `plan.warnings` too. A preview never starts WSL. On Windows run `node scripts/doctor.mjs --wsl Ubuntu` for live checks of g++ and Python 3 in that distribution. On Linux run `node scripts/doctor.mjs`. An empty blocker list alone does not prove readiness.
+
 From the skill folder, start with `node scripts/doctor.mjs --source-only`. This checks Node readiness without subprocesses or npm. For an agent with file and terminal access, try one of these prompts after pointing it to SKILL.md.
 
 - “Review this Hook only. Start with doctor --source-only. Report findings by file and line. Do not install tools, change files or submit transactions.”

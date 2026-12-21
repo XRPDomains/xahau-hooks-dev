@@ -10,6 +10,12 @@ After a failed build the planner matches compiler locations to the selected C fi
 
 The original build stays under build/. A single uncached retry uses repair/src and repair/build with the same manifest, policies and project tests. A single Hook without a policy gets the bundled local test policy on retry. Review repair.json for original diagnostics, line edits, source hashes and header provenance. Only the copy is exercised after retry. An optional ledger run uses the candidate WASM.
 
+### Review before deployment
+
+Every generated candidate carries **generated repair — review the diff** in `agent-summary.json`. Open the path in the `repair.diff` field (`repair/review.diff` under Evidence). Minus lines show the old code and plus lines show the proposed code or added dependency. Compare state writes, return codes and emitted bytes against your own examples. Keep the diff private if the source is private.
+
+A candidate is for local tests only. The bundled SetHook preparation and testnet example reject marked evidence. Apply only approved edits to your project, then build and test again without `--repair`. Use the new build and inspection for deployment. The labels live in the evidence and repair directory. A detached WASM file alone cannot prove its source history.
+
 - **REVIEW_REQUIRED** means no retry could safely proceed. Resolve unsupported imports, instruction limits, ambiguous code or missing inputs manually.
 - **FAILED_CANDIDATE** means a retry or later check failed or remained incomplete. Inspect repair-build.log and report.json.
 - **VERIFIED_CANDIDATE** means Guard and the requested pipeline passed on the copy. Review the changes and test business boundaries before adopting them. Re-run without --repair on your edited project. Generated expectations alone cannot establish business correctness.

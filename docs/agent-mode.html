@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running Hooks in a sandbox or coding agent · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#review-or-preview-without-writing-files">Review or preview without writing files</a><a href="#exercise-a-stateful-hook-without-a-compiler">Exercise a stateful Hook without a compiler</a><a href="#read-a-compact-report">Read a compact report</a></details><article><h1 id="running-hooks-in-a-sandbox-or-coding-agent">Running Hooks in a sandbox or coding agent</h1>
+<p>A pipeline preview (<code>--dry-run</code>) lists missing downloads or offline blockers in <code>plan.downloads</code> and <code>plan.blocked</code>. Read <code>plan.warnings</code> too. A preview never starts WSL. On Windows run <code>node scripts/doctor.mjs --wsl Ubuntu</code> for live checks of g++ and Python 3 in that distribution. On Linux run <code>node scripts/doctor.mjs</code>. An empty blocker list alone does not prove readiness.</p>
+<p>From the skill folder, start with <code>node scripts/doctor.mjs --source-only</code>. This checks Node readiness without subprocesses or npm. For an agent with file and terminal access, try one of these prompts after pointing it to SKILL.md.</p>
+<ul>
+<li>“Review this Hook only. Start with doctor --source-only. Report findings by file and line. Do not install tools, change files or submit transactions.”</li>
+<li>“Build and test this Hook on an isolated ledger. Show the agent report and verify node shutdown.”</li>
+<li>“Run the shared-state starter on an isolated ledger in a fresh folder. Explain what happens when the setting changes from nine to ten.”</li>
+</ul>
+<h2 id="review-or-preview-without-writing-files">Review or preview without writing files</h2>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --source-only
+node scripts/test-project.mjs --new shared-state --project ../first-hook --ledger --dry-run
+</code></pre>
+<p>The first command discovers existing entry points and lints their C source. It skips headers, compilation, guard, execution and deployment. A zero exit means the review completed. Inspect findings separately. Use --source-only alone or with --project, --offline, --dry-run or --agent-report.</p>
+<p>The second command previews a new project. Remove --dry-run to proceed. It lists likely downloads, steps and the planned evidence path. The UUID is allocated at execution. Supply --out NEW_DIR to preview a specific path. This is a local metadata check. Installed versions and file presence cannot guarantee a working compiler, verified binary, open ports or a successful run. With --offline, missing dependencies appear under blocked and cause exit 1.</p>
+<p>For ledger runs the pinned Linux node is about 184 MB. To reuse an existing copy, pass --xahaud FILE. Execution checks the pinned digest. After setup add --offline to prevent downloads. See <a href="isolated-ledger.html">supported hosts and ledger limits</a>. The skill archive excludes the node.</p>
+<h2 id="exercise-a-stateful-hook-without-a-compiler">Exercise a stateful Hook without a compiler</h2>
+<p>These commands use Node and the bundled owner-setting WASM. The <a href="assets-examples-prebuilt-readme.html">minimal example</a> is also available.</p>
+<pre><code class="language-sh">node scripts/inspect-artifact.mjs --wasm assets/examples/prebuilt/owner-setting.wasm --policy assets/owner-setting-artifact-policy.json
+node scripts/mock-hook.mjs --wasm assets/examples/prebuilt/owner-setting.wasm --cases assets/owner-setting.mock.json --timeout-ms 3000
+</code></pre>
+<p>Expect structure PASS, local guard NOT_RUN and six mock cases. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/prebuilt/owner-setting.provenance.json">producer record</a> identifies the exact build. Edits to C require recompilation and fresh evidence.</p>
+<p>For an optional unsigned exercise, use a writable directory and a fresh output name. This writes a teaching template with an example account and namespace. It never signs or submits.</p>
+<pre><code class="language-sh">node scripts/prepare-sethook.mjs --wasm assets/examples/prebuilt/owner-setting.wasm --evidence assets/examples/prebuilt/owner-setting.inspection.json --account rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh --namespace ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB --types Invoke --network-id 21338 --out unsigned.json
+</code></pre>
+<h2 id="read-a-compact-report">Read a compact report</h2>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --ledger --agent-report
+</code></pre>
+<p>This executes the pipeline. Add --dry-run for a preview. The CLI writes one JSON object to stdout and sends progress to stderr. Choose either --summary or --agent-report. Completed runs save agent-summary.json alongside report.json even with the default output mode. Preflight errors, previews and source reviews produce no evidence file.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>hook-agent-v1 field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>schema, exit, result</td>
+<td>Stable schema identifier, numeric process exit and pipeline outcome. DRY_RUN and SOURCE_ONLY have not tested a Hook.</td>
+</tr>
+<tr>
+<td>guard, node, additionalNode</td>
+<td>Guard and primary and secondary node status. NOT_RUN indicates missing execution evidence.</td>
+</tr>
+<tr>
+<td>cases.passed, cases.failed</td>
+<td>Reported project cases only. Both are null when a failed suite lacks individual outcomes.</td>
+</tr>
+<tr>
+<td>cases.generated, cases.ledger</td>
+<td>Generated inputs and primary ledger case counts. They can overlap. Do not sum them.</td>
+</tr>
+<tr>
+<td>quality, failedStage, nextAction</td>
+<td>Coverage assessment, first recorded failing stage and a suggested next step. Stage and action may be null. REVIEW may accompany PASS.</td>
+</tr>
+<tr>
+<td>evidence, plan, source</td>
+<td>Run directory, preview details or source findings. Inapplicable fields are null.</td>
+</tr>
+</tbody></table></div>
+<p>Read report.json for additional node cases, rollback totals and warnings. A single local node does not exercise multi-validator consensus. Inferred behavior needs independent review before use as a regression expectation.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

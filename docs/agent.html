@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build with AI · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a aria-current="page" href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Get started</div><details class="toc"><summary>On this page</summary><a href="#before-you-start">Before you start</a><a href="#1-pick-one-agent">1. Pick one agent</a><a href="#2-give-your-agent-the-skill">2. Give your agent the skill</a><a href="#3-run-a-small-example">3. Run a small example</a><a href="#4-bring-your-own-idea">4. Bring your own idea</a><a href="#use-the-skill-in-an-existing-project">Use the skill in an existing project</a><a href="#what-to-ask-next">What to ask next</a></details><article><h1 id="build-with-an-ai-agent">Build with an AI agent</h1>
+<p><strong>You can start without installing anything.</strong> <a href="index.html#demo">Try a plain-language example</a> or <a href="prompt-guide.html#prefer-to-go-step-by-step">ask your chat assistant what a Hook does</a>.</p>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Xahau</strong> is a blockchain, a shared record of accounts and transactions. A <strong>Hook</strong> is a small program on an account that can accept or reject a transaction.</li>
+<li>An <strong>AI agent</strong> is an assistant that can work with files and run commands. A <strong>skill</strong> is a folder of instructions, examples and tools. The agent reads <strong>SKILL.md</strong>, the instruction file inside it.</li>
+<li>An <strong>isolated ledger</strong> is a temporary, private blockchain running on your computer. A <strong>node</strong> is the program that runs it. The demo uses test accounts, so you never need a wallet or its secret recovery words (a <strong>seed phrase</strong>).</li>
+<li>For this walkthrough, <a href="#1-pick-one-agent">choose one AI agent</a> that can open your project files and run commands on your computer.</li>
+<li>For the full demo, use Linux x86_64 or Windows x86_64 with <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Ubuntu in WSL</a>, which runs Linux on Windows. You need <a href="https://nodejs.org/en/download">Node.js</a> 20.12+, npm, Python 3 and g++ with C++17 support. First use needs internet for the build tools and a local node. <a href="environment-setup.html">Check the setup steps</a>.</li>
+</ul>
+<h2 id="1-pick-one-agent">1. Pick one agent</h2>
+<p>Use whichever you already have. If you are starting from scratch, follow <strong>one</strong> of these official guides, sign in and open a new empty folder called <code>my-hook-workspace</code> on your computer.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Get started</th>
+<th>Where to paste the prompt</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Antigravity</td>
+<td><a href="https://antigravity.google/docs/skills/">Read the workspace skills guide</a></td>
+<td>Agent chat with the workspace open</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><a href="https://openai.com/codex/">Get Codex from OpenAI</a></td>
+<td>A local task with your folder open</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><a href="https://cursor.com/download">Download Cursor</a></td>
+<td>Agent chat in the editor</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><a href="https://code.claude.com/docs/en/quickstart">Follow the Claude Code quickstart</a></td>
+<td>A Claude Code session in the folder</td>
+</tr>
+</tbody></table></div>
+<p>Grok or another assistant can also work if it can read the project and run local commands. A <strong>terminal</strong> is a window for typing commands. Your agent can run them for you. If it can only chat, stay with the browser example for now.</p>
+<h2 id="2-give-your-agent-the-skill">2. Give your agent the skill</h2>
+<p>GitHub is a website for sharing projects. A <strong>repository</strong> (repo) holds a project&#39;s files. Git tracks their history. You can use the skill without learning Git commands. Paste this request into your agent.</p>
+<pre><code class="language-text">Read https://github.com/XRPDomains/xahau-hooks-dev and follow its README.
+Find the latest stable release and tell me which version you selected.
+Install the complete skill in this project. Keep any existing copy intact.
+Read SKILL.md and check my setup. Use only a disposable local ledger.
+</code></pre>
+<p>If your agent cannot access GitHub, open the <a href="https://github.com/XRPDomains/xahau-hooks-dev">Xahau Hooks Dev repository</a> yourself and follow its installation instructions. Give the agent the path to the complete skill folder. A chat without a terminal can still help plan the rule.</p>
+<pre><code class="language-text">Read SKILL.md. Check whether this computer can run the local demo.
+Explain any missing tools, how much you need to download and where
+you would put the new project. Don&#39;t install or change anything yet.
+</code></pre>
+<p><strong>Check the installation yourself.</strong> Ask the agent to open the installed folder in your file explorer. A path is just a folder address. From your workspace, follow the <a href="#use-the-skill-in-an-existing-project">folder list below</a>. If folders starting with a dot are hidden, turn on “Show hidden files”. Open <code>SKILL.md</code> and check that the name is <code>xahau-hooks-dev</code> and the version matches the release you chose. Look for <code>scripts/test-project.mjs</code> beside the other tools. This confirms the files are present. The next test checks that they actually run.</p>
+<h2 id="3-run-a-small-example">3. Run a small example</h2>
+<pre><code class="language-text">Use the Xahau Hooks skill to create a new owner-setting demo in a fresh folder.
+Build it, install it on a disposable local ledger and run the tests.
+Show why the owner&#39;s update succeeds and a different account&#39;s update fails.
+Show me the evidence and confirm that the local node stopped.
+</code></pre>
+<p>One Hook protects one setting. A rejected update must leave the owner&#39;s value in place. Open <a href="first-test.html#read-the-report">the report walkthrough</a> to check what passed and why the node should say STOPPED.</p>
+<h3 id="how-do-i-know-my-own-hook-works">How do I know my own Hook works?</h3>
+<p>Before testing, write down which transactions should pass or be rejected and what should stay saved. Look for <strong>Guard PASS</strong>, then compare the actual decisions and saved values with your predictions.</p>
+<p>For a local ledger run, also check <strong>Isolated node STOPPED</strong>. It confirms cleanup. Only the cases you checked tell you whether the rule worked.</p>
+<p><strong>You can stop here.</strong> You&#39;ve tested your first Hook. Next, try your own idea or <a href="first-test.html#exercise-2-two-hooks">see how two Hooks work together</a>.</p>
+<h2 id="4-bring-your-own-idea">4. Bring your own idea</h2>
+<pre><code class="language-text">Let the owner save a number from 1 to 9. Reject 0 and 10.
+Ask me about missing rules first. Show one example that should pass
+and one that should fail. Wait for my feedback before writing code.
+</code></pre>
+<p>After agreeing on the rules, ask the agent to build a separate project and test both examples. Give the agent your expected results so it can catch behavior you disagree with.</p>
+<p>Try saving 9, then 10. Check that the second update fails and 9 stays saved. Once that works locally, <a href="deployment.html">review the deployment steps</a> before considering a public testnet. Ask for an unsigned plan with the target network, account and expected changes. Keep signing separate and never paste recovery words into chat.</p>
+<h2 id="use-the-skill-in-an-existing-project">Use the skill in an existing project</h2>
+<p>If the agent installed the skill, use this table to locate it. For manual setup, copy the complete folder to one location under your project and start a new chat there.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Folder</th>
+<th>Start a request</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Antigravity</td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td>Ask it to read SKILL.md</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>.agents/skills/xahau-hooks-dev/</code></td>
+<td><code>$xahau-hooks-dev</code></td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>.claude/skills/xahau-hooks-dev/</code></td>
+<td><code>/xahau-hooks-dev</code></td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td><code>.cursor/skills/xahau-hooks-dev/</code></td>
+<td>Select the skill from the slash menu</td>
+</tr>
+<tr>
+<td>Grok or another file-based agent</td>
+<td>Any readable folder</td>
+<td>Give it the path to SKILL.md</td>
+</tr>
+</tbody></table></div>
+<p>If discovery fails, ask the agent to read SKILL.md directly. Release checks verified installation paths and file contents. Agent behavior varies by client and permissions.</p>
+<h2 id="what-to-ask-next">What to ask next</h2>
+<ul>
+<li><a href="prompt-guide.html#review">Review a project without editing it</a></li>
+<li><a href="prompt-guide.html#audit">Audit an owner-only rule</a></li>
+<li><a href="prompt-guide.html#debug">Investigate an unexpected rejection</a></li>
+<li><a href="prompt-guide.html#compare-versions">Compare two versions</a></li>
+</ul>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

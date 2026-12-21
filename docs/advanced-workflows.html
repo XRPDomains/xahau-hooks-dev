@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Hook workflows · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#specialized-builds-and-tests">Specialized builds and tests</a><a href="#quick-path-for-agents-without-native-skill-discovery">Quick path for agents without native skill discovery</a><a href="#agents-in-sandboxed-environments">Agents in sandboxed environments</a><a href="#establish-the-target">Establish the target</a><a href="#route-by-task">Route by task</a><a href="#deterministic-helpers">Deterministic helpers</a></details><article><h1 id="advanced-hook-workflows">Advanced Hook workflows</h1>
+<p>Use only the section for the current task. <a href="#specialized-builds-and-tests">Build and test</a> · <a href="#agents-in-sandboxed-environments">Sandbox</a> · <a href="#establish-the-target">Target</a> · <a href="#route-by-task">References</a> · <a href="#deterministic-helpers">Tools</a></p>
+<h2 id="specialized-builds-and-tests">Specialized builds and tests</h2>
+<p>For a contact writer change with the same record layout, follow the <a href="contact-upgrade.html">mixed-version rehearsal</a>. Install compatible readers first. Keep the local build, isolated ledger rehearsal and offline receipt review separate. Never run the signing probe as part of a regular build.</p>
+<p>For a local project build and test, start with the <a href="test-project.html">Unified Hook Testing Pipeline</a>. Use <code>node scripts/test-project.mjs --project DIR</code> from this skill. Add --new owner-setting only when asked for a new starter at a fresh path. Check the project&#39;s own build instructions and use its canonical tooling for unsupported layouts. Missing pinned tools are installed on first use unless --offline is specified. Inspect summary.txt and report.json. Read nextSteps on failure and performance plus artifacts[].cache on repeats. A cache hit reuses compiler output only. Use --no-cache for an independent rebuild or when the skill cache is untrusted. Preserve project assertions and guard checks during recovery. Flag LOCAL_TEST_DEFAULT when a single source has no project artifact policy. Report all-rollback runs as missing acceptance evidence. Distinguish project assertions from observed cases, skipped checks and guard status. Never present a mock replay as ledger validation.</p>
+<p>When the user requests deployment and testing on a <a href="isolated-ledger.html">disposable standalone ledger</a>, use <code>node scripts/test-project.mjs --project DIR --ledger</code>. This explicit test stage uses disposable accounts on loopback only. Report installed hashes, validated cases, callback scope and node shutdown separately from mock coverage. Never infer authorization for a public network from a local rehearsal.</p>
+<p>For project skill installation, compiler setup, or a C to WASM build, follow <a href="agent-build.html">Agent build workflow</a>. Resolve scripts relative to this SKILL.md and project paths relative to the caller. Inspect the project&#39;s build entrypoint and handler list first. Use the existing build for composed sources or custom flags. For a standalone C entry use <code>scripts/build-hook.mjs</code> with <code>--source</code> or a named example. Run setup only when needed. Keep lint findings visible while reporting compilation, artifact policy and guard separately. Return the final WASM path, SHA-256, bytes, checker evidence and any unverified stages. A local build requires no account, seed or transaction.</p>
+<p>Choose a <a href="build-contracts.html">tested contract and example</a>. Use <code>--cases tests/owner.json</code> with the builder in an owner-setting project. Inspect <code>mock</code> separately from <code>guard</code> and <code>structure</code> in evidence.json. For a named address book use <a href="readme.html#build-a-contact-book">the contact-book scaffold</a> with <code>--template contact-book</code> and <code>--cases tests/contacts.json</code>. For a single setting in a new editable project use <code>scripts/init-project.mjs --template owner-setting</code> for a state-writing example with matching policy and six mock cases. The default minimal template only accepts. Follow the <a href="readme.html#start-with-an-editable-hook">first project example</a>. For a failed build read the <a href="build-diagnostics.html">compiler and guard diagnostics</a>, check the log and reproduce on a fresh output before proposing edits.</p>
+<p>For a named handler manifest with shared headers, read <a href="multi-handler.html">multi-handler builds</a>. Check the repository build first. Use <code>scripts/build-handlers.mjs</code> for the supported flat layout and <code>scripts/review-handlers.mjs</code> for per-handler results and shared lint findings. Keep changes to the policy explicit. Report which handlers compiled, which reused bytes, which hashes changed and any blocked stages. Use <code>--template multi-handler</code> for a new three-target project.</p>
+<p>For <a href="test-coverage.html">test coverage and quality</a> inspect coverage.md and coverage.json after the normal project command. Report baseline conditional directions separately from added mock probes, confirmed ledger executions and business checks. Name missing evidence and suggest concrete follow-up tests. Never describe WASM branch counts as C line coverage or ledger branch traces. Only enforce a percentage when the project or user requests one.</p>
+<p>For <a href="property-testing.html">property-based testing</a> use the same --ledger command. Preserve saved regressions, inspect properties.json, distinguish generated mock trials from confirmed transactions, and report the seed, failing rule, reduced case and coverage gaps. Use --runs with no --ledger for mock exploration. A second disposable node may run one payment variation.</p>
+<p>For <a href="business-invariants.html">business invariants</a>, read protocol/invariants.json when present. Use --new shared-state for a fresh boundary and rollback example. Report declared rules, observed candidates, ledger balance checks and untested assumptions separately. Never silently promote invariants.candidate.json to a project rule or relax a failing contract to match the current implementation.</p>
+<p>For multiple accounts, sibling payments or chained emissions, use the <a href="payment-network.html">payment network guide</a>. Use --new relay for a new demonstration. For a project without a plan, use <a href="network-discovery.html">automatic network discovery</a> with --ledger or try --new relay-source for a fresh example. Preserve existing tests/network.json. Treat generated routes and state as observations until reviewed against the contract. Check each installation, parent linkage, callback count and final state. Keep aliases and expected payment amounts project-specific.</p>
+<p>For <a href="async-testing.html">emitted transactions and callbacks</a>, use <code>scripts/test-async.mjs</code> with --generate for a single expected emission, --record for explicit timelines and --suite for fixed regression checks. Check child identity, ledger order, rollback isolation, stale callbacks, fault coverage and recovery. Distinguish simulated outcomes from saved receipts and native settlement.</p>
+<p>For <a href="prerequisites.html">automatic prerequisite data and account roles</a>, run <code>node scripts/generate-chain.mjs --prepare --target NAME --project DIR --out NEW_DIR</code>. Use --template pickup for independent conditions. Check setup, the goal from its snapshot, omitted steps and alternate sender. Report missing keys and unresolved external prerequisites. Keep mock activity separate from emission settlement and callback evidence.</p>
+<p>For <a href="sequences.html">dependent transactions across Hooks</a>, run <code>node scripts/generate-chain.mjs --sequence --project DIR --out NEW_DIR</code> after compiler setup. Start with --template workflow for a three-step example. Verify the namespace, writer, reader and omitted-step controls. Report observed depth, search limits and missing prerequisites. Never infer an entire lifecycle from a partial path.</p>
+<p>When asked to test multiple Hooks without writing JSON, <a href="generate-chain.html">generate cases from C and the ordered manifest</a> with <code>node scripts/generate-chain.mjs --project DIR --out NEW_DIR</code>. Use --source-only for a preview. Supply project-specific identifiers through --params. Confirm routing and review observed outcomes against the specification. Keep reviewed expectations fixed across builds.</p>
+<p>For multi-Hook testing on one account use the <a href="multi-hook-testing.html">Multi-Hook Testing Framework</a>. Start from <code>--template shared-state</code> or <code>multi-handler</code>, or adapt tests/chain.json to the project&#39;s real manifest. Run <code>scripts/test-chain.mjs --suite FILE --build DIR</code> offline first. Check the exact namespace changes and ordered outcomes. Use --replay FILE --compare for a saved generic standalone run. Never infer chain success from individual guard passes.</p>
+<p>For interactions on a single account, separate installation order from transaction-specific execution order. Check the trigger masks, shared namespace, operation discriminator, expected return codes and exact state before and after each transaction. A successful earlier handler can be rolled back by a later one. Prefer offline receipt review when evidence already exists. Keep ordinary build commands unsigned.</p>
+<p>For multiple independent C entries use <a href="batch-build.html">ordered builds and compatibility</a>. Keep handler order explicit. For missing PREPARE_PAYMENT_SIMPLE or its trustline variant use the opt-in --legacy-payment workflow in that guide. Verify the header SHA-256, preserve local headers and keep compatibility results separate from the default baseline. Inspect each failed build, even after another passes. Use <a href="offline-framework.html">offline fixtures</a> for focused probes. For self-only writes validate the absence of Destination. Decode serialized VL fields before matching content. Compare SHA-512Half of the actual CreateCode bytes with the installed HookHash before smoke testing. Require HookResult 3 on the matching execution as well as the configured return code.</p>
+<h2 id="quick-path-for-agents-without-native-skill-discovery">Quick path for agents without native skill discovery</h2>
+<p>For Grok or another file/terminal-enabled host, read this file directly; no special installation directory is required. Load one task reference first, then expand as needed: C essentials for pointer/length review, State for codecs, Environment setup for missing tools. A useful request is: <code>Read SKILL.md. Review hook.c for pointer/length safety and guard budget. Do not deploy. Report findings with evidence.</code></p>
+<p>Start with <code>node scripts/doctor.mjs --source-only</code>. Local-only helpers include <code>lint-source.mjs</code>, <code>hookon.mjs</code>, fixed-layout decoding and schema codecs. <code>init-project.mjs</code> creates a fresh scaffold when requested; unsigned preparation writes drafts without signing or RPC. Source review and planning do not require a compiler. See <a href="environment-setup.html#source-only-mode-no-compiler-required">source-only commands and readiness</a>, or the <a href="assets-examples-prebuilt-readme.html">prebuilt minimal sample</a> for compiler-free artifact inspection. Keep compile/guard NOT_RUN for the user&#39;s source until actually executed; sample producer evidence does not verify modified project code.</p>
+<h2 id="agents-in-sandboxed-environments">Agents in sandboxed environments</h2>
+<p>Cowork, Claude Code and other agent hosts may run in containers/VMs with an outbound allowlist: npm/GitHub can work while the intended RPC or faucet (for example <code>xahau-test.net</code>) is unreachable. Check the actual host restrictions and bounded connection result; do not spend repeated turns retrying a denied endpoint or label it a Hook defect. With available local dependencies, continue lint/source review, tests, production WASM build/guard and unsigned transaction/contract preparation. If downloads are also blocked, use trusted existing tools with recorded provenance or mark the missing stage NOT_RUN.</p>
+<p>For live steps, hand off the exact artifact, hashes, inspection evidence, public network/account configuration, reviewed project contract and unsigned transactions to an authorized machine with node access and a funded disposable wallet. Keep seeds/private caches on the signing machine. “One command” covers configured local build/guard/review; live deploy additionally requires connectivity, funding, project assertions and submission authorization. Follow <a href="agent-workflow.html#agents-in-sandboxed-environments">sandbox and connected-machine handoff</a>; report network stages BLOCKED/NOT_RUN until actual validated evidence is returned.</p>
+<h2 id="establish-the-target">Establish the target</h2>
+<p>Record network identity, node/API capabilities, enabled amendments, headers, compiler/optimizer/cleaner versions, validator revision, and final artifact hash. Treat RPC URLs and protocol limits as configuration, not universal constants. Read <a href="compatibility.html">compatibility and sources</a> when selecting tools or resolving conflicting documentation.</p>
+<p>Distinguish protocol requirements, project conventions, and locally observed workarounds. Never turn a workaround from one compiler or application into a universal rule.</p>
+<h2 id="route-by-task">Route by task</h2>
+<p>Read only relevant references:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>New project, operations, authorization, state machine</td>
+<td><a href="architecture.html">Architecture</a></td>
+</tr>
+<tr>
+<td>First working build/install/write/readback</td>
+<td><a href="quickstart.html">Quickstart</a></td>
+</tr>
+<tr>
+<td>Windows PowerShell, Cursor discovery, first local build + guard</td>
+<td><a href="windows-first-hook.html">First Hook on Windows</a></td>
+</tr>
+<tr>
+<td>Cached testnet wallet, custom Invoke, UTF-8 reports or configured pipeline</td>
+<td><a href="agent-workflow.html">Agent workflow</a></td>
+</tr>
+<tr>
+<td>No Node/npm, missing dependencies, restricted/offline machine</td>
+<td><a href="environment-setup.html">Environment setup</a></td>
+</tr>
+<tr>
+<td>Missing compiler/cleaner/checker; npm, Docker or WSL setup</td>
+<td><a href="toolchain-setup.html">Toolchain setup</a></td>
+</tr>
+<tr>
+<td>C beginner, pointer/length, overflow, byte handling</td>
+<td><a href="c-essentials.html">C essentials</a></td>
+</tr>
+<tr>
+<td>Hook API return values, invocation, accept/rollback, slots</td>
+<td><a href="runtime.html">Runtime and API contracts</a></td>
+</tr>
+<tr>
+<td>Compiler, guards, memory, block nesting, performance</td>
+<td><a href="build.html">Build and resources</a></td>
+</tr>
+<tr>
+<td>Key derivation, binary layout, deletion, migration</td>
+<td><a href="state.html">State</a></td>
+</tr>
+<tr>
+<td>Emission, callback, pending, failure and recovery</td>
+<td><a href="emit.html">Emit and recovery</a></td>
+</tr>
+<tr>
+<td>RPC reads, Invoke/Payment writes, result interpretation</td>
+<td><a href="read-write.html">Read and write</a></td>
+</tr>
+<tr>
+<td>SetHook, bootstrap, smoke, state-preserving upgrade</td>
+<td><a href="deployment.html">Deployment</a></td>
+</tr>
+<tr>
+<td>Activation masks and directional fields</td>
+<td><a href="hookon.html">HookOn</a></td>
+</tr>
+<tr>
+<td>Testnet funding, fee quotes, reserve, mainnet boundaries</td>
+<td><a href="funding-and-fees.html">Funding and fees</a></td>
+</tr>
+<tr>
+<td>NFT/URIToken or issued-currency issuer policy and readback</td>
+<td><a href="issuer-examples.html">Issuer examples</a></td>
+</tr>
+<tr>
+<td>First-run failure symptoms</td>
+<td><a href="first-run-errors.html">First-run errors</a></td>
+</tr>
+<tr>
+<td>Audit, regression, fault injection, error investigation</td>
+<td><a href="testing.html">Testing and debugging</a></td>
+</tr>
+<tr>
+<td>Offline WASM fixtures, schema codecs, generated unsigned Invoke, guard diagnostics</td>
+<td><a href="offline-framework.html">Offline framework</a></td>
+</tr>
+<tr>
+<td>Explorer-readable HookState ABI/manifest, exact-once projections and publication handoff</td>
+<td><a href="explorer-abi.html">Optional explorer ABI</a></td>
+</tr>
+<tr>
+<td>Runtime-pinned emitted Payment, callback, confirmed-failure retry</td>
+<td><a href="auto-forward.html">Auto-forward walkthrough</a></td>
+</tr>
+</tbody></table></div>
+<p>For a beginner, start with C essentials and the minimal examples in <a href="assets-examples-readme.html">examples</a>. Explain the relevant C concept alongside each fix; avoid an unrelated C course.</p>
+<h2 id="deterministic-helpers">Deterministic helpers</h2>
+<p>Node.js 20+; core scripts have no third-party dependencies. The optional compiler and signing/WebSocket references have separate pinned npm locks; install them only for those tasks. Run commands with <code>--help</code> after installing a reference&#39;s required dependencies.</p>
+<ul>
+<li><code>scripts/doctor.mjs</code>: <code>--source-only</code> reports Node-based source readiness without subprocesses or dependency/native probes; unexamined compile tools are null/NOT_CHECKED. Full mode reports npm, local compilers and optional dependency metadata; WSL probes only with <code>--wsl DISTRO</code>, Docker daemon only with <code>--docker</code>. Prerequisite readiness is not build/validation evidence. Follow <a href="environment-setup.html">environment setup</a>.</li>
+<li><code>scripts/lint-source.mjs</code>: lexical C review hints for discarded API results, direct unsigned API conversions and loops without recognized local guards. No preprocessing, type or control-flow proof; no findings is not an audit PASS. See <a href="testing.html">testing</a>.</li>
+<li><code>scripts/mock-hook.mjs</code>: worker-isolated offline WASM fixtures with bounded memory, timeout, state overlay, guards and fault injection. Unsupported imports fail; prepare/emit are explicit fixture adapters, callback tests do not simulate native weak semantics.</li>
+<li><code>scripts/generate-client.mjs</code>: package-specific schema v1 -&gt; standalone byte codec and unsigned Invoke builder. No RPC/signing; independently verify schema against C, version and production artifact hash. This narrow helper does not extend scope to application SDK development.</li>
+<li><code>scripts/profile-guards.mjs</code>: source budgets/lines, input-specific mock visits and optional real checker totals. No exact per-loop instruction cost or automatic guard reduction.</li>
+<li><code>scripts/export-explorer-abi.mjs</code>: export supported fixed state layouts from our interface schema to optional XahauWin projections/manifest drafts. <code>scripts/check-explorer-abi.mjs</code> uses a separately installed pinned upstream decoder to check exact-once coverage and expected values. Inventory all state writers/namespaces, verify endian/padding and actual HookHash, and keep synthetic/offline/published evidence separate; no automatic publication.</li>
+<li><code>scripts/init-project.mjs</code>: create a new project source layout from the teaching example and contract template; refuse an existing destination. Does not install tools or create a deployment.</li>
+<li><code>scripts/inspect-artifact.mjs</code>: WASM structure, exact imports/exports policy, byte budget, SHA-256; optionally execute a supplied guard checker without a shell. Does not implement a replacement guard checker.</li>
+<li><code>scripts/decode-state.mjs</code>: validate a fixed binary layout and decode bytes/BE unsigned integers. Does not discover unknown state keys or verify project C layouts automatically.</li>
+<li><code>scripts/read-state.mjs</code>: read-only HTTP JSON-RPC via <code>--config FILE</code> or <code>--endpoint URL --network-id ID</code>; verify network ID, pin a validated ledger, paginate a namespace, reject repeated markers. Never signs or submits.</li>
+<li><code>scripts/summarize-tx.mjs</code>: summarize a saved <code>tx</code> response with validated status and HookExecutions. Does not infer completion of emitted workflows.</li>
+<li><code>scripts/hookon.mjs</code>: calculate masks with the active-high SetHook exception; validate directional field combinations for HookOnV2_1.</li>
+<li><code>scripts/setup-guard.mjs</code>: download/checksum pinned checker sources, then build using the existing C++ compiler or explicit WSL distribution.</li>
+<li><code>scripts/prepare-sethook.mjs</code> and <code>scripts/prepare-setting.mjs</code>: generate offline unsigned first-install/example-write transactions.</li>
+<li><code>scripts/agent-pipeline.mjs</code>: lint, explicit tests, compile and guard-check with evidence; optionally perform a fresh testnet install and self-Invoke/readback using a reviewed JSON contract. Offline by default; never invent an arbitrary hook&#39;s smoke input or replay an existing work directory.</li>
+</ul>
+<p>For beginner builds use <code>assets/toolchain/compile.mjs</code> and <a href="toolchain-setup.html">setup</a>. Optional <code>assets/examples/deploy/</code> provides a restricted testnet signer and WebSocket state reader, not a project SDK. Its signing path refuses mainnet, existing-hook replacement, deletion flags and unrelated writes; it needs explicit submit authorization, fee cap and new journal. Never silently expand it to deploy an existing multi-hook application. Core read-only tools may read an explicitly configured mainnet; local doctor has no RPC target.</p>
+<p>Policy/layout examples are under <a href="assets-readme.html">assets</a>. Require explicit project-specific values; the supplied artifact policy is only for the minimal pass-through example.</p>
+<p>For application writes beyond the teaching setting, adapt the separate <a href="deployment.html#project-submitter-template">project Invoke submitter</a>. For strings/URLs, use the <a href="state.html#variable-length-state-example">variable-length state example</a> and native round-trip template. These examples need project protocol checks and do not certify application correctness.</p>
+<p>For arbitrary codec-valid Invoke payloads use the <a href="agent-workflow.html">generic Invoke path</a>. Self-Invoke omits Destination. Load existing testnet seeds with the wrapper that checks algorithm/address. Use CLI <code>--out</code> for JSON reports rather than shell redirection; directory-generating commands retain their directory <code>--out</code> semantics.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

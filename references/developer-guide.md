@@ -2,9 +2,31 @@
 
 Run commands from the skill root. [Back to the quick overview](../README.md).
 
+For plain-language examples see the [prompt library](prompt-guide.md). The steps below are for developers who want to run checks directly or inspect an agent's work.
+
+## Run and interpret project checks
+
+For local ledger tests use Linux x86_64 or Windows with Ubuntu WSL x86_64, Node.js 20.12+, npm, Python 3 and g++ with C++17 support. See [environment setup](environment-setup.md), the [Windows walkthrough](windows-first-hook.md) and [first-run errors](first-run-errors.md).
+
+From the extracted skill folder, preview a new project, create it and then rerun the checks. The first two commands require a fresh project path. For an existing project use only the third command with your own project path.
+
+```sh
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --dry-run
+node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
+node scripts/test-project.mjs --project ../my-first-hook --ledger --agent-report
+```
+
+| Question | Evidence to inspect | Further reading |
+|---|---|---|
+| Did the run finish? | Check the exit code, `result`, `failedStage` and `nextAction` in agent-summary.json. Confirm node shutdown for ledger runs. | [Pipeline options](test-project.md) · [Agent reports](agent-mode.md) |
+| Did the original build pass? | With `--repair`, read repair.json for the original failure, edits, hashes and candidate status. Recheck the adopted changes without the flag. | [Compiler and Guard diagnostics](build-diagnostics.md) |
+| What did the tests prove? | Compare declared expectations with generated cases. Check ledger receipts separately from coverage.md and the mock results. | [Business rules](business-invariants.md) · [Coverage](test-coverage.md) |
+| Did every handler run? | Inspect the ordered manifest, routing and per-handler results. Compare state before and after a rejection. | [Multi-Hook builds](multi-handler.md) · [Shared-state tests](multi-hook-testing.md) |
+| Did follow-up payments settle? | Trace each emitted transaction to its parent and verify callbacks separately. | [Payment networks](payment-network.md) · [Async tests](async-testing.md) |
+
 ## Install the skill and build a Hook
 
-From this checkout with Node 20+, install into an existing project. Select `codex`, `claude` or `cursor`. The installer refuses to overwrite a previous copy.
+From this checkout with Node 20+, install into an existing project. Select `antigravity`, `codex`, `claude` or `cursor`. The installer refuses to overwrite a previous copy.
 
 ```sh
 node scripts/install-skill.mjs --agent codex --project "../my-project"
@@ -56,8 +78,11 @@ Clone this repository, download its source, or extract a release archive. Instal
 |---|---|---|---|
 | Claude Code | `.claude/skills/xahau-hooks-dev/` | `~/.claude/skills/xahau-hooks-dev/` | `/xahau-hooks-dev` |
 | Cursor | `.cursor/skills/xahau-hooks-dev/` | `~/.cursor/skills/xahau-hooks-dev/` | Type `/` in Agent chat and select `xahau-hooks-dev` |
+| [Antigravity](https://antigravity.google/docs/skills/) | `.agents/skills/xahau-hooks-dev/` | Use project scope here | Ask it to read `SKILL.md` |
 | Codex | `.agents/skills/xahau-hooks-dev/` | `~/.agents/skills/xahau-hooks-dev/` | `$xahau-hooks-dev` |
 | Grok / other file-and-terminal agents | Clone/extract into a readable directory | No special discovery path assumed | [Short prompts for review or ledger tests](../references/agent-mode.md) |
+
+For Antigravity, use `node scripts/install-skill.mjs --agent antigravity --project ../my-project`. Codex and Antigravity share the same workspace folder. Install once.
 
 Choose one installation per agent/scope to avoid conflicting copies. Some existing Codex installations also use `~/.codex/skills/`; keep a working installation there if your host discovers it. Do not assume one agent reads another agent's directories.
 
@@ -85,7 +110,7 @@ git clone https://github.com/XRPDomains/xahau-hooks-dev.git ~/.claude/skills/xah
 
 For Cursor or Codex, use the corresponding destination from the table. Run this only when the destination does not exist. Review and pin a trusted revision when reproducibility matters; cloning the default branch is not a version pin.
 
-Installation paths and invocation are documented by [Claude Code](https://code.claude.com/docs/en/skills), [Cursor](https://cursor.com/docs/skills), and [Codex](https://learn.chatgpt.com/docs/build-skills). These are installation instructions, not a claim that this release has been behaviorally tested in all three agents.
+Installation paths and invocation are documented by [Claude Code](https://code.claude.com/docs/en/skills), [Cursor](https://cursor.com/docs/skills), and [Codex](https://learn.chatgpt.com/docs/build-skills). These are installation instructions, not a claim that this release has been behaviorally tested in every agent.
 
 The skill is portable: it contains no project addresses, seeds, RPC presets, private environment files, or dependencies on a particular repository. Keep the `references`, `assets`, and `scripts` directories alongside `SKILL.md` when moving it.
 
@@ -179,6 +204,19 @@ First-run guides: [toolchain setup](../references/toolchain-setup.md), [HookOn c
 Beginners should start with C essentials, then [examples](../assets/examples/README.md). References are loaded on demand rather than injected together.
 
 ## Bundled tools
+
+### Core commands
+
+| From the skill folder | Purpose |
+|---|---|
+| `node scripts/doctor.mjs --source-only` | Check Node without installing dependencies |
+| `node scripts/test-project.mjs --new owner-setting --project ../demo --ledger` | Create, build and test one example. Omit `--new owner-setting` for reruns |
+| `node scripts/init-project.mjs --help` | Create files without running the pipeline |
+| `node scripts/mock-hook.mjs --help` | Run simulated cases against a compiled Hook |
+
+### Advanced tools
+
+For most projects, use the commands above. The pipeline calls the individual tools below. See [advanced workflows](advanced-workflows.md) for specialized cases.
 
 Requires Node.js **20+**. Core scripts have no third-party npm dependencies. The optional compiler and signing/WebSocket examples have their own exact dependency versions and locks; see [toolchain setup](../references/toolchain-setup.md) and [the deployment reference](../assets/examples/deploy/README.md). Run commands from this skill directory or use absolute script paths.
 

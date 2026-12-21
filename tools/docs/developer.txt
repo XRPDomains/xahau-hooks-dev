@@ -1,0 +1,69 @@
+# Write your own Hook
+
+Use the toolkit directly from a terminal. No AI account or agent is required. Start with a tested example, keep the expected behavior in your project and rerun the same checks after each edit.
+
+## Prepare your machine
+
+| Environment | Requirements |
+|---|---|
+| Linux x86_64 | Node.js 20.12+, npm, Python 3 and g++ with C++17 support |
+| Windows x86_64 | Node.js 20.12+ and npm on Windows. Install Ubuntu under WSL with Python 3 and g++ |
+| Restricted workspace | Use source review and prebuilt examples until the full toolchain is available |
+
+Follow the [repository README](REPO_URL) to choose a stable release or a development checkout. Run these commands from the directory containing SKILL.md. Check [environment setup](environment-setup.md) for installation steps.
+
+```sh
+node scripts/doctor.mjs --source-only
+```
+
+This lightweight check does not exercise the compiler or ledger. For a full preview run the [first local test](first-test.html).
+
+## Start with a real C project
+
+Choose a destination that does not exist. Create the example once, then run its checks.
+
+```sh
+node scripts/init-project.mjs --template owner-setting --name my-hook --out ../my-hook
+node scripts/test-project.mjs --project ../my-hook --ledger --summary
+```
+
+Open `../my-hook/hook/src/hook.c`. Find the account comparison below in the [owner-setting example](../assets/examples/owner-setting.c).
+
+```c
+for (uint32_t i = 0; _g(2, 21), i < 20; ++i)
+    if (sender[i] != account[i])
+        return rollback((uint32_t)"owner only", 10, 1002);
+```
+
+The loop compares 20 account bytes. Its condition also runs on the final check, hence 21 visits. This check applies to the setting operation. Other transaction types and directed Invokes take earlier paths. Read the [full contract](build-contracts.md) before changing those paths.
+
+## Make a change and test it
+
+1. Inspect `tests/owner.json` and `protocol/policy.json` in your new project. Record the expected results before editing.
+2. Change the rejected update message to another ten-byte string, for example `owner reqd`. Keep the return code and permissions unchanged. Run the project command again.
+3. Check the new build hash and the non-owner case. If an assertion checks the old message, confirm the intended change before adjusting it. Verify the stored setting still survives a rejection.
+
+## Bring your own project
+
+Use a directory containing `hook/src/hook.c`, `src/hook.c` or `hook.c`. For multiple handlers, supply an [ordered manifest and policies](multi-handler.md). Review custom includes and compiler options before replacing an existing build.
+
+```sh
+node scripts/test-project.mjs --project ../my-project --summary
+node scripts/test-project.mjs --project ../my-project --ledger --agent-report
+```
+
+The first command runs build and mock checks. The second adds deployment on a disposable local ledger for supported projects. Check the exit code, Guard result, project cases, ledger outcomes and final state. Keep the evidence directory for each run.
+
+## Diagnose failures
+
+For supported compiler or Guard failures, try a single candidate on a copy.
+
+```sh
+node scripts/test-project.mjs --project ../my-project --repair --ledger --agent-report
+```
+
+Inspect `repair.json` for the original diagnostics, edits and candidate status. A verified copy still needs review. Adopt changes intentionally and repeat the command without `--repair`. See [repair patterns](build-diagnostics.md) and [all pipeline options](test-project.md).
+
+## Beyond local testing
+
+Review [deployment and upgrade procedures](deployment.md) separately. Confirm the target network, installed Hooks, state migration and recovery plan before any public transaction. The local commands above use disposable accounts.

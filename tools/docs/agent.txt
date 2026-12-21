@@ -1,0 +1,97 @@
+# Build with an AI agent
+
+**You can start without installing anything.** [Try a plain-language example](index.html#demo) or [ask your chat assistant what a Hook does](prompt-guide.md#prefer-to-go-step-by-step).
+
+## Before you start
+
+- **Xahau** is a blockchain, a shared record of accounts and transactions. A **Hook** is a small program on an account that can accept or reject a transaction.
+- An **AI agent** is an assistant that can work with files and run commands. A **skill** is a folder of instructions, examples and tools. The agent reads **SKILL.md**, the instruction file inside it.
+- An **isolated ledger** is a temporary, private blockchain running on your computer. A **node** is the program that runs it. The demo uses test accounts, so you never need a wallet or its secret recovery words (a **seed phrase**).
+- For this walkthrough, [choose one AI agent](#1-pick-one-agent) that can open your project files and run commands on your computer.
+- For the full demo, use Linux x86_64 or Windows x86_64 with [Ubuntu in WSL](https://learn.microsoft.com/en-us/windows/wsl/install), which runs Linux on Windows. You need [Node.js](https://nodejs.org/en/download) 20.12+, npm, Python 3 and g++ with C++17 support. First use needs internet for the build tools and a local node. [Check the setup steps](environment-setup.md).
+
+## 1. Pick one agent
+
+Use whichever you already have. If you are starting from scratch, follow **one** of these official guides, sign in and open a new empty folder called `my-hook-workspace` on your computer.
+
+| Agent | Get started | Where to paste the prompt |
+|---|---|---|
+| Antigravity | [Read the workspace skills guide](https://antigravity.google/docs/skills/) | Agent chat with the workspace open |
+| Codex | [Get Codex from OpenAI](https://openai.com/codex/) | A local task with your folder open |
+| Cursor | [Download Cursor](https://cursor.com/download) | Agent chat in the editor |
+| Claude Code | [Follow the Claude Code quickstart](https://code.claude.com/docs/en/quickstart) | A Claude Code session in the folder |
+
+Grok or another assistant can also work if it can read the project and run local commands. A **terminal** is a window for typing commands. Your agent can run them for you. If it can only chat, stay with the browser example for now.
+
+## 2. Give your agent the skill
+
+GitHub is a website for sharing projects. A **repository** (repo) holds a project's files. Git tracks their history. You can use the skill without learning Git commands. Paste this request into your agent.
+
+```text
+Read REPO_URL and follow its README.
+Find the latest stable release and tell me which version you selected.
+Install the complete skill in this project. Keep any existing copy intact.
+Read SKILL.md and check my setup. Use only a disposable local ledger.
+```
+
+If your agent cannot access GitHub, open the [Xahau Hooks Dev repository](REPO_URL) yourself and follow its installation instructions. Give the agent the path to the complete skill folder. A chat without a terminal can still help plan the rule.
+
+```text
+Read SKILL.md. Check whether this computer can run the local demo.
+Explain any missing tools, how much you need to download and where
+you would put the new project. Don't install or change anything yet.
+```
+
+**Check the installation yourself.** Ask the agent to open the installed folder in your file explorer. A path is just a folder address. From your workspace, follow the [folder list below](#use-the-skill-in-an-existing-project). If folders starting with a dot are hidden, turn on “Show hidden files”. Open `SKILL.md` and check that the name is `xahau-hooks-dev` and the version matches the release you chose. Look for `scripts/test-project.mjs` beside the other tools. This confirms the files are present. The next test checks that they actually run.
+
+## 3. Run a small example
+
+```text
+Use the Xahau Hooks skill to create a new owner-setting demo in a fresh folder.
+Build it, install it on a disposable local ledger and run the tests.
+Show why the owner's update succeeds and a different account's update fails.
+Show me the evidence and confirm that the local node stopped.
+```
+
+One Hook protects one setting. A rejected update must leave the owner's value in place. Open [the report walkthrough](first-test.html#read-the-report) to check what passed and why the node should say STOPPED.
+
+### How do I know my own Hook works?
+
+Before testing, write down which transactions should pass or be rejected and what should stay saved. Look for **Guard PASS**, then compare the actual decisions and saved values with your predictions.
+
+For a local ledger run, also check **Isolated node STOPPED**. It confirms cleanup. Only the cases you checked tell you whether the rule worked.
+
+**You can stop here.** You've tested your first Hook. Next, try your own idea or [see how two Hooks work together](first-test.html#exercise-2-two-hooks).
+
+## 4. Bring your own idea
+
+```text
+Let the owner save a number from 1 to 9. Reject 0 and 10.
+Ask me about missing rules first. Show one example that should pass
+and one that should fail. Wait for my feedback before writing code.
+```
+
+After agreeing on the rules, ask the agent to build a separate project and test both examples. Give the agent your expected results so it can catch behavior you disagree with.
+
+Try saving 9, then 10. Check that the second update fails and 9 stays saved. Once that works locally, [review the deployment steps](deployment.md) before considering a public testnet. Ask for an unsigned plan with the target network, account and expected changes. Keep signing separate and never paste recovery words into chat.
+
+## Use the skill in an existing project
+
+If the agent installed the skill, use this table to locate it. For manual setup, copy the complete folder to one location under your project and start a new chat there.
+
+| Agent | Folder | Start a request |
+|---|---|---|
+| Antigravity | `.agents/skills/xahau-hooks-dev/` | Ask it to read SKILL.md |
+| Codex | `.agents/skills/xahau-hooks-dev/` | `$xahau-hooks-dev` |
+| Claude Code | `.claude/skills/xahau-hooks-dev/` | `/xahau-hooks-dev` |
+| Cursor | `.cursor/skills/xahau-hooks-dev/` | Select the skill from the slash menu |
+| Grok or another file-based agent | Any readable folder | Give it the path to SKILL.md |
+
+If discovery fails, ask the agent to read SKILL.md directly. Release checks verified installation paths and file contents. Agent behavior varies by client and permissions.
+
+## What to ask next
+
+- [Review a project without editing it](prompt-guide.md#review)
+- [Audit an owner-only rule](prompt-guide.md#audit)
+- [Investigate an unexpected rejection](prompt-guide.md#debug)
+- [Compare two versions](prompt-guide.md#compare-versions)

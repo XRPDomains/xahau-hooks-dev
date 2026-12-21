@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debug &amp; repair · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a aria-current="page" href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Build & review</div><details class="toc"><summary>On this page</summary><a href="#automatic-compatibility-repair">Automatic Compatibility Repair</a><a href="#guard-aware-repair">Guard-aware repair</a><a href="#diagnostic-guide">Diagnostic guide</a><a href="#examples-from-the-seven-isolated-adaptations">Examples from the seven isolated adaptations</a></details><article><h1 id="diagnose-a-c-or-wasm-build">Diagnose a C or WASM build</h1>
+<p>Read the per-entry evidence.json, the compiler log under artifact/ and the guard log under inspection.json or guard.json. The optional diagnostics array extracts locations and hints from known messages. Missing diagnostics do not change a failed status. Compiler paths such as /src/example.c are virtual. Match them to the selected source or header by filename and recorded digest.</p>
+<h2 id="automatic-compatibility-repair">Automatic Compatibility Repair</h2>
+<p>Run <code>node scripts/test-project.mjs --project DIR --repair --agent-report</code>. Add <code>--ledger</code> for the disposable ledger or <code>--dry-run</code> to preview. Guard is required. Source-only and compile-only modes reject this option. Successful initial builds follow the ordinary pipeline.</p>
+<p>After a failed build the planner matches compiler locations to the selected C file and checks the source digest. It can insert a missing semicolon after a standalone guard or trace, correct a one-edit trace macro typo, or reuse an initialized integer with the same type for a narrow set of repeated declarations. Check units, scope and intended values manually. Recognized legacy Payment calls can use the SHA-256 pinned macro.h for affected entries only. Offline runs require a verified cache. A project macro.h is never replaced.</p>
+<p>The original build stays under build/. A single uncached retry uses repair/src and repair/build with the same manifest, policies and project tests. A single Hook without a policy gets the bundled local test policy on retry. Review repair.json for original diagnostics, line edits, source hashes and header provenance. Only the copy is exercised after retry. An optional ledger run uses the candidate WASM.</p>
+<h3 id="review-before-deployment">Review before deployment</h3>
+<p>Every generated candidate carries <strong>generated repair — review the diff</strong> in <code>agent-summary.json</code>. Open the path in the <code>repair.diff</code> field (<code>repair/review.diff</code> under Evidence). Minus lines show the old code and plus lines show the proposed code or added dependency. Compare state writes, return codes and emitted bytes against your own examples. Keep the diff private if the source is private.</p>
+<p>A candidate is for local tests only. The bundled SetHook preparation and testnet example reject marked evidence. Apply only approved edits to your project, then build and test again without <code>--repair</code>. Use the new build and inspection for deployment. The labels live in the evidence and repair directory. A detached WASM file alone cannot prove its source history.</p>
+<ul>
+<li><strong>REVIEW_REQUIRED</strong> means no retry could safely proceed. Resolve unsupported imports, instruction limits, ambiguous code or missing inputs manually.</li>
+<li><strong>FAILED_CANDIDATE</strong> means a retry or later check failed or remained incomplete. Inspect repair-build.log and report.json.</li>
+<li><strong>VERIFIED_CANDIDATE</strong> means Guard and the requested pipeline passed on the copy. Review the changes and test business boundaries before adopting them. Re-run without --repair on your edited project. Generated expectations alone cannot establish business correctness.</li>
+</ul>
+<h2 id="guard-aware-repair">Guard-aware repair</h2>
+<p>The same <code>--repair</code> option can act on a real Guard rejection for a generated memcpy import or a reported count above the instruction limit. It never increases a checker limit or grants an import. The project policy still applies. If the sole policy rejection is env.memcpy, inspection also collects Guard evidence. Other policy errors need separate review.</p>
+<ul>
+<li><strong>fixed-byte-copy</strong> expands one simple forward loop of 2–64 bytes between local byte arrays of sufficient declared size. A volatile destination prevents the compiler from synthesizing another memcpy. Check the returned bytes and any state writes.</li>
+<li><strong>bounded-vl-output</strong> handles a specific MintURIToken serializer with a 256-byte state prefix and fixed appends. It reads directly into the transaction buffer, computes the suffix size, uses one or two length bytes for both fees and emission, and rejects a URI over 256 bytes. This changes invalid and long-input handling. Test configuration and payment separately at lengths 192, 193, 256 and 257. Check the number, contents and ownership of emitted tokens.</li>
+</ul>
+<p>The recognizer matches a narrow C layout. Different syntax, dynamic lengths, aliases or custom serializers may need manual work. A candidate is a proposal, not a proof of equivalence. Check each entry&#39;s originalCounts when available and guardRepair.verifiedCounts, wasmSha256 and review in repair.json. The checker may reject an import before reporting an original count.</p>
+<p>For emitting projects supply a reviewed protocol/policy.json covering the APIs actually used, and tests/async-input.json or a replay suite with the required setup. A payment before configuration can roll back without creating any children. Do not schedule settlement of a nonexistent child. The bundled local policy does not cover every emitter.</p>
+<h2 id="diagnostic-guide">Diagnostic guide</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Action</th>
+<th>Verification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>missing-semicolon</td>
+<td>Inspect the statement and preceding macro invocation.</td>
+<td>Rebuild the same entry and review the next compiler diagnostic.</td>
+</tr>
+<tr>
+<td>redefinition</td>
+<td>Inspect both declarations. Use different names for different units or assets.</td>
+<td>For payment limits compare exact drops and test one drop below, at and above the threshold. Avoid binary floating point.</td>
+</tr>
+<tr>
+<td>undeclared-name</td>
+<td>Compare with pinned header declarations. A misspelling such as TRAVCEVAR should be TRACEVAR only when a numeric trace is intended.</td>
+<td>Verify the result and confirm accepted imports.</td>
+</tr>
+<tr>
+<td>legacy-payment</td>
+<td>Check the <a href="batch-build.html#optional-payment-compatibility">Payment header profile</a> before changing source.</td>
+<td>Record the header digest and validate serialized fields in a separate fixture.</td>
+</tr>
+<tr>
+<td>unsupported-import</td>
+<td>For memcpy or memset inspect compiler-generated copies, including loops. Prefer a bounded read directly into the final output.</td>
+<td>Check the cleaned import list and run the real checker again.</td>
+</tr>
+<tr>
+<td>instruction-budget</td>
+<td>Compare observed and limit from the selected checker. Move repeated setup or copies outside loops.</td>
+<td>Prove maximum visits, including the terminating check, before adjusting any guard. Do not edit checker limits.</td>
+</tr>
+</tbody></table></div>
+<h2 id="examples-from-the-seven-isolated-adaptations">Examples from the seven isolated adaptations</h2>
+<p>For an issued sfAmount, provide all 49 bytes to float_sto and require a 49-byte result. When a legacy macro expects only the 48-byte payload, pass a pointer to byte one of the allocated buffer. Preserve the field header inside the allocated region.</p>
+<p>For sequential URI Remit, read PREFIX directly into the final transaction buffer. Check the stored lengths of COUNT, TOTAL and MINT, then bound the six-digit sequence and the number of emissions. Account for a two-byte VL when the prefix plus suffix exceeds 192 bytes. Rewrite only the sequence digits per item. Test 181- and 182-byte prefixes with the eleven-byte suffix, the maximum prefix and a failed second emit. The teaching adaptation rolls back the entire parent on an immediate enqueue error. Later child failures still need separate confirmation and reconciliation.</p>
+<p>The isolated examples were modified outside the upstream corpus. Do not overwrite user files, automatically replace macros or apply an example&#39;s policy to another application. Keep baseline and modified results separate.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

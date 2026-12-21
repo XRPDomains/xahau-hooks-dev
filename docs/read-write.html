@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direct reads and transaction-based writes · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#read">Read</a><a href="#write">Write</a><a href="#outcome-and-recovery">Outcome and recovery</a></details><article><h1 id="direct-reads-and-transaction-based-writes">Direct reads and transaction-based writes</h1>
+<h2 id="read">Read</h2>
+<p>Hooks do not expose EVM-style arbitrary readonly function calls. Read documented state/ledger objects through RPC, derive their keys, then decode the bytes according to the project&#39;s protocol. If the project defines a query transaction, distinguish its fees and execution from a read-only RPC.</p>
+<p>The bundled <code>read-state.mjs</code> uses HTTP JSON-RPC and an explicit config. It verifies <code>server_info.info.network_id</code>, obtains a validated ledger hash, then paginates <code>account_namespace</code> at that hash. It has a per-request timeout, total page limit and repeated-marker check. It does not enumerate every namespace or discover the correct account/namespace for a project.</p>
+<p><code>--config</code> means a local JSON file, never a URL. For example, save <code>rpc.json</code>:</p>
+<pre><code class="language-json">{&quot;endpoint&quot;:&quot;https://xahau-test.net&quot;,&quot;networkId&quot;:21338,&quot;timeoutMs&quot;:15000,&quot;maxPages&quot;:100}
+</code></pre>
+<p>From the skill root use one of these alternatives, replacing account/namespace with your public values:</p>
+<pre><code class="language-sh">node scripts/read-state.mjs --config rpc.json --account rAddress --namespace HEX64
+node scripts/read-state.mjs --endpoint https://xahau-test.net --network-id 21338 --account rAddress --namespace HEX64
+</code></pre>
+<p>Do not combine the two forms. Both verify NetworkID before reading state. For WS(S), use <code>assets/examples/deploy/read-state-websocket.mjs</code> with a JSON file containing <code>websocket</code> and <code>networkId</code>; a transport URL alone is not its <code>--config</code> either.</p>
+<p>Equivalent illustrative request body, after obtaining a validated hash:</p>
+<pre><code class="language-json">{
+  &quot;method&quot;: &quot;account_namespace&quot;,
+  &quot;params&quot;: [{
+    &quot;account&quot;: &quot;PROJECT_ACCOUNT&quot;,
+    &quot;namespace_id&quot;: &quot;PROJECT_NAMESPACE_HEX64&quot;,
+    &quot;ledger_hash&quot;: &quot;VALIDATED_LEDGER_HEX64&quot;,
+    &quot;limit&quot;: 200
+  }]
+}
+</code></pre>
+<p>Carry a returned marker into the next page unchanged. Verify available response ledger identity, reject unexpected entry types and unknown layouts, and retain raw bytes. Use <code>ledger_entry</code> for an individual known object where supported; confirm its request fields against the target API. Absence is distinct from connection failure.</p>
+<h2 id="write">Write</h2>
+<p>For <strong>Self-Invoke</strong>, omit <code>Destination</code> entirely. Do not set <code>Destination: Account</code>, an empty string or null: the locked Xahau codec rejects equal sender/destination addresses. To invoke another account, set its distinct Destination and verify the actual Hook execution/phase. The owner-setting preparer already uses the omitted form. See <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/invoke/">Invoke fields</a>.</p>
+<p>An operation is a protocol-defined transaction, not a C function name sent to RPC. Determine whether it needs <code>Invoke</code>, a funded <code>Payment</code>, an asset transaction, or another trigger. Set the routing account and direction so the intended hook executes.</p>
+<p>Illustrative unsigned Invoke shape; replace all values and verify target definitions before serializing:</p>
+<pre><code class="language-json">{
+  &quot;TransactionType&quot;: &quot;Invoke&quot;,
+  &quot;Account&quot;: &quot;CALLER_ACCOUNT&quot;,
+  &quot;Destination&quot;: &quot;HOOK_ACCOUNT&quot;,
+  &quot;HookParameters&quot;: [{
+    &quot;HookParameter&quot;: { &quot;HookParameterName&quot;: &quot;6F70&quot;, &quot;HookParameterValue&quot;: &quot;01&quot; }
+  }]
+}
+</code></pre>
+<p>The parameter named <code>op</code> and value <code>01</code> above are demonstration bytes, not a universal Hook convention. For memos, encode MemoType/MemoData exactly once from the protocol bytes. Verify whether payment amounts are native drops or an issued amount; reject partial-payment semantics if incompatible with the operation.</p>
+<p>For application-defined Invoke payloads use <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/deploy/submit-generic-invoke.mjs">submit-generic-invoke.mjs</a>: it accepts codec-valid HookParameters, Memos or Blob and supports both omitted-Destination self calls and calls to a distinct account. It still requires explicit testnet identity, target account/HookHash, fee cap and a fresh hash journal. It does not accept Payment, raw signed blobs or arbitrary signed transaction JSON. The existing owner-setting signer remains restricted. See <a href="agent-workflow.html">the configurable workflow</a> for review, submit and readback commands.</p>
+<p>Complete Sequence, fees, NetworkID and ledger expiry using an appropriate maintained Xahau transaction library or wallet in the target project. Verify the signed transaction preserves required business fields. Never concatenate a seed into a command, log it, include it in fixtures or commit it. Optional <a href="assets-examples-deploy-readme.html">testnet signing references</a> are restricted examples; the separate <a href="deployment.html#project-submitter-template">project submitter</a> demonstrates how to bind a custom operation to a reviewed contract.</p>
+<h2 id="outcome-and-recovery">Outcome and recovery</h2>
+<p>Track stages separately: prepare -&gt; sign -&gt; submit -&gt; validated -&gt; hook execution -&gt; workflow completed. A signing error is not a Hook rejection. A preliminary engine response is not a validated transaction. Fetch <code>tx</code> by hash and check <code>validated</code>, metadata TransactionResult and HookExecutions for the expected HookHash/account. Decode return strings as hex only if the encoding is valid.</p>
+<p>Missing HookExecutions must not become success just because TransactionResult is <code>tesSUCCESS</code>. For emits, inspect children/callback and final state/asset conditions. On a timeout after signing/submission, retain the hash and reconcile first; do not blindly rebuild and repay. Reads may retry with bounds; submission retries require proof that duplication is prevented.</p>
+<p>For performance, share one transport per session where appropriate, deduplicate concurrent identical reads and avoid reconnecting per field. Pin grouped reads to one ledger and bound cache lifetime. Measure request counts and latency before adding caching. These are call-pattern principles, not a bundled SDK.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

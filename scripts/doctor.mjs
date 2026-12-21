@@ -17,7 +17,7 @@ main(() => {
   if(a['--wsl']&&process.platform!=='win32')throw new Error('--wsl is only supported on Windows');
   if(a['--wsl']?.startsWith('-'))throw new Error('Invalid WSL distribution');
   const tools = {};
-  for (const tool of ['clang', 'wasm-ld', 'wasm-opt', 'docker','g++','cc'])tools[tool]=probe(tool,['--version']);
+  for (const tool of ['clang', 'wasm-ld', 'wasm-opt', 'docker','g++','cc','python3'])tools[tool]=probe(tool,['--version']);
   const npm=npmCommand();tools.npm=npm?probe(npm.command,npm.argv):{available:false,error:'NPM_ENTRYPOINT_NOT_FOUND'};
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
   const dependencies={compiler:dependencyReport(root,'assets/toolchain'),deploy:dependencyReport(root,'assets/examples/deploy'),
@@ -27,6 +27,7 @@ main(() => {
     const inventory=spawnSync('wsl',['--list','--quiet'],{encoding:'utf8',timeout:15000,shell:false,windowsHide:true});
     wsl={distribution:a['--wsl'],inventory:{available:!inventory.error&&inventory.status===0,
       distributions:String(inventory.stdout??'').replaceAll('\0','').trim().split(/\r?\n/).filter(Boolean),error:inventory.error?.code},
+      python:probe('wsl',['-d',a['--wsl'],'--','python3','--version'],spawnSync,15000),
       compiler:probe('wsl',['-d',a['--wsl'],'--','g++','--version'],spawnSync,15000),cCompiler:probe('wsl',['-d',a['--wsl'],'--','cc','--version'],spawnSync,15000)};
   }
   const guardFile=a['--guard']?{path:path.resolve(a['--guard']),exists:fs.existsSync(a['--guard'])&&fs.statSync(a['--guard']).isFile(),execution:'NOT_RUN'}:undefined;

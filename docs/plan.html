@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xahau Hooks development roadmap · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#linux-evidence-and-agent-evaluation">Linux evidence and agent evaluation</a><a href="#stable-170">Stable 1.7.0</a><a href="#step-1--verify-and-report-issue-1">Step 1 · Verify and report issue 1</a><a href="#steps-28--product-work-in-order">Steps 2–8 · Product work in order</a><a href="#iteration-rule">Iteration rule</a><a href="#first-iteration-after-issue-1">First iteration after issue 1</a><a href="#second-iteration-after-issue-1">Second iteration after issue 1</a><a href="#third-iteration-after-issue-1">Third iteration after issue 1</a><a href="#fourth-iteration-after-issue-1">Fourth iteration after issue 1</a><a href="#fifth-iteration-after-issue-1">Fifth iteration after issue 1</a><a href="#sixth-iteration-after-issue-1">Sixth iteration after issue 1</a><a href="#seventh-iteration-after-issue-1">Seventh iteration after issue 1</a><a href="#eighth-iteration-after-issue-1">Eighth iteration after issue 1</a><a href="#ninth-iteration-after-issue-1">Ninth iteration after issue 1</a><a href="#tenth-iteration-after-issue-1">Tenth iteration after issue 1</a><a href="#eleventh-iteration-after-issue-1">Eleventh iteration after issue 1</a><a href="#twelfth-iteration-after-issue-1">Twelfth iteration after issue 1</a><a href="#developer-experience-and-performance">Developer experience and performance</a><a href="#release-readiness">Release readiness</a><a href="#baseline-before-the-next-iteration">Baseline before the next iteration</a></details><article><h1 id="xahau-hooks-development-roadmap">Xahau Hooks development roadmap</h1>
+<p>The goal is an agent that helps a first-time developer describe, build and verify a Hook and can maintain an existing project without discarding its conventions or ledger state. Keep the <a href="verification.html">verification record</a> separate from proposed work. Candidate versions describe code under test. Only an explicit release publishes a version.</p>
+<h2 id="linux-evidence-and-agent-evaluation">Linux evidence and agent evaluation</h2>
+<p>Review <a href="continuous-integration.html">CI results and version warnings</a> before releases. The <a href="verification.html">hosted Ubuntu rehearsal</a> covers source tests and the shared-state ledger. Keep that evidence separate from Linux Node on WSL. Refresh blind agent responses when the skill or prompts change. Review ledger results on pipeline and toolchain PRs. A portable offline bundle remains under consideration pending license and platform checks.</p>
+<h2 id="stable-170">Stable 1.7.0</h2>
+<p>The <a href="quickstart.html">quickstart</a> covers a first local ledger run and a repeat after editing. The <a href="release-check.html">archive check</a> verifies the shipped file set, installation layouts and isolated runs. Keep future changes compatible with the one-command path and verify upgrades on existing projects. Earlier iteration notes below describe the scope at the time of each change.</p>
+<h2 id="step-1--verify-and-report-issue-1">Step 1 · Verify and report issue 1</h2>
+<p>The <a href="https://github.com/XRPDomains/xahau-hooks-dev/issues/1">original feedback</a> covers eight areas. Use the following evidence before updating the reporter. Leave the issue open for independent review.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Delivered scope</th>
+<th>Reproduction or boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>XFL</td>
+<td>float_set and float_int with exact integer operations, exponent amendment selection and error returns</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issue-one.test.mjs">Native vectors and regression cases</a>. Only issued sfAmount is supported by the additional <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/toolchain/mock-xfl.mjs">float_sto adapter</a>.</td>
+</tr>
+<tr>
+<td>Remit</td>
+<td>Explicit etxn_details and etxn_fee_base fixtures, distinct child IDs and immediate emission failures</td>
+<td><a href="batch-build.html#worked-remit-example-and-recovery">Worked example</a>. Fees are supplied, not calculated. The <a href="auto-forward.html">native recovery probe</a> exercises Payment, not Remit.</td>
+</tr>
+<tr>
+<td>Account flags</td>
+<td>KEYLET_ACCOUNT, explicit slots and integer sfFlags</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/scripts/check-corpus.mjs">Corpus scenarios</a> test clear and high-bit flags. Other keylet types are out of scope.</td>
+</tr>
+<tr>
+<td>URI</td>
+<td>Decode serialized length and check payload size and prefix</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issuer-examples.test.mjs">Issuer tests</a> and <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/deploy/probe-chain.mjs">standalone chain</a>, including lengths 192 and 193.</td>
+</tr>
+<tr>
+<td>Installed identity</td>
+<td>Compare SHA-512Half of exact CreateCode with the sole installed hash before smoke. Require matching account, hash, HookResult 3 and return code</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/agent-workflow.test.mjs">Loopback tests</a>, including a deliberately different hash. Artifact SHA-256 remains a separate check.</td>
+</tr>
+<tr>
+<td>Self-Invoke</td>
+<td>Both owner-setting and contact-book require absent Destination to mutate</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/owner-setting.mock.json">Owner fixtures</a>, <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/framework.test.mjs">contact tests</a> and native owner-state readback.</td>
+</tr>
+<tr>
+<td>Mock errors</td>
+<td>Repeated reserve, exhausted quota and empty parameter semantics</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issue-one.test.mjs">WASM regressions</a>. Mock loading never counts as behavioral coverage.</td>
+</tr>
+<tr>
+<td>LF reproducibility</td>
+<td>Track the clean LF lock digest and keep the old producer digest</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/prebuilt.test.mjs">Provenance test</a>, clean checkout and unchanged 171-byte module.</td>
+</tr>
+</tbody></table></div>
+<p>Run the full configured suite, validate the packaged skill, review the publishable diff and push without force. Verify the remote commit before posting a single reply with reproducible commands and remaining limits. Compare the unchanged corpus separately from optional header compatibility and edited examples.</p>
+<h2 id="steps-28--product-work-in-order">Steps 2–8 · Product work in order</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Workstream</th>
+<th>Next useful increment</th>
+<th>Acceptance evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2</td>
+<td>Knowledge base</td>
+<td>Connect API return contracts, amendments, routing, XFL and byte layouts to tested examples. Separate node rules from project conventions.</td>
+<td>Each rule links to code and a failure case. A new agent can select the correct source for a target revision.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Development environment</td>
+<td>Diagnose missing prerequisites and verify clean installation on Windows/WSL, native Linux, macOS and Docker. Keep setup isolated from project dependencies.</td>
+<td>Per-host results for installation, build, guard and repeat build. Record unavailable hosts explicitly.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Beginner builder</td>
+<td>Turn a plain-language requirement into an operation contract, editable source, activation, policy, fixtures and a local report.</td>
+<td>A first-time agent builds a stateful Hook and demonstrates owner, wrong sender, invalid length, directed Invoke and write failure.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Example library</td>
+<td>Catalog reviewed examples by level, trigger, dependencies, policy and evidence. Keep the unedited <a href="batch-build.html">110-source corpus</a> separate.</td>
+<td>Each listed module has reproducible commands and limits. No unsupported deployment claims.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Automated testing</td>
+<td>Derive negative cases from the contract. Combine native helpers, production WASM, mock assertions, guard results and optional standalone receipts.</td>
+<td>Failed assertions fail the run. Missing stages remain NOT_RUN. Distinguish late child failure, expiry and missing callback writes.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Audit and debugging</td>
+<td>Combine <a href="build-diagnostics.html">build diagnostics</a> with manual authority, amount, state, routing and recovery review.</td>
+<td>Each finding names a location, trigger, effect, evidence, correction and regression. A lint-only run cannot pass an audit.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Deployment and maintenance</td>
+<td>Inventory ordered handlers, hashes and namespaces. Rehearse upgrade, migration, readback and recovery on an isolated ledger before any public action.</td>
+<td>Compare before and after state. Prove old callbacks cannot settle a new operation. Keep signing and public deployment separately authorized.</td>
+</tr>
+</tbody></table></div>
+<h2 id="iteration-rule">Iteration rule</h2>
+<p>Pick the first unfinished acceptance criterion. Reproduce it with a small case, change the smallest relevant part, run the focused tests and then the package checks. Record the command, environment, hashes and limitations. If an external host or amendment is unavailable, keep that check open and continue independent local work. Revisit the failed criterion before claiming completion. Do not auto-publish, submit transactions or retry ambiguous writes as part of this loop.</p>
+<h2 id="first-iteration-after-issue-1">First iteration after issue 1</h2>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/commit/423df50ec1522a64363f46590e2f9638c0e3c5ab">Commit 423df50</a> and the <a href="https://github.com/XRPDomains/xahau-hooks-dev/issues/1#issuecomment-7831906616">reporter reply</a> complete step 1&#39;s publication work. Independent review remains open.</p>
+<p>Steps 2–5 now have a <a href="build-contracts.html">revision-linked example guide</a>, a Windows/WSL repeat build and an editable owner contract. Steps 6–8 have <a href="agent-build.html#build-and-test-the-same-bytes">integrated assertions, review and a mock state rehearsal</a>. Linux Node 22 inside Ubuntu WSL reproduced the Windows artifact twice. Next verify a separate Linux host, macOS and Docker when available, then extend contract-driven tests beyond the owner example. Cross-host coverage, native migration and pending callback recovery remain open.</p>
+<h2 id="second-iteration-after-issue-1">Second iteration after issue 1</h2>
+<p>The <a href="readme.html#build-a-contact-book">contact-book project</a> extends steps 4–7 with an editable interface, 16 generated regression cases, exact state comparisons and <a href="agent-build.html#review-a-contact-update">failure review</a>. Windows Node and Linux Node in Ubuntu WSL reproduced the same artifact through two project installation paths. These are CLI checks only.</p>
+<p>A separate <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/contact-project.test.mjs">mock rehearsal</a> feeds the old writer&#39;s state to a synthetic new writer. Next define mixed-version reader behavior and rehearse a compatible update on an isolated node, checking handler order, namespaces and readback before any public action. The remaining independent-host matrix and native pending callback scenarios are still open.</p>
+<h2 id="third-iteration-after-issue-1">Third iteration after issue 1</h2>
+<p>The <a href="contact-upgrade.html">mixed-version rehearsal</a> passed on an isolated node. It preserved the first slot, replaced the second, kept the contact namespace and changed exactly one record. Readers must accept both versions before the first version 02 write. This is a same-layout upgrade only.</p>
+<p>Next prioritize build feedback for a project with multiple dependent handlers. Check shared-header changes, build order and per-handler policies with a repeatable example. Independent Linux, macOS and Docker runs remain open. Track asynchronous callback recovery separately from the contact rehearsal.</p>
+<h2 id="fourth-iteration-after-issue-1">Fourth iteration after issue 1</h2>
+<p><a href="multi-handler.html">Multi-handler builds</a> now support ordered targets, transitive shared headers, optional helper inlining, per-module checks, selective rebuilds and grouped lint review. A local build exposed an import difference against earlier WASM. Its trial policy remains separate from project approval.</p>
+<p>Next add interaction tests for handlers sharing an Invoke route. Check pass-through order, state preservation and rollback across handlers on an isolated ledger. Keep the project-specific Docker build comparison open until the host is available.</p>
+<h2 id="fifth-iteration-after-issue-1">Fifth iteration after issue 1</h2>
+<p>A standalone rehearsal covered activation, ordered routing, shared records, rejection at three positions and a successful update after rollback. It used an isolated ledger, a temporary fixture and the reviewed trial configuration from the previous iteration. The fixture does not test original registration or token issuance.</p>
+<p>Next make successful and rejected execution traces easier to specify for a different project&#39;s manifest. Separate token lifecycle and asynchronous recovery from this synchronous chain test.</p>
+<h2 id="sixth-iteration-after-issue-1">Sixth iteration after issue 1</h2>
+<p>The <a href="multi-hook-testing.html">Multi-Hook Testing Framework</a> uses the same suite for local mock execution, standalone execution and offline comparison. The shared-state and multi-handler projects exercise shared writes, namespace isolation, routing and rollback. Next evaluate explicit per-handler parameters and project-specific setup fixtures without weakening isolation or evidence checks.</p>
+<h2 id="seventh-iteration-after-issue-1">Seventh iteration after issue 1</h2>
+<p>The <a href="generate-chain.html">case generator</a> scans C and the ordered manifest, builds or reuses WASM, records mock observations and verifies replay. Keep reviewed suites fixed for future comparisons. Next prioritize project-specific setup and inputs for handlers that the generated cases never reach.</p>
+<h2 id="eighth-iteration-after-issue-1">Eighth iteration after issue 1</h2>
+<p><a href="sequences.html">Sequence discovery</a> traces committed state across transactions, searches bounded paths and checks each transition against a missing-step control. Future work can cover prerequisites from multiple earlier transactions and asynchronous events with separate settlement evidence.</p>
+<h2 id="ninth-iteration-after-issue-1">Ninth iteration after issue 1</h2>
+<p><a href="prerequisites.html">Automatic preparation</a> explores independent setup transactions, records missing reads and tests the goal from a reusable snapshot. Omission controls check each prerequisite. Incoming goals also run with an alternate sender. Future work can cover settlement over multiple ledgers and callbacks with explicit native evidence.</p>
+<h2 id="tenth-iteration-after-issue-1">Tenth iteration after issue 1</h2>
+<p>The <a href="async-testing.html">timeline runner</a> tracks parent emissions, simulated child outcomes and callback execution across ledger indices. It replays frozen expectations and compares selected saved receipts. Native expiry, nested emissions and consensus behavior remain separate work.</p>
+<h2 id="eleventh-iteration-after-issue-1">Eleventh iteration after issue 1</h2>
+<p>The <a href="test-project.html">Unified Hook Testing Pipeline</a> selects a builder and applicable test runners, preserves project assertions and reports coverage and missing evidence in a fresh directory. Project-specific deployments and native settlement remain separate.</p>
+<h2 id="twelfth-iteration-after-issue-1">Twelfth iteration after issue 1</h2>
+<p><a href="isolated-ledger.html">Managed standalone testing</a> adds an explicit --ledger stage after build and mock checks. It verifies the binary and node identity, installs checked artifacts, compares state and receipts, and closes the node. <a href="payment-network.html">Payment networks</a> extend this stage to multiple installations, sibling payments, later generations, callbacks and per-account state assertions. <a href="network-discovery.html">Automatic network discovery</a> uses observed parameter reads and emitted Payment fields to propose a replayable plan. <a href="business-invariants.html">Business invariant testing</a> adds account balance reconciliation, rollback checks, contract probes and reviewable proposals. <a href="property-testing.html">Seeded scenario exploration</a> adds longer stateful sequences, alternative sibling settlement orders and replay of reduced mock failures. <a href="test-coverage.html">Coverage and quality reports</a> measure conditional WASM directions on mock replays and summarize independent ledger and business evidence. Native failure recovery remains open.</p>
+<h2 id="developer-experience-and-performance">Developer experience and performance</h2>
+<p>The <a href="test-project.html#faster-repeats-and-recovery">pipeline</a> measures stage intervals, records per-handler compiler cache use and suggests recovery steps. Compare an unchanged repeat with --no-cache on the same inputs. Confirm fresh guard and ledger evidence each time. Use --summary for interactive runs.</p>
+<h2 id="release-readiness">Release readiness</h2>
+<p>Use the <a href="release-check.html">release check</a> on a fresh archive. Verify all three installation layouts, a cold and cached run with identical artifacts and an automatically discovered network. Repeat on unchanged external sources. A project with no declared expectations still requires human review. Record host details and any interrupted tests alongside the candidate.</p>
+<h2 id="baseline-before-the-next-iteration">Baseline before the next iteration</h2>
+<p>Windows Node and Ubuntu WSL have fresh-install evidence, including paths with spaces. Six packaged examples passed build policy and guard. Default headers compiled 92 of 110 unchanged sources, 90 passed guard. With the opt-in Payment header the totals were 105 and 103. Every guard-passing module loaded in the mock. Eleven targeted scenarios exercised four paths. Seven separately edited examples passed the checkers and 24 mock cases. Those edits are excluded from the upstream counts.</p>
+<p>Native standalone evidence covers three installed handlers, exact self-write and directed readback, URI mints and Payment recovery. Native expiry, weak-phase write fault injection, public network acceptance, GUI discovery and hosts without a recorded run remain open.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

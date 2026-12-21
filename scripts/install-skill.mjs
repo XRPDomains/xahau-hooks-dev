@@ -4,13 +4,13 @@ import {fileURLToPath} from 'node:url';
 import {args, main, print, required} from './lib.mjs';
 
 const root = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'));
-const agents = new Map([['codex','.agents'], ['claude','.claude'], ['cursor','.cursor']]);
+const agents = new Map([['codex','.agents'], ['antigravity','.agents'], ['claude','.claude'], ['cursor','.cursor']]);
 
 main(() => {
   const a = args(process.argv.slice(2), ['--project','--agent'], ['--help']);
-  if (a['--help']) return print({usage:'node scripts/install-skill.mjs --project EXISTING_DIRECTORY --agent codex|claude|cursor'});
+  if (a['--help']) return print({usage:'node scripts/install-skill.mjs --project EXISTING_DIRECTORY --agent codex|antigravity|claude|cursor'});
   const folder = agents.get(required(a['--agent'], '--agent'));
-  if (!folder) throw new Error('Choose codex, claude or cursor');
+  if (!folder) throw new Error('Choose codex, antigravity, claude or cursor');
   const project = fs.realpathSync(required(a['--project'], '--project'));
   if (!fs.statSync(project).isDirectory()) throw new Error('Expected a project directory');
   const target = path.join(project, folder, 'skills', 'xahau-hooks-dev');

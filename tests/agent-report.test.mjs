@@ -6,10 +6,20 @@ import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {hashFile} from '../scripts/handler-inputs.mjs';
-import {agentSummary} from '../scripts/agent-report.mjs';
+import {agentSummary,previewHost} from '../scripts/agent-report.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=f=>JSON.parse(fs.readFileSync(f));
+test('preview warns without starting WSL or requiring native tools for source review',()=>{
+  const host={platform:'win32',arch:'x64',has:()=>false};
+  const ledger={'--ledger':true};
+  assert.match(previewHost(ledger,host)[0],/wsl.exe missing.*g\+\+ and python3.*Ubuntu/);
+  assert.match(previewHost({...ledger,'--wsl':'Dev'},{...host,has:()=>true})[0],/unverified.*Dev/);
+  assert.match(previewHost(ledger,{...host,platform:'linux'})[0],/g\+\+, python3/);
+  assert.deepEqual(previewHost(ledger,{...host,platform:'linux',has:()=>true}),[]);
+  for(const flag of ['--source-only','--compile-only'])assert.deepEqual(previewHost({[flag]:true},host),[]);
+});
+
 function setup(t){
   const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'sandbox hook '));
   t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
@@ -32,6 +42,8 @@ test('preview never creates a starter or evidence and reports offline blockers',
   assert.equal(r.result,'DRY_RUN');
   assert.equal(r.node,'NOT_RUN');
   assert.equal(r.evidence,null);
+  assert.ok(Array.isArray(r.plan.warnings));
+  if(process.platform==='win32'&&process.arch==='x64')assert.match(r.plan.warnings[0],/WSL.*python3/);
   assert.ok(r.plan.evidence.includes('test-'));
   const b=agent(1,...flags,'--offline','--xahaud','missing-binary');
   assert.deepEqual(b.plan.downloads,[]);

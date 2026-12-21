@@ -1,0 +1,121 @@
+# Your first local test
+
+A **Hook** is a small program attached to a Xahau account. Start with one rule. Only the account owner can change a saved setting. What should happen if someone else tries?
+
+An **isolated ledger** is a private, temporary blockchain on your computer. A program called a **node** records the test transactions there. This lets you try the rule without a wallet, real funds or a public network.
+
+## Before you run anything
+
+Just exploring? [Try the numbers in your browser](index.html#demo). No installation is needed for the illustration.
+
+For the real local test, check these first.
+
+- **Computer** · Linux x86_64 or Windows x86_64 with [Ubuntu WSL](https://learn.microsoft.com/en-us/windows/wsl/install). WSL lets Windows run Linux tools.
+- **Tools** · [Node.js](https://nodejs.org/en/download) 20.12+ runs the scripts. npm installs their dependencies. Python 3 and g++ with C++17 support help prepare the checks. On Windows, run Node on Windows and install Python and g++ in Ubuntu.
+- **Internet** · The first run downloads the compiler tools and a local node. Preview below to see what's needed. [Setup help](environment-setup.md) · [Windows guide](windows-first-hook.md)
+
+The Hook is written in **C**, a programming language. A compiler turns it into a program the node can run. No C knowledge is needed for this example.
+
+## Pick a way to run it
+
+**With an agent** · [Choose and set up an agent](agent.html#1-pick-one-agent) if needed. Paste this into the project chat.
+
+```text
+Read SKILL.md. Create an owner-setting project in a fresh folder.
+Build it and test it on a disposable local ledger. Show me the save
+and wrong signer cases and whether the old setting survived.
+Stay off public networks.
+```
+
+**Without an agent** · Open the folder containing SKILL.md in your terminal (the window where you type commands). Run the two commands below one at a time.
+
+**Don't create `../my-first-hook` yourself.** With `--new`, that folder must not exist, even if it's empty. If you see “Project already exists”, choose a different name in both commands or [rerun the existing demo](#run-it-again) without `--new owner-setting`.
+
+The first command uses `--dry-run` to preview the work. The second creates the project next to the skill folder. `--ledger` installs and tests the Hook on a temporary local node. `--summary` prints a short report in the terminal and keeps the detailed results in the evidence folder.
+
+```sh
+node scripts/test-project.mjs --new owner-setting --project ../my-first-hook --ledger --dry-run
+node scripts/test-project.mjs --new owner-setting --project ../my-first-hook --ledger --summary
+```
+
+## Predict the result
+
+| Who tries to save a setting? | Expected result | Saved setting |
+|---|---|---|
+| Owner with a valid value | Accepted | The new value |
+| Another account | Rejected | The owner's value stays in place |
+
+## Read the report
+
+Find the line labelled **Evidence** at the end of the run. Copy the folder address after it into your file explorer. Open `summary.txt` with a text editor. If an agent ran the test, ask it to show you that file.
+
+| Look for | What it means |
+|---|---|
+| PASS at the top | The requested checks finished successfully. A rejection can pass when the test expected it. |
+| Guard PASS | The compiled Hook passed Xahau's rules for allowed operations and execution limits. You still need to check your own rules. |
+| Isolated node STOPPED | The local test program shut down after the run. This is normal cleanup. Check the overall result separately. |
+
+For this starter, look for **Project cases 6** and **Failed cases 0**. Open `project-1.json` in the same folder. Find the simulated cases `save` and `wrong signer`. Both should say PASS. In the second, the Hook should reject the change (rollback). For the separate local ledger test, check the **ledger PASS** line.
+
+**First lesson complete.** You can stop here if the results match. [Describe your own rule](agent.html#4-bring-your-own-idea) when you're ready.
+
+### If the run fails
+
+1. In `summary.txt`, find the first failed step below the overall result. In `agent-summary.json`, search for `failedStage` and `nextAction`.
+2. Open the matching log in the evidence folder, for example `build.log` for a build error or `project-1.log` for the first project suite. A log is a record of what the tool did. Read the first specific error and the lines around it.
+3. If a tool is missing, follow [environment setup](environment-setup.md). For a code error, follow [build diagnostics](build-diagnostics.md). If a test disagrees with the rule, compare the expected and saved values before editing anything.
+
+## Run it again
+
+Keep the same project and omit the creation flag.
+
+```sh
+node scripts/test-project.mjs --project ../my-first-hook --ledger --summary
+```
+
+After a successful online run, preview offline readiness from the same skill folder.
+
+```sh
+node scripts/test-project.mjs --project ../my-first-hook --ledger --offline --dry-run
+```
+
+Check the `blocked` list. If tools are missing, run again with internet access and omit `--offline`. If the list is empty, remove `--dry-run` and keep `--offline` to confirm the tools actually work from the local cache.
+
+## Exercise 2. Two Hooks
+
+Now try the [browser example](index.html#demo) on a real local node. Two Hooks use the same saved number. That's **shared state**. One writes the number and the other checks that it is at most 9. Use a different, unused folder.
+
+```sh
+node scripts/test-project.mjs --new shared-state --project ../two-hooks --ledger --summary
+```
+
+| Try to save | Expected result | Saved value |
+|---|---|---|
+| 3 | Accepted | 3 |
+| 10 | Rejected by the second Hook | 3 |
+| 3 again | Accepted with no change | 3 |
+| 9 | Accepted at the boundary | 9 |
+
+The second case catches a subtle bug. Seeing a rejection is only half the check. The account must also forget the first Hook's attempted write. [Explore the shared-state suite](multi-hook-testing.md).
+
+Open the **new** evidence folder. Expect **Project cases 4** and **Failed cases 0**. In `report.json`, check that `finalStateMatches` is true.
+
+### Check the rejection yourself
+
+A JSON file is a text file with named values. Use Find (Ctrl+F or Cmd+F) to search `project-1.json` for `reject higher level`. This is the simulated case. Here is the relevant part of a recorded run.
+
+```json
+{
+  "name": "reject higher level",
+  "result": "PASS",
+  "mismatches": [],
+  "runs": [["writer", "accept", "0"], ["limit", "rollback", "44e"]],
+  "changes": {}
+}
+```
+
+The writer agreed, then the limit Hook said **rollback**, which undoes the update. The empty braces after **changes** mean nothing was saved by that attempt. The previous 3 survives. For ledger evidence, check the same case in `ledger/comparison.json` and the transaction records in `ledger/receipts.json`.
+
+### Decide whether a generated test makes sense
+
+Open `generation/chain.json` if present. Pick one example and look at its input before reading `expect`. Predict what the rule should do. If a value above 9 is expected to stay saved, flag the disagreement even if the test passed. Automatically recorded behavior can repeat a mistake in the code. [See measured results](evidence.html).

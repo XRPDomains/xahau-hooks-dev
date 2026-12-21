@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Xahau Hooks Dev 1.7.0 does for you · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#start-with-a-rule-you-can-check-yourself">Start with a rule you can check yourself</a><a href="#choose-a-workflow-for-your-project">Choose a workflow for your project</a><a href="#use-it-with-an-ai-agent">Use it with an AI agent</a><a href="#read-the-evidence-before-accepting-a-change">Read the evidence before accepting a change</a><a href="#know-what-a-pass-means">Know what a pass means</a></details><article><h1 id="what-xahau-hooks-dev-170-does-for-you">What Xahau Hooks Dev 1.7.0 does for you</h1>
+<p>Xahau Hooks Dev helps you write, build and test C Hooks with an AI coding agent or directly from a terminal. A Hook is a WebAssembly (WASM) program attached to an account. It can accept or reject a transaction, update stored data and generate follow-up transactions.</p>
+<p>With one command, you can see how your Hooks behave on a disposable Xahau ledger. The runner creates temporary accounts, installs the compiled Hooks, submits transactions, checks the results and stops the node. You can try changes without a personal wallet, real XAH or a public faucet.</p>
+<h2 id="start-with-a-rule-you-can-check-yourself">Start with a rule you can check yourself</h2>
+<p>Imagine two Hooks on one account. The first writes a setting. The second limits the last byte of that setting to nine. What happens if the first Hook writes ten before the second rejects the transaction?</p>
+<p>The <code>shared-state</code> starter lets you check the answer. After meeting the <a href="isolated-ledger.html">system requirements</a>, run this from the extracted skill folder. Choose a project directory that does not exist yet.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new shared-state --project ../my-first-hook --ledger --summary
+</code></pre>
+<p>The first run downloads missing tools, including a 160 MB node. The starter supplies the source, build policies and initial tests. You can begin without writing JSON.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Expected result</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Set the last byte to nine</td>
+<td>The transaction succeeds and stores nine.</td>
+<td>The maximum valid value works.</td>
+</tr>
+<tr>
+<td>Try ten</td>
+<td>The second Hook rejects the transaction.</td>
+<td>The limit applies even after the first Hook runs.</td>
+</tr>
+<tr>
+<td>Check the stored record</td>
+<td>The previous value is still nine.</td>
+<td>A rejected transaction leaves no partial update.</td>
+</tr>
+</tbody></table></div>
+<p>Checking the rejection alone would miss a partial update. The runner also compares stored state before and after rollback. Apply the same idea to a registration, an account permission or a payment limit by defining what must remain true after each operation.</p>
+<h2 id="choose-a-workflow-for-your-project">Choose a workflow for your project</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Your goal</th>
+<th>How the skill helps</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Build your first Hook</td>
+<td>The runner prepares missing compiler tools, compiles C to WASM and checks the artifact and guard. <a href="quickstart.html">Start here</a>.</td>
+</tr>
+<tr>
+<td>Test existing code</td>
+<td>The <a href="test-project.html">project runner</a> detects supported single-source layouts and ordered handler manifests, runs existing tests and reports skipped checks.</td>
+</tr>
+<tr>
+<td>Test several Hooks together</td>
+<td><a href="sequences.html">Sequence discovery</a> and <a href="prerequisites.html">prerequisite generation</a> look for earlier transactions that create the state a later operation needs.</td>
+</tr>
+<tr>
+<td>Follow a payment across accounts</td>
+<td><a href="network-discovery.html">Network discovery</a> can infer supported native Payment routes. The <a href="payment-network.html">network runner</a> checks parent transactions, emitted payments, callbacks and final state.</td>
+</tr>
+<tr>
+<td>Reproduce a failure</td>
+<td><a href="property-testing.html">Property-based testing</a> varies inputs and transaction order. Keep the seed and inputs. For supported failures the runner can shorten the failing sequence and save it for regression testing.</td>
+</tr>
+<tr>
+<td>Decide what to test next</td>
+<td>The <a href="test-coverage.html">coverage report</a> identifies untested paths and separates mock observations from verified ledger executions.</td>
+</tr>
+</tbody></table></div>
+<p>For a second hands-on example, try a payment network without supplying a test plan.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --new relay-source --project ../my-relay --ledger --summary
+</code></pre>
+<p>Open <code>network.candidate.json</code> in the evidence directory. Check who received each payment and how much they received. A discovered route shows what the code did. Confirm that it matches your intended payment rules before adopting it as a test.</p>
+<h2 id="use-it-with-an-ai-agent">Use it with an AI agent</h2>
+<p>After <a href="agent-build.html">installing the skill</a> for Codex, Claude Code or Cursor, give the agent a rule and an example of what could go wrong.</p>
+<blockquote>
+<p>Inspect this project&#39;s build instructions and Hook order. Only the owner may change the setting. Test a successful owner update and an attempted update by another account on a disposable local ledger. Show the stored value before and after each transaction. Tell me which checks came from our tests and which you inferred. Keep all transactions local.</p>
+</blockquote>
+<p>For an existing project, run the command below from the skill folder. Replace <code>../my-project</code> with your project path. After editing a starter, use its existing path and omit <code>--new</code>.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --ledger --summary
+</code></pre>
+<p>Unchanged Hooks can reuse compiled WASM. The runner repeats the guard and ledger checks on a fresh node. Use <code>--no-cache</code> for an independent rebuild, <code>--offline</code> after setup to prevent downloads, or omit <code>--ledger</code> for build and mock tests only.</p>
+<h2 id="read-the-evidence-before-accepting-a-change">Read the evidence before accepting a change</h2>
+<p>The terminal prints an <strong>Evidence</strong> directory for each run. Start with three files.</p>
+<ol>
+<li><strong><code>summary.txt</code></strong> — Check the exit code, overall result, <code>Guard PASS</code> and <code>Isolated node STOPPED</code>. Follow any <code>Next</code> guidance on failure.</li>
+<li><strong><code>report.json</code></strong> — Confirm which handlers executed, how many ledger cases ran and whether final state matched. Check that both accepted and rejected cases ran when your rules require both.</li>
+<li><strong><code>coverage.md</code></strong> — Review missing branches and proposed cases. Branch counts come from mock WASM replays. Ledger execution counts come from validated receipts.</li>
+</ol>
+<p>In the 1.7.0 shared-state trial, the runner verified <strong>27 ledger cases and 61 ledger checks</strong>. Extra mock probes raised measured branch coverage from 21 of 32 directions to 29 of 32. The run passed and coverage still showed <code>REVIEW</code>. Three branch directions remained untested.</p>
+<h2 id="know-what-a-pass-means">Know what a pass means</h2>
+<p>A pass means the checks that ran succeeded. A Hook that consistently pays the wrong recipient could reproduce that mistake in every generated test. Give the runner an independent expectation through project tests or <a href="business-invariants.html">declared business rules</a>. Keep a failing example when you fix a bug.</p>
+<p>Version 1.7.0 focuses on supported Invoke and native Payment scenarios. Custom build systems, other transaction types and complex protocols may need project-specific fixtures. A standalone node cannot establish multi-validator consensus behavior or readiness for a public deployment. Review the contract, artifact hashes and target network settings separately before release.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

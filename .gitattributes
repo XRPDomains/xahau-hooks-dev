@@ -12,3 +12,11 @@
 # Removed lines in the pinned upstream patch retain their original spaces.
 .github/hooks101/*.patch text eol=lf whitespace=-blank-at-eol
 .github export-ignore
+.devcontainer export-ignore
+.devcontainer/Dockerfile text eol=lf
+# Keep the standalone website and its generator out of the installable skill.
+docs export-ignore
+tools/docs export-ignore
+docs/** text eol=lf
+tools/docs/** text eol=lf
+*.png binary

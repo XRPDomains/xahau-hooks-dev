@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Async transactions · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a aria-current="page" href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Test & deploy</div><details class="toc"><summary>On this page</summary><a href="#generate-without-handwritten-scenarios">Generate without handwritten scenarios</a><a href="#record-an-explicit-timeline">Record an explicit timeline</a><a href="#review-and-freeze">Review and freeze</a><a href="#compare-saved-receipts">Compare saved receipts</a></details><article><h1 id="test-emitted-transactions-and-callbacks-offline">Test emitted transactions and callbacks offline</h1>
+<p>For a live test on a disposable local node see <a href="isolated-ledger.html">managed ledger mode</a>. Use the timeline runner when a Hook calls emit. It runs compiled WASM and supplies explicit child outcomes at later simulated ledgers. It uses no wallet, node or signing API. Treat successful recording as an observation requiring review.</p>
+<h2 id="generate-without-handwritten-scenarios">Generate without handwritten scenarios</h2>
+<p>From the skill directory after <a href="generate-chain.html">compiler setup</a>, try the bundled <a href="auto-forward.html">forwarding example</a>.</p>
+<pre><code class="language-sh">node assets/toolchain/compile.mjs --source assets/examples/auto-forward.c --out build/forward
+node scripts/test-async.mjs --wasm build/forward/hook.cleaned.wasm --generate --payment 1000000 --hook-params savings=2222222222222222222222222222222222222222 --retry-params op=7265747279 --out build/events
+node scripts/test-async.mjs --wasm build/forward/hook.cleaned.wasm --suite build/events/suite.json --out build/check
+</code></pre>
+<p>Use new output directories. Compilation here skips guard checks. The runner tries success, failure, expiry and an emit fault. A cbak export adds duplicate delivery and a callback state write fault. Supply --retry-params only if a self-Invoke implements recovery. The retry scenario injects a stale callback before settling the replacement. Verify the old callback cannot overwrite the new pending state.</p>
+<p>For another project, choose an input that emits exactly one child. The default parent is self-Invoke. Use --params for transaction parameters, --hook-params for installation parameters and --payment DROPS for incoming native Payment. Parameter values are hex. Automatic generation uses a synthetic child ID, a Payment outcome and a placeholder prepare output of 120000. Supply --prepared HEX when your Hook inspects the prepared bytes. Inspect the partial transaction bytes in each trace. A supplied prepare result cannot establish native serialization, fees or validity.</p>
+<p>For a <a href="multi-handler.html">batch build</a>, select the emitter by its manifest name. Supply routing with the same hooks array used by the chain runner.</p>
+<pre><code class="language-sh">node scripts/test-async.mjs --build ../project/hook/build/first --emitter notify --routing ../project/tests/chain.json --generate --params action=01 --out ../events
+node scripts/test-async.mjs --build ../project/hook/build/next --suite ../events/suite.json --out ../replay
+</code></pre>
+<p>Without routing, generation assumes all modules share namespace 71 repeated 32 times and respond to Invoke and Payment. Confirm these assumptions. Generation stops if the requested child never appears. For multiple emitters or custom child fields use the timeline format below.</p>
+<h2 id="record-an-explicit-timeline">Record an explicit timeline</h2>
+<p>Use --record FILE instead of --generate. A recipe contains version 1 and a scenarios array. Each scenario starts from its own optional account, peer and initialState in <a href="multi-hook-testing.html">chain format</a>. Include hooks for --build and omit hooks for --wasm. This single-module example assumes an Invoke that emits once.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;scenarios&quot;: [{
+    &quot;name&quot;: &quot;delayed confirmation&quot;,
+    &quot;events&quot;: [
+      {
+        &quot;kind&quot;: &quot;parent&quot;, &quot;ledger&quot;: 10,
+        &quot;id&quot;: &quot;1111111111111111111111111111111111111111111111111111111111111111&quot;,
+        &quot;transaction&quot;: {
+          &quot;name&quot;: &quot;start&quot;, &quot;type&quot;: &quot;Invoke&quot;, &quot;route&quot;: &quot;self&quot;, &quot;params&quot;: {&quot;action&quot;: &quot;01&quot;},
+          &quot;fixture&quot;: {&quot;preparedHex&quot;: &quot;120000&quot;, &quot;emittedId&quot;: &quot;2222222222222222222222222222222222222222222222222222222222222222&quot;}
+        }
+      },
+      {
+        &quot;kind&quot;: &quot;settle&quot;, &quot;ledger&quot;: 13, &quot;type&quot;: 0, &quot;result&quot;: &quot;00&quot;,
+        &quot;id&quot;: &quot;2222222222222222222222222222222222222222222222222222222222222222&quot;
+      }
+    ]
+  }]
+}
+</code></pre>
+<ul>
+<li>Parent transactions use chain inputs without expect. For separate emitters set parent.fixtures keyed by handler name. Each entry accepts hookParameters, preparedHex, emittedId, faults and children. For multiple calls to emit use ordered children with unique id values and optional expectedHex, detailsHex and feeDrops. IDs come from fixtures. Ledger order must be nondecreasing.</li>
+<li>Settlement identifies a committed child by ID. It must occur after its parent. Multiple children may finish out of order. Supply a transaction result byte as two hex digits or expired. Normal delivery calls cbak with argument 0 and metadata field 1048579. Expiry uses argument 1. Child type defaults to Payment (0). Supply numeric type and fields explicitly for other callbacks. The mock does not decode emitted blobs.</li>
+<li>Use repeat with the same id at or after settlement to simulate duplicate callback delivery. It reuses the recorded outcome. This synthetic event never settles the transaction a second time. Use faults on settle or repeat for callback API faults.</li>
+<li>A parent rollback discards all pending writes and emissions from the chain. Each callback runs against the latest committed namespace. A rejected callback discards its own writes and leaves the supplied child result intact. Missing cbak is recorded as ABSENT. Callback emissions, weak consensus rules and native fee calculation are outside this runner.</li>
+<li>A recipe can have 1–64 scenarios and 1–128 events each. Unsettled children, duplicate IDs, callbacks before settlement or traps block a successful baseline. Read report.json and trace-N.json. Check unexercisedCallbackFaults before claiming fault coverage.</li>
+</ul>
+<h2 id="review-and-freeze">Review and freeze</h2>
+<p>Inspect ordered outcomes, partial bytes, emitted blob digests, parent links, ledger numbers, state deltas and final state. Check the business invariants independently. Recording repeats each scenario before writing suite.json. Keep the reviewed suite fixed for later --suite runs. PASS means the expected behavior reproduced. It says nothing about native settlement.</p>
+<h2 id="compare-saved-receipts">Compare saved receipts</h2>
+<p>Use --receipts FILE for one scenario with the same transaction IDs, account identities and ledger numbers. The normalized format uses parents and children arrays as in the <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/auto-forward-evidence.json">saved example</a>. Each referenced row must be unique and validated. The checker matches parent routes, execution order, Hook hashes, return codes, emission counts, child linkage, generation, supplied payment fields and callback executions. It supports accepted Hook executions and maps tesSUCCESS and tecDST_TAG_NEEDED. Supply a verified resultByte for other non-success results. Expiry and synthetic repeats require separate evidence. This comparison does not authenticate signatures or compare arbitrary ledger state.</p>
+<pre><code class="language-sh">node assets/examples/deploy/forward-timeline.mjs --evidence assets/auto-forward-evidence.json --out build/recorded-events.json
+node scripts/test-async.mjs --wasm build/forward/hook.cleaned.wasm --record build/recorded-events.json --receipts assets/auto-forward-evidence.json --out build/receipt-check
+</code></pre>
+<p>The example adapter translates only the bundled evidence format and operation. Keep project-specific fields and recovery logic in its own adapter. Use the separate <a href="auto-forward.html">standalone procedure</a> only for an authorized local rehearsal.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

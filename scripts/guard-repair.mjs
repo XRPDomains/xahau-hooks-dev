@@ -39,7 +39,7 @@ export function guardProposal(text,diagnostics){
         replace(i,['{']);
         replace(i+1,Array.from({length:count},(_,j)=>
           '((volatile uint8_t *)'+to+')['+j+'] = '+from+'['+j+'];'));
-        return {text:lines.join('\n'),legacy:false,edits,guardRepair:{
+        return {text:lines.join('\n'),legacy:false,edits:edits.map(e=>({...e,rule:'fixed-byte-copy'})),guardRepair:{
           trigger:d.code,rule:'fixed-byte-copy',bytes:count,
           review:'Compare the destination bytes and state writes before adopting this unrolled copy.'}};
       }

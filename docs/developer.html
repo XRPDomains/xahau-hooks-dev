@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write your own Hook · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a aria-current="page" href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Get started</div><details class="toc"><summary>On this page</summary><a href="#prepare-your-machine">Prepare your machine</a><a href="#start-with-a-real-c-project">Start with a real C project</a><a href="#make-a-change-and-test-it">Make a change and test it</a><a href="#bring-your-own-project">Bring your own project</a><a href="#diagnose-failures">Diagnose failures</a><a href="#beyond-local-testing">Beyond local testing</a></details><article><h1 id="write-your-own-hook">Write your own Hook</h1>
+<p>Use the toolkit directly from a terminal. No AI account or agent is required. Start with a tested example, keep the expected behavior in your project and rerun the same checks after each edit.</p>
+<h2 id="prepare-your-machine">Prepare your machine</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Requirements</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux x86_64</td>
+<td>Node.js 20.12+, npm, Python 3 and g++ with C++17 support</td>
+</tr>
+<tr>
+<td>Windows x86_64</td>
+<td>Node.js 20.12+ and npm on Windows. Install Ubuntu under WSL with Python 3 and g++</td>
+</tr>
+<tr>
+<td>Restricted workspace</td>
+<td>Use source review and prebuilt examples until the full toolchain is available</td>
+</tr>
+</tbody></table></div>
+<p>Follow the <a href="https://github.com/XRPDomains/xahau-hooks-dev">repository README</a> to choose a stable release or a development checkout. Run these commands from the directory containing SKILL.md. Check <a href="environment-setup.html">environment setup</a> for installation steps.</p>
+<pre><code class="language-sh">node scripts/doctor.mjs --source-only
+</code></pre>
+<p>This lightweight check does not exercise the compiler or ledger. For a full preview run the <a href="first-test.html">first local test</a>.</p>
+<h2 id="start-with-a-real-c-project">Start with a real C project</h2>
+<p>Choose a destination that does not exist. Create the example once, then run its checks.</p>
+<pre><code class="language-sh">node scripts/init-project.mjs --template owner-setting --name my-hook --out ../my-hook
+node scripts/test-project.mjs --project ../my-hook --ledger --summary
+</code></pre>
+<p>Open <code>../my-hook/hook/src/hook.c</code>. Find the account comparison below in the <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/owner-setting.c">owner-setting example</a>.</p>
+<pre><code class="language-c">for (uint32_t i = 0; _g(2, 21), i &lt; 20; ++i)
+    if (sender[i] != account[i])
+        return rollback((uint32_t)&quot;owner only&quot;, 10, 1002);
+</code></pre>
+<p>The loop compares 20 account bytes. Its condition also runs on the final check, hence 21 visits. This check applies to the setting operation. Other transaction types and directed Invokes take earlier paths. Read the <a href="build-contracts.html">full contract</a> before changing those paths.</p>
+<h2 id="make-a-change-and-test-it">Make a change and test it</h2>
+<ol>
+<li>Inspect <code>tests/owner.json</code> and <code>protocol/policy.json</code> in your new project. Record the expected results before editing.</li>
+<li>Change the rejected update message to another ten-byte string, for example <code>owner reqd</code>. Keep the return code and permissions unchanged. Run the project command again.</li>
+<li>Check the new build hash and the non-owner case. If an assertion checks the old message, confirm the intended change before adjusting it. Verify the stored setting still survives a rejection.</li>
+</ol>
+<h2 id="bring-your-own-project">Bring your own project</h2>
+<p>Use a directory containing <code>hook/src/hook.c</code>, <code>src/hook.c</code> or <code>hook.c</code>. For multiple handlers, supply an <a href="multi-handler.html">ordered manifest and policies</a>. Review custom includes and compiler options before replacing an existing build.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --summary
+node scripts/test-project.mjs --project ../my-project --ledger --agent-report
+</code></pre>
+<p>The first command runs build and mock checks. The second adds deployment on a disposable local ledger for supported projects. Check the exit code, Guard result, project cases, ledger outcomes and final state. Keep the evidence directory for each run.</p>
+<h2 id="diagnose-failures">Diagnose failures</h2>
+<p>For supported compiler or Guard failures, try a single candidate on a copy.</p>
+<pre><code class="language-sh">node scripts/test-project.mjs --project ../my-project --repair --ledger --agent-report
+</code></pre>
+<p>Inspect <code>repair.json</code> for the original diagnostics, edits and candidate status. A verified copy still needs review. Adopt changes intentionally and repeat the command without <code>--repair</code>. See <a href="build-diagnostics.html">repair patterns</a> and <a href="test-project.html">all pipeline options</a>.</p>
+<h2 id="beyond-local-testing">Beyond local testing</h2>
+<p>Review <a href="deployment.html">deployment and upgrade procedures</a> separately. Confirm the target network, installed Hooks, state migration and recovery plan before any public transaction. The local commands above use disposable accounts.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

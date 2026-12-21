@@ -3,6 +3,7 @@ import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {args,required,jsonFile,hex,print} from './lib.mjs';
+import {requireReviewedBuild} from './repair-review.mjs';
 import {firstInstall,checkInstallation} from './sethook-lib.mjs';
 import {maskFor,typeIds} from './hookon-lib.mjs';
 import {snapshot} from './rpc.mjs';
@@ -42,6 +43,7 @@ try{
       for(const dir of ['assets/toolchain',...(a['--submit']?['assets/examples/deploy']:[])])run('setup-'+path.basename(dir),npm.command,[...npm.argv.slice(0,-1),'ci','--ignore-scripts','--no-audit','--no-fund','--prefix',path.join(root,dir)]);
       if(!fs.existsSync(guard))cli('setup-guard','scripts/setup-guard.mjs',['--out',path.dirname(guard),...(a['--wsl']?['--wsl',a['--wsl']]:[])]);
     }
+    if(a['--submit'])requireReviewedBuild(null,source);
     cli('lint','scripts/lint-source.mjs',['--source',source,'--out',path.join(work,'lint.json')]);
     if(a['--run-tests'])run('tests',process.execPath,['--test',path.resolve(a['--tests-file'])]);
     const buildDir=path.join(work,'build');

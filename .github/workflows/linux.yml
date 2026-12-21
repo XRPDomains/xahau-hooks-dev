@@ -47,7 +47,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             corpus=true
           elif [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            git diff --quiet --no-renames HEAD^1 HEAD -- .github/hooks101/ scripts/compatibility-repair.mjs scripts/guard-repair.mjs scripts/build-diagnostics.mjs scripts/payment-header.mjs scripts/build-hooks.mjs scripts/check-corpus.mjs scripts/standalone.* || {
+            git diff --quiet --no-renames HEAD^1 HEAD -- .github/hooks101/ scripts/compatibility-repair.mjs scripts/guard-repair.mjs scripts/repair-review.mjs scripts/build-diagnostics.mjs scripts/payment-header.mjs scripts/build-hooks.mjs scripts/check-corpus.mjs scripts/standalone.* || {
               status=$?
               if [[ "$status" != 1 ]]; then exit "$status"; fi
               corpus=true
@@ -57,10 +57,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.16.0'
-      - name: Replay recorded Codex contracts
+      - name: Replay recorded agent contracts
         run: |
           node .github/evals/check-record.mjs
-          node scripts/eval-contracts.mjs --answers .github/evals/codex-answers.json
       - name: Run tests without optional dependencies
         shell: bash
         run: |

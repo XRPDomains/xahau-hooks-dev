@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issuer examples: URITokens and issued currency · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#build-and-run-offline-first">Build and run offline first</a><a href="#uritoken-issuer">URIToken issuer</a><a href="#issued-currency-issuer">Issued-currency issuer</a><a href="#read-and-verify-saved-evidence">Read and verify saved evidence</a><a href="#verification-boundary">Verification boundary</a></details><article><h1 id="issuer-examples-uritokens-and-issued-currency">Issuer examples: URITokens and issued currency</h1>
+<p>These two small examples exercise <strong>issuer-originating strong execution</strong>. They are not a complete asset platform, an SDK or an emitted-transaction implementation. Transaction planning is offline; ledger operations require a separately reviewed project signing workflow. Neither existing reference signer accepts these asset transactions.</p>
+<h2 id="build-and-run-offline-first">Build and run offline first</h2>
+<p>Install only the tool dependencies needed by <a href="environment-setup.html">environment setup</a>. Commands below are from the skill root, using Linux/WSL; on native Windows append <code>--wsl DISTRO</code> to checker commands.</p>
+<pre><code class="language-sh">node assets/toolchain/compile.mjs --source assets/examples/uritoken-issuer.c --out build/uritoken-issuer
+node scripts/inspect-artifact.mjs --wasm build/uritoken-issuer/hook.cleaned.wasm --policy assets/uritoken-issuer-artifact-policy.json --guard build/guard/guard_checker
+node assets/toolchain/compile.mjs --source assets/examples/issued-token-issuer.c --out build/issued-token-issuer
+node scripts/inspect-artifact.mjs --wasm build/issued-token-issuer/hook.cleaned.wasm --policy assets/issued-token-issuer-artifact-policy.json --guard build/guard/guard_checker
+</code></pre>
+<p>Use fresh output directories on subsequent builds. The tests distinguish real compilation/guard validation from mocked host behavior. Do not deploy a WASM variant exported for test memory inspection.</p>
+<p>For first installation on a fresh issuer account, use the <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/scripts/prepare-sethook.mjs">unsigned SetHook preparer</a> with that artifact&#39;s own policy evidence, a project namespace and <code>--types URITokenMint</code> or <code>--types Payment</code>, respectively. Use the calculator, not guessed masks. With the selected node supporting directional masks, configure issuer outgoing routing appropriately. Verify actual HookHash/account execution in a controlled authorized testnet install; fixture tests do not prove stakeholder routing.</p>
+<h2 id="uritoken-issuer">URIToken issuer</h2>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/uritoken-issuer.c">uritoken-issuer.c</a> checks only mints originating from the Hook account: the URI payload must be 8..200 bytes starting with <code>ipfs://</code> after decoding the serialized VL prefix (one byte through 192, two bytes for 193..200), and no transaction-specific mint flags are permitted. The common canonical signature flag is accepted. The initial example therefore does not opt into issuer burn authority. Other transaction types/minters pass; later sale/burn policy is not implemented by this Hook.</p>
+<p>The sample URI is illustrative. The prefix check neither validates an IPFS CID nor fetches/verifies content availability.</p>
+<p>Xahau uses <a href="https://xahau.org/docs/what-is-different/">URITokens</a>, not the XRPL XLS-20 mint/offer workflow. Under <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/uritokenmint/">URITokenMint&#39;s flag rules</a>, owner burn and issuer burn authority are different rights. Disabling issuer burn authority at mint does not prevent the owner from burning. Do not promise an application owner check can override ledger authority.</p>
+<p>Set public environment variables <code>ISSUER</code> and <code>HOLDER</code> to <strong>distinct, funded disposable testnet addresses</strong>. Then create an offline plan:</p>
+<pre><code class="language-sh">node assets/examples/deploy/prepare-issuer.mjs --kind uritoken --issuer &quot;$ISSUER&quot; --holder &quot;$HOLDER&quot; --uri ipfs://example-teaching-asset --out build/nft-plan.json
+</code></pre>
+<p>The plan derives the expected ID with the locked Xahau codec and contains unsigned transactions; it makes no connection. Execute one reviewed step at a time, validating and reading back before the next:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Transaction actor</th>
+<th>Required postcondition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>mint</td>
+<td>Issuer, <code>URITokenMint</code></td>
+<td>Ledger object has expected ID, Issuer, URI and issuer Owner; no offer</td>
+</tr>
+<tr>
+<td>offer</td>
+<td>Current owner, <code>URITokenCreateSellOffer</code></td>
+<td>Owner stays issuer, Amount is 1000000 drops, Destination is holder</td>
+</tr>
+<tr>
+<td>buy</td>
+<td>Holder, <code>URITokenBuy</code></td>
+<td>Owner becomes holder; offer fields are removed</td>
+</tr>
+<tr>
+<td>owner-burn</td>
+<td>Holder, <code>URITokenBurn</code></td>
+<td>Exact ID is absent at a pinned validated ledger</td>
+</tr>
+<tr>
+<td>cancel-instead-of-buy</td>
+<td>Issuer, <code>URITokenCancelSellOffer</code>, alternate branch after offer</td>
+<td>Issuer remains owner, offer is removed; buying the canceled offer must fail</td>
+</tr>
+</tbody></table></div>
+<p>Offer creation is not ownership transfer. The cancel branch is an alternative to buy, not another step to submit after the full happy path. After cancellation, recreate an authorized offer if you want to continue buying. ID derivation is a prediction; reconcile it with mint metadata and the actual ledger object.</p>
+<p>Negative cases: wrong URI prefix, oversized URI, burnable mint flag, duplicate mint, wrong buyer for a destination-restricted offer, insufficient buy amount, canceled offer and former owner&#39;s burn after a sale. The first three are Hook policy checks; the others depend on the ledger and account state. Test their actual engine results on the selected node instead of hardcoding one universal error code.</p>
+<p>For pending/recovery, retain the mint hash before submit. After a timeout, query that hash and the predicted ID before considering another mint. If an application later emits mint/sale transactions, persist correlation/pending state and reconcile child results/ownership; these direct-transaction examples do not implement a callback or refund. See <a href="emit.html">emit recovery</a>.</p>
+<h2 id="issued-currency-issuer">Issued-currency issuer</h2>
+<p><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/issued-token-issuer.c">issued-token-issuer.c</a> checks issuer-originating <code>Payment</code>: native XAH expenses pass; issued amounts must be <strong>TST from this issuer</strong>, positive and &lt;=100 per transaction. It checks the 48-byte issued-amount layout, exact 20-byte currency/issuer and XFL API results, and rejects transaction-specific flags including partial payment. Incoming payments pass, permitting redemption. This is a per-Payment teaching limit, not an outstanding-supply cap: repeated payments, DEX/Remit or another issuance path are outside the example.</p>
+<p>Use three distinct funded accounts and fresh TST trust lines. Issuer account configuration is an explicit project decision: this simple case assumes no authorization/freeze/clawback/transfer-fee policy and a suitable rippling configuration for holder-to-holder transfers. Review and set the needed AccountSet options before issuing; do not reset an existing issuer. The planner does not change account settings.</p>
+<p>For this fresh-account teaching route, explicitly enable the issuer&#39;s <code>asfDefaultRipple</code> before holders create their lines: the unsigned operation is <code>{&quot;TransactionType&quot;:&quot;AccountSet&quot;,&quot;Account&quot;:&quot;YOUR_ISSUER&quot;,&quot;NetworkID&quot;:21338,&quot;SetFlag&quot;:8}</code>. Validate it against the selected library/node, use the project signer only when authorized, and read <code>account_info.account_data.Flags</code> at a validated ledger to confirm <code>lsfDefaultRipple</code> (<code>0x00800000</code>). Do not set RequireAuth for this simplified route; it needs a separate authorization sequence. These are <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/accountset/">account configuration choices</a>, not fields to append to the issuance Payment.</p>
+<pre><code class="language-sh">node assets/examples/deploy/prepare-issuer.mjs --kind token --issuer &quot;$ISSUER&quot; --holder &quot;$HOLDER&quot; --recipient &quot;$RECIPIENT&quot; --out build/token-plan.json
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Actor / input</th>
+<th>Required postcondition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>holder-trust / recipient-trust</td>
+<td>Each holder sends TrustSet for TST/issuer, limit 1000</td>
+<td>Matching line exists with zero initial balance</td>
+</tr>
+<tr>
+<td>issue</td>
+<td>Issuer pays holder 10 TST</td>
+<td>Holder-perspective balance is 10</td>
+</tr>
+<tr>
+<td>transfer</td>
+<td>Holder pays recipient 2 TST</td>
+<td>Recipient balance is 2; separately verify holder balance is 8</td>
+</tr>
+<tr>
+<td>redeem</td>
+<td>Recipient returns 2 TST to issuer</td>
+<td>Recipient balance is zero; holder remains 8</td>
+</tr>
+</tbody></table></div>
+<p>Amounts are decimal <strong>strings</strong> with <code>(currency, issuer)</code> identity. They are not native drops and must not pass through JavaScript Number or integer-drop arithmetic. <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/payment/">Payment</a> and <a href="https://xahau.network/docs/protocol-reference/transactions/transaction-types/trustset/">TrustSet</a> define the ledger operations; missing trust lines or incorrect account settings can reject a valid-looking plan. A zero-balance trust line need not disappear.</p>
+<p>Negative cases: issue &gt;100, zero/negative amount, wrong currency/issuer, native XAH versus issued asset confusion, partial-payment flag, missing trust line and transfer without sufficient balance. Mocked WASM tests cover the Hook branches. Trust-line/rippling/reserve behavior, delivered amount and transfer/redemption require node/live tests. For holder-to-holder transfers, do not assume the issuer is a strong stakeholder or can universally veto; inspect target amendments and actual traces. <a href="https://xahau.network/docs/hooks/concepts/weak-and-strong/">Weak/strong documentation</a> can lag amendments, so pin the node behavior for URIToken owner/issuer operations too.</p>
+<h2 id="read-and-verify-saved-evidence">Read and verify saved evidence</h2>
+<p><code>build/network.json</code> must explicitly contain <code>{&quot;networkId&quot;:21338,&quot;websocket&quot;:&quot;wss://YOUR_TESTNET_PROVIDER&quot;}</code>. These read-only commands verify server NetworkID, obtain a validated ledger hash and pin every object/line page to it:</p>
+<pre><code class="language-sh">node assets/examples/deploy/read-issuer-state.mjs --config build/network.json --kind uritoken --token-id HEX64 --out build/nft-readback.json
+node assets/examples/deploy/read-issuer-state.mjs --config build/network.json --kind token --account &quot;$HOLDER&quot; --issuer &quot;$ISSUER&quot; --out build/token-readback.json
+node assets/examples/deploy/verify-issuer.mjs --plan build/nft-plan.json --step mint --snapshot build/nft-readback.json --receipt build/mint-tx-result.json
+node assets/examples/deploy/verify-issuer.mjs --plan build/token-plan.json --step issue --snapshot build/token-readback.json --receipt build/issue-tx-result.json
+</code></pre>
+<p>Replace HEX64 with <code>identity.tokenId</code> from the plan. Save the raw <code>tx</code> <strong>result object</strong> with <code>validated</code>, <code>ledger_index</code>, transaction fields/<code>tx_json</code> and <code>meta</code>; unwrap <code>result</code> first if needed. Verification rebuilds expectations from the fixed example contract, checks receipt transaction identity, then readback at or after its ledger. It does not authenticate user-edited JSON; retain trusted RPC provenance. Do not use a snapshot taken before the transaction, a different issuer/currency, or an issuer-perspective balance to claim a holder balance.</p>
+<p>For each applicable issuer-originating mint/issue, also assert expected HookAccount/HookHash and return code using the project&#39;s installed identity. These examples do not require a HookExecution for buyer/trust-line operations where the selected configuration does not run the issuer Hook. Neither <code>tesSUCCESS</code> nor a matching saved fixture proves all subsequent operations work.</p>
+<h2 id="verification-boundary">Verification boundary</h2>
+<p>No signing or live ledger mutation is performed by these tools. Real npm build and pinned production guard-check are separate from mocked WASM probes and offline Xahau codec fixtures. Live installation, actual trust-line changes, owner transfer/burn and failure recovery remain NOT_RUN until executed with explicit testnet authorization in a project.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

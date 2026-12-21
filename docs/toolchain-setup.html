@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolchain setup · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#what-each-component-does">What each component does</a><a href="#prerequisites">Prerequisites</a><a href="#optional-docker-route">Optional Docker route</a></details><article><h1 id="toolchain-setup">Toolchain setup</h1>
+<p>If installation fails or is too slow in a sandbox, use <a href="environment-setup.html#source-only-mode-no-compiler-required">source-only mode</a> rather than blocking all useful work. The <a href="assets-examples-prebuilt-readme.html">prebuilt minimal sample</a> supports compiler-free inspection/unsigned preparation, with producer guard evidence and exact provenance. It does not validate a changed project source or eliminate the need to compare checker/node compatibility before deployment.</p>
+<p>Use this when a project has C source but no working build. The optional reference path below is now included; no global compiler installation is required for its npm build. It does not replace the target network validator.</p>
+<p>For a machine without Node/npm, missing packages, blocked downloads or insufficient system privileges, first follow <a href="environment-setup.html">environment setup</a>. It maps each missing capability to a local route, an install/check command and useful work that can continue. Do not install every native tool reported absent by doctor.</p>
+<h2 id="what-each-component-does">What each component does</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Role</th>
+<th>Included reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Headers</td>
+<td>Exact API signatures, field/type/error constants</td>
+<td><code>@xahau/hooks-cli@3.0.0</code> C headers</td>
+</tr>
+<tr>
+<td>C compiler/linker</td>
+<td>Compile freestanding C and link WASM</td>
+<td><code>hooks-compiler@0.2.0</code> using its locked WASM compiler dependencies</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>Reduce size and simplify code</td>
+<td>Locked compiler dependency</td>
+</tr>
+<tr>
+<td>Cleaner</td>
+<td>Produce the Hook-shaped module</td>
+<td>Locked compiler dependency</td>
+</tr>
+<tr>
+<td>Guard checker</td>
+<td>Validate production structure, guards and worst-case paths</td>
+<td>Pinned <code>Xahau/xahaud</code> source, checksum verified by <code>setup-guard.mjs</code></td>
+</tr>
+<tr>
+<td>Node validation</td>
+<td>Apply rules supported by a particular network</td>
+<td>Project&#39;s node/API; separate step</td>
+</tr>
+</tbody></table></div>
+<p><code>wasmcc</code> is one compiler front-end, not a required executable name. Native <code>clang --target=wasm32</code>/<code>wasm-ld</code>, <code>wasm-opt</code>, and a compatible cleaner are another route. Do not require “clang 18” for every toolchain: the selected headers, output and validator must agree. Community alternatives include <a href="https://hooks-toolkit.com/">Hooks Toolkit</a> and <a href="https://builder.xahau.network/">Hooks Builder</a>; they are not the tested path bundled here.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>Node.js 20+ and npm for the compiler; Linux/WSL with <code>g++</code> for the checker. On Ubuntu, install the system C++ build tools through your normal package manager, e.g. <code>sudo apt-get install build-essential</code>. This skill does not execute package-manager elevation automatically.</p>
+<p>Run from the skill root. Outputs below are disposable and ignored by Git:</p>
+<pre><code class="language-sh">npm ci --ignore-scripts --no-audit --no-fund --prefix assets/toolchain
+node scripts/doctor.mjs
+mkdir -p build
+node assets/toolchain/compile.mjs --source assets/examples/minimal.c --out build/minimal
+node scripts/setup-guard.mjs --out build/guard
+node scripts/inspect-artifact.mjs --wasm build/minimal/hook.cleaned.wasm --policy assets/minimal-artifact-policy.json --guard build/guard/guard_checker
+</code></pre>
+<p><code>compile.mjs</code> refuses an existing output directory; choose another directory for a new build. It reads adjacent <code>.h</code> files, records source/header and lock hashes, and emits cleaned WASM, hex, metadata and logs. It does <strong>not</strong> patch the compiler to force arbitrary helpers inline. Production restrictions still apply; review a complex project&#39;s inlining/dispatch design instead of borrowing a hidden workaround.</p>
+<p>Checker provenance is pinned in <code>assets/toolchain/guard-sources.json</code>. The setup tool downloads only the listed files at that revision, verifies their hashes, compiles them and keeps the upstream license. Its build success is not guard validation of any particular hook. If the target node is newer or uses different rules, select and review a compatible checker revision; the included pin is a reproducible baseline, not an automatic assertion of current network equivalence.</p>
+<h3 id="windows">Windows</h3>
+<p>The npm compiler can run on Windows. The checker built here is a Linux executable. With an installed Ubuntu WSL distribution and <code>g++</code>:</p>
+<pre><code class="language-powershell">node scripts/setup-guard.mjs --out build/guard --wsl Ubuntu
+node scripts/inspect-artifact.mjs --wasm build/minimal/hook.cleaned.wasm --policy assets/minimal-artifact-policy.json --guard build/guard/guard_checker --wsl Ubuntu
+</code></pre>
+<p>The adapter uses executable argument arrays, not a shell command. It accepts local drive paths; UNC/network paths are not supported. Alternatively run the entire workflow inside WSL with Linux Node/npm. Do not mix a Linux <code>node_modules</code> tree with a native Windows installation when a dependency has platform-specific binaries.</p>
+<h2 id="optional-docker-route">Optional Docker route</h2>
+<p>Docker Desktop must have a Linux daemon running. From the skill root:</p>
+<pre><code class="language-sh">docker build -f assets/toolchain/Dockerfile -t xahau-hooks-dev-toolchain:1.1 .
+node scripts/doctor.mjs --docker --image xahau-hooks-dev-toolchain:1.1
+mkdir -p build
+docker run --rm --network none --mount &quot;type=bind,source=$PWD/assets/examples,target=/src,readonly&quot; --mount &quot;type=bind,source=$PWD/build,target=/out&quot; xahau-hooks-dev-toolchain:1.1 --source /src/minimal.c --out /out/minimal-docker
+</code></pre>
+<p>These mount commands are POSIX-shell examples. In PowerShell use absolute paths or <code>${PWD}</code>-appropriate expansion; all source mounts should remain read-only. The Dockerfile pins its base digest and npm lock. Record the resulting image ID/digest in the project; a local tag alone is mutable.</p>
+<p><code>doctor --docker</code> checks the daemon only. <code>--image NAME</code> additionally inspects that explicit existing local image. Neither option pulls an image or proves it can compile a hook. Docker compilation still requires separate artifact/guard/node validation. The Docker branch was not executed during this release because its daemon was unavailable; the npm branch was executed.</p>
+<p>See <a href="build.html">build/resource guidance</a> and <a href="verification.html">verification evidence</a>.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

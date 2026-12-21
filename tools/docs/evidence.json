@@ -1,0 +1,175 @@
+{
+  "version": "1.7.5",
+  "commit": "6f9a12eba7cf4e67cddc7ef036651d9c000e3828",
+  "host": "Ubuntu x86_64 under WSL, Node 22.16.0",
+  "trials": [
+    {
+      "name": "cold",
+      "seconds": 70.218,
+      "cacheHits": 0,
+      "ledger": {
+        "cases": 27,
+        "rollbacks": 7,
+        "node": "STOPPED",
+        "version": "2026.12.7-release+4453",
+        "finalStateMatches": true,
+        "emissions": null,
+        "callbacks": null,
+        "installations": null
+      },
+      "quality": "MEASURED"
+    },
+    {
+      "name": "offline",
+      "seconds": 24.016,
+      "cacheHits": 2,
+      "ledger": {
+        "cases": 27,
+        "rollbacks": 7,
+        "node": "STOPPED",
+        "version": "2026.12.7-release+4453",
+        "finalStateMatches": true,
+        "emissions": null,
+        "callbacks": null,
+        "installations": null
+      },
+      "quality": "MEASURED"
+    },
+    {
+      "name": "discovery",
+      "seconds": 16.113,
+      "cacheHits": 0,
+      "ledger": {
+        "cases": 4,
+        "rollbacks": null,
+        "node": "STOPPED",
+        "version": "2026.12.7-release+4453",
+        "finalStateMatches": true,
+        "emissions": 3,
+        "callbacks": 3,
+        "installations": 2
+      },
+      "quality": "REVIEW"
+    }
+  ],
+  "githubActions": {
+    "url": "https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50741898684",
+    "source": {
+      "tests": 188,
+      "pass": 128,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 60,
+      "todo": 0
+    },
+    "installed": {
+      "tests": 202,
+      "pass": 202,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "skippedInstalled": [],
+    "sharedState": {
+      "version": "2026.12.7-release+4453",
+      "sha256": "7a595793b3db47ca2406f69192085f7dd663e03f2781d5b9e3950c93432f3f1c",
+      "cases": 27,
+      "rollbacks": 7,
+      "transactions": 30,
+      "node": "STOPPED",
+      "finalStateMatches": true
+    },
+    "invariants": 61,
+    "handlerCount": 2,
+    "quality": "MEASURED",
+    "coveredDirections": 32,
+    "totalDirections": 32,
+    "pinStatus": "current",
+    "coverageScope": "Measured mock WASM branch directions. Extended coverage includes synthetic probes.",
+    "starters": [
+      {
+        "starter": "shared-state",
+        "baseline": 21,
+        "extended": 32,
+        "total": 32
+      },
+      {
+        "starter": "owner-setting",
+        "baseline": 14,
+        "extended": 18,
+        "total": 18
+      },
+      {
+        "starter": "relay",
+        "baseline": 20,
+        "extended": 34,
+        "total": 34
+      }
+    ],
+    "corpusScope": "Automatic combines passing originals and rebuilt candidates. Two Guard candidates ran separately on ledger. The full ledger baseline uses reviewed patches.",
+    "corpus": {
+      "automatic": {
+        "unchanged": 90,
+        "repaired": 20,
+        "guarded": 110,
+        "guardProjects": [
+          {
+            "trigger": "unsupported-import",
+            "rule": "bounded-vl-output",
+            "suffixBytes": 11,
+            "maxPrefixBytes": 245,
+            "review": "Check prefix limits, VL boundaries, per-emission payloads and state transitions.",
+            "verifiedCounts": [
+              23887
+            ],
+            "wasmSha256": "3bfbb529bf61646e24dbbebd384f3c0e48effc2bf980fd2748548d4d881dee64"
+          },
+          {
+            "trigger": "instruction-budget",
+            "rule": "bounded-vl-output",
+            "suffixBytes": 11,
+            "maxPrefixBytes": 245,
+            "review": "Check prefix limits, VL boundaries, per-emission payloads and state transitions.",
+            "verifiedCounts": [
+              16474
+            ],
+            "wasmSha256": "600abef6717c6a1be31bc959d8860707d6ef858cbf62ed2b5ff43e10581bd42f"
+          }
+        ],
+        "guardCases": 8,
+        "guardLedger": 2,
+        "settledMints": 6
+      },
+      "revision": "6a5b9b688630796c53d327bba47d304ae5ac713e",
+      "node": "2026.12.7-release+4453",
+      "extraFeatures": [
+        "Remit"
+      ],
+      "checker": "72eebc8207b4903290ed5a8fdf84b95e26c354bbffe0cc924d9bad923657e358",
+      "original": [
+        110,
+        92,
+        90
+      ],
+      "legacyPayment": [
+        110,
+        105,
+        103
+      ],
+      "adapted": [
+        110,
+        110,
+        110
+      ],
+      "patched": 7,
+      "mockLoaded": 110,
+      "targetedMockChecks": 31,
+      "verifiedExecutions": 110,
+      "accepted": 47,
+      "rollbacks": 63,
+      "settledChildren": 13,
+      "lintReview": 105
+    }
+  }
+}

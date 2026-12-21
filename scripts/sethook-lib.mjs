@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {hex,integer} from './lib.mjs';
+import {requireReviewedBuild} from './repair-review.mjs';
 import {validateActivation} from './hookon-lib.mjs';
 export function checkInstallation(hooks, wasm) {
   const expected=crypto.createHash('sha512').update(wasm).digest('hex').slice(0,64).toUpperCase();
@@ -8,6 +9,7 @@ export function checkInstallation(hooks, wasm) {
   return expected;
 }
 export function firstInstall({wasm,evidence,account,namespace,hookOn,networkId}) {
+  requireReviewedBuild(evidence);
   if(!Buffer.isBuffer(wasm) || !WebAssembly.validate(wasm))throw new Error('Invalid WASM');
   const digest=crypto.createHash('sha256').update(wasm).digest('hex');
   if(evidence?.structure!=='PASS' || evidence.guard?.result!=='PASS' || evidence.sha256!==digest || evidence.bytes!==wasm.length)

@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {firstInstall} from '../scripts/sethook-lib.mjs';
+import {reviewDiff} from '../scripts/repair-review.mjs';
 import {propose} from '../scripts/compatibility-repair.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -60,6 +62,8 @@ test('a non-emitting project preserves its account bytes after Guard repair',{sk
   assert.equal(r.status,0,r.stderr);
   const report=JSON.parse(r.stdout);
   assert.equal(report.repair.status,'VERIFIED_CANDIDATE');
+  assert.equal(report.repair.label,'generated repair — review the diff');
+  assert.match(fs.readFileSync(report.repair.diff,'utf8'),/fixed-byte-copy[\s\S]*\+.*volatile/);
   const [entry]=JSON.parse(fs.readFileSync(path.join(report.evidence,'repair.json'))).entries;
   assert.equal(entry.guardRepair.rule,'fixed-byte-copy');
   assert.ok(entry.originalCounts[0]>65535&&entry.guardRepair.verifiedCounts[0]<65535);
@@ -84,6 +88,26 @@ function setup(t){
     '--project',project,'--offline','--repair','--agent-report',...args],{cwd,encoding:'utf8',timeout:480000});
   return {project,cwd,run};
 }
+test('a candidate cannot become an unsigned install by re-inspection',t=>{
+  const {cwd}=setup(t);
+  const dir=path.join(cwd,'repair','build','artifact');
+  fs.mkdirSync(dir,{recursive:true});
+  const diff=path.join(cwd,'repair','review.diff');
+  const text=reviewDiff({entries:[],legacyHandlers:['main'],paymentHeader:{url:'example',sha256:'abc'}});
+  assert.match(text,/dependency: macro.h[\s\S]*SHA-256 abc/);
+  fs.writeFileSync(diff,text);
+  const wasm=path.join(dir,'hook.cleaned.wasm');
+  fs.copyFileSync(path.join(root,'assets/examples/prebuilt/owner-setting.wasm'),wasm);
+  const cli=(script,...args)=>spawnSync(process.execPath,[path.join(root,'scripts',script),'--wasm',wasm,...args],{encoding:'utf8'});
+  const evidence=JSON.parse(cli('inspect-artifact.mjs').stdout);
+  assert.equal(evidence.repair.deployable,false);
+  assert.throws(()=>firstInstall({wasm:fs.readFileSync(wasm),evidence:{...evidence,structure:'PASS',guard:{result:'PASS'}}}),/generated repair — review the diff/);
+  const out=path.join(cwd,'unsigned.json');
+  const result=cli('prepare-sethook.mjs','--out',out);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/review the diff/);
+  assert.ok(!fs.existsSync(out));
+});
 test('repair preview is read-only and incompatible modes fail',t=>{
   const {project,cwd,run}=setup(t);
   fs.writeFileSync(path.join(project,'hook.c'),'_g(1,1)');
@@ -100,6 +124,8 @@ test('a second error fails the single candidate without touching the original',{
   assert.equal(r.status,1,r.stderr);
   const report=JSON.parse(r.stdout);
   assert.equal(report.repair.status,'FAILED_CANDIDATE',r.stderr);
+  assert.equal(report.repair.label,'generated repair — review the diff');
+  assert.ok(fs.existsSync(report.repair.diff));
   assert.equal(fs.readFileSync(file,'utf8'),text);
   assert.equal(fs.readFileSync(path.join(report.repair.candidate,'hook.c'),'utf8'),text.replace('1,1)','1,1);'));
 });
@@ -123,6 +149,15 @@ test('multi-handler repair reruns Guard and project assertions against a separat
   if(ledger)assert.ok(report.cases.ledger>0);
   assert.equal(report.repair.status,'VERIFIED_CANDIDATE');
   assert.equal(report.repair.appliedToProject,false);
+  assert.equal(report.repair.deployable,false);
+  const saved=JSON.parse(fs.readFileSync(path.join(report.evidence,'agent-summary.json')));
+  assert.deepEqual(saved.repair,report.repair);
+  assert.equal(saved.repair.label,'generated repair — review the diff');
+  assert.match(fs.readFileSync(saved.repair.diff,'utf8'),/-\s*_g\(1, 1\)\s*\n\+\s*_g\(1, 1\);/);
+  const full=JSON.parse(fs.readFileSync(path.join(report.evidence,'report.json')));
+  assert.ok(full.modules.every(m=>m.repair.diff===saved.repair.diff));
+  const inspection=JSON.parse(fs.readFileSync(path.join(report.evidence,'repair/build/writer/policy.json')));
+  assert.equal(inspection.repair.deployable,false);
   assert.equal(fs.readFileSync(file,'utf8'),broken);
   assert.equal(fs.readFileSync(path.join(report.repair.candidate,'handlers/writer.c'),'utf8'),original);
   const proof=JSON.parse(fs.readFileSync(path.join(report.evidence,'repair.json')));

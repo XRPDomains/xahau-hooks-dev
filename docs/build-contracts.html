@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example contracts · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a aria-current="page" href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Build & review</div><article><h1 id="choose-a-hook-contract-before-building">Choose a Hook contract before building</h1>
+<p>Identify the target node revision and enabled amendments. The native links below refer to xahaud b58cdc9 for comparison. The <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/toolchain/guard-sources.json">guard pin</a> identifies a separate checker. Inspect the project&#39;s headers and artifact/build.json for compiler inputs. Do not infer runtime amendments from a checker pass. For a different node follow each linked function in that revision and rerun the boundary case.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Native entry</th>
+<th>Decision in this project</th>
+<th>Failure or boundary to reproduce</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L1601">otxn_field</a></td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/owner-setting.c">Owner</a> requires Destination absent and 20 equal sender bytes. A directed Invoke passes through.</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/owner-setting.mock.json">Wrong signer and destination</a> must preserve the previous record.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L1682">otxn_param</a></td>
+<td>The owner contract selects exactly eight bytes. <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/uritoken-issuer.c">URI</a> instead consumes a serialized field with a length prefix.</td>
+<td>Reject 7 and 9 setting bytes. Verify <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issuer-examples.test.mjs">192 and 193 byte URI boundaries</a>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L1054">float_set</a> and <a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L1469">float_int</a></td>
+<td>Match the target exponent amendment. Keep XFL and integer units separate. Check errors before interpreting a value.</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issue-one.test.mjs">Truncation and overflow cases</a> exercise the mock against selected vectors.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L2465">slot_subfield</a></td>
+<td>Read AccountRoot flags as an integer in an explicit slot.</td>
+<td>Exercise both clear and high-bit flags in <a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/scripts/check-corpus.mjs">corpus probes</a>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L1001">etxn_reserve</a> and <a href="https://github.com/Xahau/xahaud/blob/b58cdc9d7a35f04f0a68e3b85ec7ddf90db6274b/src/xrpld/app/hook/detail/HookAPI.cpp#L538">emit</a></td>
+<td>Reserve once. Track each child separately. Emission success leaves settlement pending.</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issue-one.test.mjs">Repeated reserve and quota</a>, <a href="batch-build.html#worked-remit-example-and-recovery">partial Remit and recovery</a>.</td>
+</tr>
+</tbody></table></div>
+<h2 id="example-selection">Example selection</h2>
+<p>All six entries use the packaged headers and an individual policy selected by the exact example name. Run <code>node scripts/build-hook.mjs --example NAME --out build/NAME</code> with the <a href="agent-build.html">host setup</a>. See the <a href="verification.html">recorded runs</a> before claiming evidence. A fresh build alone verifies no transaction behavior.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Level and trigger</th>
+<th>Additional evidence and limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/minimal.c">minimal</a></td>
+<td>First build, accepts any routed transaction</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/prebuilt.test.mjs">Prebuilt identity</a> only covers the recorded artifact.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/owner-setting.c">owner-setting</a></td>
+<td>Beginner, self Invoke</td>
+<td>Add <code>--cases assets/owner-setting.mock.json</code> for a stateful sequence.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/contact-book.c">contact-book</a></td>
+<td>Intermediate, Invoke</td>
+<td>Add <code>--cases assets/contact-book.mock.json</code>. Check namespace and key ownership separately.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/issued-token-issuer.c">issued-token-issuer</a></td>
+<td>Intermediate, Payment</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/tests/issuer-examples.test.mjs">Issuer tests</a> depend on explicit currency and issuer rules.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/uritoken-issuer.c">uritoken-issuer</a></td>
+<td>Intermediate, URITokenMint</td>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/deploy/probe-chain.mjs">Chain probe</a> requires a separate isolated ledger.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/XRPDomains/xahau-hooks-dev/blob/HEAD/assets/examples/auto-forward.c">auto-forward</a></td>
+<td>Advanced, Payment, recovery Invoke and callback</td>
+<td><a href="auto-forward.html">Recovery evidence</a> leaves native expiry and callback write faults open.</td>
+</tr>
+</tbody></table></div>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

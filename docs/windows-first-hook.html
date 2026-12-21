@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Hook on Windows PowerShell and Cursor · Xahau Hooks Dev</title>
+<link rel="icon" href="logo.png?v=2e71d2506879"><link rel="stylesheet" href="site.css?v=43e5c35f6d97"><script defer src="app.js?v=8d815dea9670"></script></head>
+<body class="guide"><a class="skip" href="#content">Skip to content</a>
+<header><div class="bar"><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu">☰</button><a class="brand" href="index.html"><img width="32" height="32" src="logo.png?v=2e71d2506879" alt="XRP Domains">Xahau Hooks <span>Dev</span></a><a class="docs" href="library.html">Docs</a>
+<button id="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="download" href="https://github.com/XRPDomains/xahau-hooks-dev">GitHub ↗</a></div></header>
+<div class="shell"><nav id="navigation" aria-label="Documentation"><h4>Get started</h4><a href="index.html">Overview</a><a href="agent.html">Build with AI</a><a href="developer.html">Write your own Hook</a><a href="first-test.html">Your first local test</a><a href="prompt-guide.html">Prompt library</a><h4>Build & review</h4><a href="environment-setup.html">Environment setup</a><a href="c-essentials.html">C essentials</a><a href="build-contracts.html">Example contracts</a><a href="multi-handler.html">Multi-Hook builds</a><a href="build-diagnostics.html">Debug & repair</a><h4>Test & deploy</h4><a href="test-project.html">Testing pipeline</a><a href="multi-hook-testing.html">Shared state</a><a href="payment-network.html">Payment networks</a><a href="async-testing.html">Async transactions</a><a href="test-coverage.html">Test coverage</a><a href="isolated-ledger.html">Isolated ledger</a><a href="deployment.html">Deployment</a><h4>Resources</h4><a href="evidence.html">Release evidence</a><a href="library.html">All guides</a><a href="developer-guide.html">Tool reference</a></nav><main id="content"><div class="crumb"><a href="index.html">Docs</a> / Library</div><details class="toc"><summary>On this page</summary><a href="#cursor-discovery-optional-setup">Cursor discovery (optional setup)</a><a href="#prepare-local-tools">Prepare local tools</a><a href="#run-the-first-local-pipeline">Run the first local pipeline</a><a href="#continue-only-when-needed">Continue only when needed</a></details><article><h1 id="first-hook-on-windows-powershell-and-cursor">First Hook on Windows PowerShell and Cursor</h1>
+<p>Start with local lint -&gt; build -&gt; guard, without a wallet or faucet. Compilation runs in Windows Node; the verified checker route runs in Ubuntu WSL. This is a PowerShell 5.1/7 walkthrough. Missing Node/npm, Ubuntu or <code>g++</code>? Follow <a href="environment-setup.html">environment setup</a> first; then <a href="toolchain-setup.html">toolchain setup</a>. No script installs WSL or elevates system packages automatically.</p>
+<h2 id="cursor-discovery-optional-setup">Cursor discovery (optional setup)</h2>
+<p>A Codex installation alone does not establish Cursor discovery. Cursor documents project <code>.cursor/skills/</code> and personal <code>~/.cursor/skills/</code>; see <a href="https://cursor.com/docs/skills">Cursor Skills</a>. To install a separate personal checkout explicitly, run this once:</p>
+<pre><code class="language-powershell">$skillDir = Join-Path $env:USERPROFILE &#39;.cursor\skills\xahau-hooks-dev&#39;
+if (Test-Path -LiteralPath $skillDir) { throw &#39;Skill already exists; inspect its version/local changes before updating.&#39; }
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $skillDir) | Out-Null
+git clone https://github.com/XRPDomains/xahau-hooks-dev.git $skillDir
+if ($LASTEXITCODE -ne 0) { throw &#39;Clone failed.&#39; }
+</code></pre>
+<p>Review the checkout and pin a trusted commit if reproducibility matters. A clone of the default branch is not a version pin. Preserve local changes when updating; do not overwrite another installation blindly. The whole skill folder is needed, not only SKILL.md. For project-scoped discovery, use <code>&lt;project&gt;\.cursor\skills\xahau-hooks-dev</code> instead; do not install both scopes unnecessarily. Restart/refresh Cursor and check its Skills settings or slash menu. Directly asking the Agent to read the absolute SKILL.md path is a fallback, not proof that slash discovery works.</p>
+<p>A project rule is optional when skill discovery is insufficient. Create a rule through Cursor&#39;s rule UI, scoped by description to Xahau Hook work, with the body: <code>For Xahau C/WASM Hook work, read &lt;actual installed skill path&gt;/SKILL.md and follow its task routing.</code> Replace the path; avoid forcing the whole skill into unrelated tasks. <a href="https://cursor.com/docs/rules">Cursor Rules</a> describes the <code>.mdc</code> format and activation settings. Installing a skill/rule does not establish behavioral evaluation of Cursor.</p>
+<h2 id="prepare-local-tools">Prepare local tools</h2>
+<p>Work from the skill checkout, either your repository or the installation above. Replace this example location with the actual one:</p>
+<pre><code class="language-powershell">Set-Location &#39;C:\work\xahau-hooks-dev&#39;
+node scripts/doctor.mjs --wsl Ubuntu --guard build/guard/guard_checker
+if ($LASTEXITCODE -ne 0) { throw &#39;Doctor command failed; inspect diagnostics.&#39; }
+npm ci --ignore-scripts --no-audit --no-fund --prefix assets/toolchain
+if ($LASTEXITCODE -ne 0) { throw &#39;Compiler dependency installation failed.&#39; }
+if (-not (Test-Path -LiteralPath &#39;build/guard/guard_checker&#39;)) {
+    node scripts/setup-guard.mjs --out build/guard --wsl Ubuntu
+    if ($LASTEXITCODE -ne 0) { throw &#39;Checker setup failed; inspect its output before retrying.&#39; }
+}
+</code></pre>
+<p>Doctor&#39;s exit status is not a readiness certificate: inspect its per-task results. An existing checker path is not evidence of validation; check its pinned provenance, then let the pipeline execute it. If a partial setup directory exists but no checker was produced, inspect it and select a fresh checker output path rather than deleting evidence automatically. No deploy dependencies are needed for this local route.</p>
+<p>PowerShell&#39;s <code>$ErrorActionPreference = &#39;Stop&#39;</code> alone does not reliably stop failed native commands across versions. The explicit <code>$LASTEXITCODE</code> checks above stop dependent steps. Commands use <code>--out</code>/pipeline evidence instead of shell redirection.</p>
+<h2 id="run-the-first-local-pipeline">Run the first local pipeline</h2>
+<pre><code class="language-powershell">$run = &#39;build/first-hook-&#39; + [guid]::NewGuid().ToString(&#39;N&#39;)
+node scripts/agent-pipeline.mjs --source assets/examples/owner-setting.c --policy assets/owner-setting-artifact-policy.json --guard build/guard/guard_checker --wsl Ubuntu --work $run --testnet
+if ($LASTEXITCODE -ne 0) { throw &quot;Pipeline stopped; inspect $run/evidence.json and stage logs.&quot; }
+$evidence = Get-Content -LiteralPath (Join-Path $run &#39;evidence.json&#39;) -Raw | ConvertFrom-Json
+if ($evidence.result -ne &#39;LOCAL_VALIDATION_ONLY&#39;) { throw &#39;Unexpected pipeline result.&#39; }
+$evidence.stages | ConvertTo-Json -Depth 8
+</code></pre>
+<p><code>--testnet</code> is the pipeline&#39;s required target declaration; without <code>--submit</code>, it does not fund, sign or submit a transaction. Expect lint/build/guard PASS, and tests/wallet/reserve/install/smoke/readback NOT_RUN. This first milestone verifies the production artifact against the selected checker, not business correctness or acceptance by a network node. Add reviewed source-specific tests later with <code>--run-tests --tests-file &lt;project.test.mjs&gt;</code>; tool tests alone do not prove your Hook&#39;s logic.</p>
+<p>Fresh output directories protect against mixing old artifacts or overwriting evidence. A generated name is appropriate for repeated <strong>local</strong> builds. For a fee-bearing run with an unknown result, keep the original journals and recover by hash; never choose a new directory merely to bypass replay protection. No automatic checker weakening or retry is needed to make the local workflow approachable.</p>
+<h2 id="continue-only-when-needed">Continue only when needed</h2>
+<p>For offline business tests, try <a href="offline-framework.html">the contact-book mock/schema example</a>. For testnet install/write/readback, use the <a href="agent-workflow.html#pipeline-authorized-install-smoke-and-readback">configured pipeline</a> with a reviewed contract, a private cached disposable wallet and explicit fee/reserve budgets. The cache workflow avoids a Bash <code>read -s</code> seed prompt. Funding and submission are separate authorized steps. PowerShell public environment values use <code>$env:NAME = &#39;value&#39;</code>; do not paste private seeds into commands or transcripts.</p>
+<p>If using the longer <a href="quickstart.html">POSIX quickstart</a>, keep its shell syntax in Bash/WSL. Do not translate only <code>export</code> while leaving Bash command substitutions in a PowerShell session. Run bundled scripts by path; inline <code>import(&#39;xahau&#39;)</code> still resolves from the deploy dependency directory.</p>
+</article>
+<footer><a href="library.html">All guides</a><a href="evidence.html">Release evidence</a><a href="https://github.com/XRPDomains/xahau-hooks-dev/issues">Give feedback ↗</a></footer>
+</main></div>
+<dialog aria-label="Search documentation"><form method="dialog"><input type="search" id="query" placeholder="Search guides, prompts and commands" aria-label="Search" autofocus><button>Close</button></form><div id="results"></div></dialog>
+</body></html>

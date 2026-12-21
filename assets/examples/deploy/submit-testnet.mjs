@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import {Client,encode} from 'xahau';
 import {loadWallet} from './wallet.mjs';
 import {args,required,jsonFile,main,print,hex} from '../../../scripts/lib.mjs';
+import {requireReviewedBuild} from '../../../scripts/repair-review.mjs';
 import {checkInstallation,validateFirstInstall,validateSettingInvoke} from '../../../scripts/sethook-lib.mjs';
 
 // Intentionally limited to first install or the owner-setting example on testnet.
@@ -16,6 +17,7 @@ main(async()=>{
   if(install){
     validateFirstInstall(tx,config.networkId,tx.Account);
     const evidence=jsonFile(required(a['--evidence'],'--evidence'));
+    requireReviewedBuild(evidence);
     const wasm=hex(tx.Hooks[0].Hook.CreateCode);bytes=wasm.length;digest=crypto.createHash('sha256').update(wasm).digest('hex');
     if(evidence.structure!=='PASS' || evidence.guard?.result!=='PASS' || evidence.sha256!==digest || evidence.bytes!==wasm.length)throw new Error('Validation evidence does not match CreateCode');
   }else{
