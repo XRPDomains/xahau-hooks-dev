@@ -6,6 +6,14 @@ To check downloads before you start, append --dry-run to the command below. For 
 
 Use Linux x86_64 or Windows with Ubuntu on WSL x86_64. You need Node 20.12+, npm, Python 3 and g++ with C++17 support. On Windows install Python and g++ inside Ubuntu. First use downloads tools including a 184 MB node. See [setup and troubleshooting](references/isolated-ledger.md).
 
+**Upgrading from 1.7.4?** Keep the same command and xahaud pin. To retry a failed compiler or Guard check, run the following from the new skill directory with your existing project path.
+
+```sh
+node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report
+```
+
+If the original build succeeds, the pipeline continues normally. If a repair is attempted, check `repair.status` in the agent report. A `VERIFIED_CANDIDATE` passed on a copy. Review the changes and dependencies in repair.json before adopting them, then test your project again without `--repair`. For other statuses, inspect the failing stage and [repair guidance](references/build-diagnostics.md#automatic-compatibility-repair).
+
 **Upgrading from 1.7.3?** Keep your project files and existing command. The xahaud pin is unchanged. The extra regression fixtures are prepared in CI and are optional for local projects.
 
 **Upgrading from 1.7.2?** Run once with internet access to cache the new node. If you supply your own binary, follow the [offline upgrade instructions](references/isolated-ledger.md#upgrading-to-173).

@@ -1,3 +1,20 @@
+# Verification for 1.7.5
+
+The [Ubuntu run on the repair implementation](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50740880614) passed 202 installed tests with zero skips. The [release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.5/release-report-1.7.5.json) identifies the packaged commit, ZIP checksum and release checks.
+
+## Compatibility and execution
+
+The [pinned XahauHooks101 corpus](https://github.com/Handy4ndy/XahauHooks101/tree/6a5b9b688630796c53d327bba47d304ae5ac713e) contains 110 examples. The default build compiled 92 and passed Guard for 90. CI retained those 90 and rebuilt the remaining 20 from separate candidates. All 20 passed Guard, including 18 compiler repairs and two Guard repairs. This measures build compatibility for that revision.
+
+| Guard repair | Before | After |
+|---|---|---|
+| Single URI emission | 123,735 estimated instructions | 16,474 |
+| Multiple URI emissions | Rejected memcpy import | 23,887 |
+
+Both candidates passed the project pipeline with explicit emitter policies. Eight mock checks tested URI lengths 192, 193, 256 and 257 bytes. A separate standalone run with Remit enabled confirmed six settled mints and checked token ownership and URI bytes. The new length encoding and rejection of oversized inputs require application review.
+
+The full ledger comparison used a separate reviewed copy with seven patched sources. All 110 executions matched expectations, including 47 accepts, 63 rollbacks and 13 settled children. The full ledger result does not establish behavioral equivalence for every generated repair. Review lint findings and project assertions before adoption. See the [CI evidence guide](references/continuous-integration.md).
+
 # Verification for 1.7.4
 
 [PR #4](https://github.com/XRPDomains/xahau-hooks-dev/pull/4) introduced the fixture and coverage changes in commit 12a2c12. The [installed Ubuntu suite](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50569580011) passed all 195 tests, including nested tests, with zero skips. The five previously skipped checks exercised discovery across two emitters, a pinned explorer decoder, native receipt replay, sequence generation and prerequisite generation. The separate source job skips checks requiring dependencies.

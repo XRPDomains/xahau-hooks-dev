@@ -1,8 +1,8 @@
 # Xahau Hooks Development
 
-Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. [Stable **1.7.4**](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.4) uses xahaud `2026.12.7-release+4453` for the [Unified Hook Testing Pipeline](references/test-project.md).
+Build and test C/WASM Hooks with **Claude Code, Cursor, Codex** or another agent with local file and terminal access. [Stable **1.7.5**](https://github.com/XRPDomains/xahau-hooks-dev/releases/tag/v1.7.5) uses xahaud `2026.12.7-release+4453` for the [Unified Hook Testing Pipeline](references/test-project.md).
 
-**New in 1.7.4** · The [installed regression suite](references/continuous-integration.md) now requires zero skips. Three starter projects reach 100% of measured WASM branch directions with [additional mock probes](references/test-coverage.md). Reports show baseline coverage and ledger execution separately.
+**New in 1.7.5** · [Automatic Compatibility Repair](references/build-diagnostics.md#automatic-compatibility-repair) retries selected compiler and Guard failures once on a separate copy. In the [110-example comparison](VERIFICATION.md), 90 examples passed Guard unchanged and 20 passed with generated repairs.
 
 [What the skill does](references/benefits-1.7.0.md) · [First isolated ledger run](QUICKSTART.md) · [Release checks](references/release-check.md)
 
@@ -18,7 +18,7 @@ node scripts/test-project.mjs --new shared-state --project ../my-first-hook --le
 
 Add `--dry-run` to preview setup, downloads and evidence paths without creating the project. Replace `--summary` with `--agent-report` for compact JSON.
 
-**Preparing 1.7.5** · For a project that fails to compile, try `node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report` from this checkout. [Automatic Compatibility Repair](references/build-diagnostics.md#automatic-compatibility-repair) tests a separate candidate and leaves your files unchanged. [Guard-aware repair](references/build-diagnostics.md#guard-aware-repair) also recognizes bounded byte copies and a state-backed Remit URI pattern. Review repair.json before adopting any edit.
+**Build or Guard failed?** Try `node scripts/test-project.mjs --project ../my-first-hook --repair --ledger --agent-report`. The original files stay unchanged. [Guard-aware repair](references/build-diagnostics.md#guard-aware-repair) also recognizes bounded byte copies and a state-backed Remit URI pattern. Review repair.json before adopting any edit.
 
 ## Deploy and test on a disposable ledger
 
@@ -90,7 +90,7 @@ Check `hook/build/first/evidence.json` for structure, guard and mock PASS and 16
 | Use Grok or a file-based agent | [Direct-file prompts](references/agent-mode.md) |
 | Create, review or debug a Hook | [Task examples](references/developer-guide.md#agent-discovery-and-invocation) |
 | Browse individual commands and examples | [Tool reference](references/developer-guide.md#bundled-tools) |
-| Check release evidence | [1.7.4 checks](VERIFICATION.md) and [ZIP checksum and test report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.4/release-report-1.7.4.json) |
+| Check release evidence | [1.7.5 checks](VERIFICATION.md) and [ZIP checksum and test report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.5/release-report-1.7.5.json) |
 | Contribute or compare agent outputs | [Linux CI and evaluation guide](references/continuous-integration.md) |
 
 ## License
