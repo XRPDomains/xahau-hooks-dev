@@ -21,7 +21,7 @@ Check my setup. Do not use my wallet or submit public transactions.
 ### Choose a version
 
 - **New project** · Open the [latest stable release](https://github.com/XRPDomains/xahau-hooks-dev/releases/latest). Choose the packaged skill under Assets and compare its SHA-256 with the matching release report.
-- **Reproduce a previous run** · Choose the same tag from [all releases](https://github.com/XRPDomains/xahau-hooks-dev/releases). To reproduce the **1.7.7** development examples, use this checkout and record its commit until a release is published. Check the version in `SKILL.md` and keep the tag with your test results.
+- **Reproduce a previous run** · Choose the same tag from [all releases](https://github.com/XRPDomains/xahau-hooks-dev/releases). For **1.7.7** Stable, use tag `v1.7.7` and compare the packaged skill with the [release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.7/release-report-1.7.7.json). Check the version in `SKILL.md` and keep the tag with your test results.
 - **Contribute** · Use a checkout of the main branch for development. It may contain changes since the latest release.
 
 <!-- repo-install-end -->
@@ -114,7 +114,7 @@ These scores cover one recorded response per agent. They measure decisions on pa
 
 ## What's been verified?
 
-[Verification history](VERIFICATION.md) records which versions were tested and distinguishes automatic repairs from the separately reviewed ledger examples.
+The 1.7.7 release adds a [host readiness check](references/environment-setup.md#check-before-downloading) and a Linux container trial that runs one Hook twice, first with internet access and then with cached tools. The [verification notes](VERIFICATION.md) explain what the tests cover.
 
 [CI results](https://github.com/XRPDomains/xahau-hooks-dev/actions) · [Contributing](references/continuous-integration.md)
 

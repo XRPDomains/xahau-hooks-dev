@@ -1,4 +1,14 @@
-# Verification for 1.7.6
+# Verification for 1.7.7
+
+The [1.7.7 release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.7/release-report-1.7.7.json) ties the packaged commit and ZIP checksum to the Linux run and installation trials. The [pre-release workflow](https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50987414755) passed all five jobs, including 207 installed tests with zero skips. The separate dependency-free job passed 133 tests and skipped 60 optional checks.
+
+## Agent decisions and environment readiness
+
+- Codex, Antigravity and Claude Code each answered the same 15 scenarios. All 71 required fields matched for each client. [Reproduction instructions](references/continuous-integration.md#compare-agent-responses) explain the replay. Model versions were unconfirmed. The exercise measured decisions, including when to ask for clarification or avoid deployment. It did not measure independent code generation.
+- The Linux container built the owner-setting starter as a non-root user. Online setup and offline replay each passed Guard, six project cases and 30 ledger cases. Both nodes stopped. Hosted Codespaces and native macOS were outside the trial.
+- The pinned XahauHooks101 comparison passed Guard for 90 originals and 20 generated copies. The separate reviewed corpus ran on a standalone node with 47 accepts and 63 rollbacks. These results apply to the pinned revision and cannot establish public consensus or equivalence of every rewrite.
+
+## Previous baseline for 1.7.6
 
 The [Linux verification workflow](https://github.com/XRPDomains/xahau-hooks-dev/actions/workflows/linux.yml) runs the complete installed suite and corpus on manual dispatch. Match the run commit to the [1.7.6 release report](https://github.com/XRPDomains/xahau-hooks-dev/releases/download/v1.7.6/release-report-1.7.6.json) for test totals, the archive checksum and installation trials.
 
