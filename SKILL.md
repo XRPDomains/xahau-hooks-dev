@@ -2,7 +2,7 @@
 name: xahau-hooks-dev
 description: Design, build, review, test, debug, deploy and upgrade Xahau C/WASM Hooks. Use for account rules, HookState, Invoke, payments, Guard, emitted transactions and callbacks. Excludes editor lifecycle hooks, wallet SDKs and indexers.
 metadata:
-  version: "1.7.6"
+  version: "1.7.7"
 ---
 
 # Xahau Hooks development
@@ -21,7 +21,7 @@ node scripts/test-project.mjs --new owner-setting --project ../my-first-hook --d
 
 ## 2. Build and test
 
-Use the project's canonical build for unsupported layouts. For supported existing projects run `node scripts/test-project.mjs --project DIR`. Omit --new on repeats. Add --dry-run to preview tools and downloads, --offline to require cached dependencies or --agent-report for compact JSON. A preview does not prove readiness. In restricted hosts start with `node scripts/doctor.mjs --source-only`. Report unavailable stages honestly.
+Use the project's canonical build for unsupported layouts. For supported existing projects run `node scripts/test-project.mjs --project DIR`. Omit --new on repeats. Add --dry-run to preview tools and downloads, --offline to require cached dependencies or --agent-report for compact JSON. A preview does not prove readiness. In restricted hosts start with `node scripts/doctor.mjs --source-only`. For full host checks use `node scripts/doctor.mjs` (on Windows add `--wsl Ubuntu` for that distribution). Read `checks.ledgerHost` before downloading. Missing tools still allow source review. Report unavailable stages honestly.
 
 Add --ledger for requested local deployment tests. The runner signs with disposable accounts on a loopback standalone node. Check receipts, state and shutdown. This does not verify public consensus. Never use personal wallets for examples. Keep seeds and private caches on the signing machine.
 

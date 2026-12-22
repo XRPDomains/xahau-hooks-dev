@@ -14,6 +14,7 @@
 .github export-ignore
 .devcontainer export-ignore
 .devcontainer/Dockerfile text eol=lf
+.devcontainer/*.sh text eol=lf
 # Keep the standalone website and its generator out of the installable skill.
 docs export-ignore
 tools/docs export-ignore

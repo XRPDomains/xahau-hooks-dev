@@ -21,7 +21,7 @@ Check my setup. Do not use my wallet or submit public transactions.
 ### Choose a version
 
 - **New project** · Open the [latest stable release](https://github.com/XRPDomains/xahau-hooks-dev/releases/latest). Choose the packaged skill under Assets and compare its SHA-256 with the matching release report.
-- **Reproduce a previous run** · Choose the same tag from [all releases](https://github.com/XRPDomains/xahau-hooks-dev/releases). To reproduce the **1.7.6** examples, ask your agent to use tag `v1.7.6`. Check the version in `SKILL.md` and keep the tag with your test results.
+- **Reproduce a previous run** · Choose the same tag from [all releases](https://github.com/XRPDomains/xahau-hooks-dev/releases). To reproduce the **1.7.7** development examples, use this checkout and record its commit until a release is published. Check the version in `SKILL.md` and keep the tag with your test results.
 - **Contribute** · Use a checkout of the main branch for development. It may contain changes since the latest release.
 
 <!-- repo-install-end -->

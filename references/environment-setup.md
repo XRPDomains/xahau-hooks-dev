@@ -2,9 +2,21 @@
 
 Use this before the quickstart when the agent has source access but the environment is incomplete. Prefer an existing project toolchain over installing another one. This workflow prepares local tools; it does not authorize a ledger write.
 
+## Check before downloading
+
+Use `node scripts/doctor.mjs --source-only` for a restricted assistant. The host check stays NOT_CHECKED. For a full check, run `node scripts/doctor.mjs` on Linux or `node scripts/doctor.mjs --wsl Ubuntu` on Windows. Substitute the actual distribution if needed. Read `checks.ledgerHost`.
+
+| Result | What to do next |
+|---|---|
+| HOST_INCOMPLETE | Read `missing` and `next`. Check Node.js 20.12+ and npm on the host, Python 3 and g++ inside Linux. |
+| HOST_TOOLS_OBSERVED | Preview the ledger run. This checks tool presence only. Confirm C++17 support, network or cache availability, Guard and node shutdown by running the example. |
+| NOT_CHECKED | Continue with source review or opt into the full check. |
+
 ## Optional Linux workspace
 
 Without WSL, open the repository in a GitHub Codespace or a Dev Container on an x86_64 Linux host. Use the repository configuration in `.devcontainer/` from the development checkout. The installable skill alone does not include it. Hosted usage may incur charges. Keep ports private and use only disposable test accounts.
+
+On macOS, Windows without WSL or an ARM laptop, choose a hosted Linux x86_64 workspace if available. Check your hosting quota before starting. For Codespaces open the repository branch, select Code, then Codespaces and create a workspace. For local VS Code with Docker and Dev Containers, open the checkout and choose Reopen in Container. Keep RPC ports private. A checkout includes `bash .devcontainer/verify.sh` for a fresh installation followed by online setup and offline replay. It downloads tools into a temporary workspace.
 
 After setup, check that the doctor output shows Linux and x64. Run from the repository root with a fresh project name.
 

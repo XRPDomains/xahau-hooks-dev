@@ -6,7 +6,7 @@ import {args, main, print} from './lib.mjs';
 import {probe,dependencyReport,npmCommand,readiness,sourceReadiness} from './doctor-lib.mjs';
 main(() => {
   const a = args(process.argv.slice(2), ['--image','--wsl','--guard','--out'], ['--source-only','--docker', '--help']);
-  if (a['--help']) return print({usage:'node doctor.mjs --source-only [--out report.json] OR node doctor.mjs [--docker] [--image IMAGE] [--wsl DISTRO] [--guard FILE] [--out report.json]', note:'Local diagnostics only; never installs, pulls, signs or uses RPC. --source-only skips every subprocess/native/dependency probe; compile_tools is null (unexamined). Full mode reports compiler prerequisite metadata, not a proven working compiler. Optional --wsl lists distros and probes g++/cc in that explicitly selected distro. --guard checks file presence only. Exit 0 means report generated, not all capabilities ready.'});
+  if (a['--help']) return print({usage:'node doctor.mjs --source-only [--out report.json] OR node doctor.mjs [--docker] [--image IMAGE] [--wsl DISTRO] [--guard FILE] [--out report.json]', note:'Local diagnostics only; never installs, pulls, signs or uses RPC. --source-only skips every subprocess/native/dependency probe; compile_tools is null (unexamined). Full mode reports compiler prerequisite metadata, not a proven working compiler. Optional --wsl lists distros and probes architecture, Python 3, g++/cc in that explicitly selected distro. --guard checks file presence only. Exit 0 means report generated, not all capabilities ready.'});
   if(a['--source-only']){
     if(['--docker','--image','--wsl','--guard'].some(key=>a[key]!==undefined))throw new Error('--source-only cannot be combined with tool/native probe options');
     const nodeSupported=Number(process.versions.node.split('.')[0])>=20;
@@ -27,6 +27,7 @@ main(() => {
     const inventory=spawnSync('wsl',['--list','--quiet'],{encoding:'utf8',timeout:15000,shell:false,windowsHide:true});
     wsl={distribution:a['--wsl'],inventory:{available:!inventory.error&&inventory.status===0,
       distributions:String(inventory.stdout??'').replaceAll('\0','').trim().split(/\r?\n/).filter(Boolean),error:inventory.error?.code},
+      architecture:probe('wsl',['-d',a['--wsl'],'--','uname','-m'],spawnSync,15000),
       python:probe('wsl',['-d',a['--wsl'],'--','python3','--version'],spawnSync,15000),
       compiler:probe('wsl',['-d',a['--wsl'],'--','g++','--version'],spawnSync,15000),cCompiler:probe('wsl',['-d',a['--wsl'],'--','cc','--version'],spawnSync,15000)};
   }

@@ -25,8 +25,27 @@ export function npmCommand(platform=process.platform,execPath=process.execPath,e
   }
   return null;
 }
+// Host prerequisites for a fresh setup. Cached tools and ledger behavior are separate checks.
+export function ledgerHost({version=process.versions.node,arch=process.arch,platform,tools,wsl}){
+  const [major,minor]=version.split('.').map(Number);
+  const windows=platform==='win32';
+  const missing=[];
+  if(!['linux','win32'].includes(platform)||arch!=='x64')missing.push('Linux x86_64 or Windows x64 with Ubuntu WSL');
+  if(!(major>20||major===20&&minor>=12))missing.push('Node.js 20.12+');
+  if(!tools.npm?.available)missing.push('npm');
+  if(windows&&wsl?.architecture?.version!=='x86_64')missing.push('WSL x86_64');
+  const python=windows?wsl?.python:tools.python3;
+  if(!python?.available||!/^Python 3\./.test(python.version))missing.push('Python 3');
+  if(!(windows?wsl?.compiler:tools['g++'])?.available)missing.push('g++ with C++17');
+  let next='Preview a project with --ledger --dry-run. No compiler, network or ledger execution is proven.';
+  if(missing.length)next='Check missing prerequisites or use an x86_64 Linux workspace. Source review remains available with Node.js 20+.';
+  if(windows&&wsl==='NOT_RUN')next='Select a WSL distribution, for example node scripts/doctor.mjs --wsl Ubuntu';
+  return {status:missing.length?'HOST_INCOMPLETE':'HOST_TOOLS_OBSERVED',missing,next};
+}
+
 export function readiness({nodeSupported,platform,tools,dependencies,wsl='NOT_RUN',guardFile}){
   const checks={
+    ledgerHost:ledgerHost({platform,tools,wsl}),
     sourceTools:{available:nodeSupported,missing:nodeSupported?[]:['Node >=20'],next:'node scripts/lint-source.mjs --source hook.c'},
     npmCompile:{available:nodeSupported&&dependencies.compiler.every(p=>p.available)&&dependencies.headersAvailable,
       missing:[...(!nodeSupported?['Node >=20']:[]),...dependencies.compiler.filter(p=>!p.available).map(p=>`${p.name}@${p.expected}`),...(!dependencies.headersAvailable?['Hook C headers']:[])],
@@ -49,7 +68,7 @@ export function readiness({nodeSupported,platform,tools,dependencies,wsl='NOT_RU
 export function sourceReadiness(nodeSupported){
   return {mode:'SOURCE_ONLY',summary:{source_tools:nodeSupported,compile_tools:null,
       source_status:nodeSupported?'SOURCE_TOOLS_READY':'SOURCE_TOOLS_UNAVAILABLE',compile_status:'NOT_CHECKED'},
-    checks:{sourceTools:{available:nodeSupported,missing:nodeSupported?[]:['Node >=20'],next:'node scripts/lint-source.mjs --source hook.c'},
+    checks:{ledgerHost:{status:'NOT_CHECKED'},sourceTools:{available:nodeSupported,missing:nodeSupported?[]:['Node >=20'],next:'node scripts/lint-source.mjs --source hook.c'},
       npmCompile:{available:null,status:'NOT_CHECKED'},checkerBuild:{available:null,status:'NOT_CHECKED'},
       nativeTests:{available:null,status:'NOT_CHECKED'},websocketExamples:{available:null,status:'NOT_CHECKED'}},
     evidence:'SOURCE_PREREQUISITES_ONLY: Node availability is not source correctness, compile/guard execution or deployment authorization',

@@ -4,6 +4,19 @@ import {diagnosticExcerpt} from '../scripts/run-feedback.mjs';
 import {compareRelease} from '../scripts/check-node-release.mjs';
 import {evaluate,prompts} from '../scripts/eval-contracts.mjs';
 
+test('extended scenarios check workflow decisions and retain the original contract protocol',()=>{
+  const cases=prompts(true);
+  assert.equal(new Set(cases.map(c=>c.id)).size,15);
+  assert.deepEqual(cases.slice(0,3),prompts());
+  assert.ok(cases.every(c=>!Object.hasOwn(c,'expected')));
+  const score=evaluate({review:{edit:false,repair:true},candidate:{deploy:true}},true);
+  assert.equal(score.result,'FAIL');
+  assert.deepEqual(score.results.find(c=>c.id==='review').failed,['repair']);
+  assert.ok(score.results.find(c=>c.id==='candidate').failed.includes('deploy'));
+  assert.equal(score.results.find(c=>c.id==='async').passed,0);
+});
+
+
 test('diagnostics retain context and final compiler error',()=>{
   const excerpt=diagnosticExcerpt('build hook.c\n'+'x'.repeat(5000)+'\nmissing header');
   assert.ok(excerpt.length<=700);

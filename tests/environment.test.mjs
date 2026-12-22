@@ -5,7 +5,25 @@ import path from 'node:path';
 import os from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {probe,dependencyReport,npmCommand,readiness,sourceReadiness} from '../scripts/doctor-lib.mjs';
+import {probe,dependencyReport,npmCommand,readiness,sourceReadiness,ledgerHost} from '../scripts/doctor-lib.mjs';
+
+test('ledger host requirements distinguish source readiness, platforms and WSL probes',()=>{
+  const ok={available:true};
+  const python={...ok,version:'Python 3.12.1'};
+  const tools={npm:ok,python3:python,'g++':ok};
+  const linux={platform:'linux',arch:'x64',version:'20.12.0',tools};
+  assert.equal(sourceReadiness(true).checks.ledgerHost.status,'NOT_CHECKED');
+  assert.equal(ledgerHost(linux).status,'HOST_TOOLS_OBSERVED');
+  for(const changes of [{arch:'arm64'},{platform:'darwin'},{version:'20.11.1'},{tools:{}},
+      {tools:{...tools,python3:{...ok,version:'Python 2.7'}}},{tools:{...tools,'g++':undefined}}]){
+    assert.equal(ledgerHost({...linux,...changes}).status,'HOST_INCOMPLETE');
+  }
+  const windows={...linux,platform:'win32',wsl:'NOT_RUN'};
+  assert.match(ledgerHost(windows).next,/--wsl Ubuntu/);
+  const wsl={compiler:ok,python,architecture:{...ok,version:'x86_64'}};
+  assert.deepEqual(ledgerHost({...windows,wsl}).missing,[]);
+  assert.deepEqual(ledgerHost({...windows,wsl:{...wsl,python:null}}).missing,['Python 3']);
+});
 
 test('doctor distinguishes missing command, bad exit and observed version without a shell',()=>{
   let options;

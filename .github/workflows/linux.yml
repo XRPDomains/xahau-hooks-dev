@@ -169,6 +169,25 @@ jobs:
             ${{ runner.temp }}/hooks101/*.json
             ${{ runner.temp }}/hooks101/*/batch.json
 
+  devcontainer:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and run as the development container user
+        run: |
+          set -euo pipefail
+          docker build -t hook-workspace .devcontainer
+          docker run --rm --mount "type=bind,src=$PWD,dst=/workspace,readonly" \
+            --workdir /workspace hook-workspace bash -ec '
+              node -e "const c=require(\"./.devcontainer/devcontainer.json\");require(\"node:assert/strict\").equal(c.remoteUser,require(\"node:os\").userInfo().username)"
+              node scripts/doctor.mjs
+              bash .devcontainer/verify.sh
+            '
+
   pin:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
