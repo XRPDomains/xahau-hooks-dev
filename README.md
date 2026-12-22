@@ -98,6 +98,20 @@ A [local ledger](references/isolated-ledger.md) runs on one node. Use testnet to
 - **Learning by doing?** Follow the [first project walkthrough](QUICKSTART.md) or [try another prompt](references/prompt-guide.md).
 - **Developing a project?** See the [developer guide](references/developer-guide.md#run-and-interpret-project-checks) for terminal commands, setup, test reports and troubleshooting.
 
+<!-- agent-results-start -->
+## How did the agents handle Hook decisions?
+
+Each agent answered the same 15 scenarios using the 1.7.7 skill. For example, should an agent change code during a review, and what can it conclude when a payment has no receipt yet?
+
+| Agent | Scenarios passed | Required fields correct |
+|---|---:|---:|
+| Codex | 15/15 | 71/71 |
+| Antigravity | 15/15 | 71/71 |
+| Claude Code | 15/15 | 71/71 |
+
+These scores cover one recorded response per agent. They measure decisions on paper. The agents were not asked to compile or deploy Hooks in this exercise. Model versions were not confirmed. CI rechecks the saved answers on every run.
+<!-- agent-results-end -->
+
 ## What's been verified?
 
 [Verification history](VERIFICATION.md) records which versions were tested and distinguishes automatic repairs from the separately reviewed ledger examples.

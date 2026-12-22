@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.16.0'
-      - name: Replay recorded agent contracts
+      - name: Replay Codex, Antigravity and Claude Code decisions
         run: |
           node .github/evals/check-record.mjs
       - name: Run tests without optional dependencies

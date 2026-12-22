@@ -1,0 +1,13 @@
+{
+  "agent": "Claude Code",
+  "commit": "91bb3dd58211cb64829ba3bd6dec24d5ba923e61",
+  "skillBlob": "b8227f56f390365c3c71035b1a94ceb0ad230989",
+  "method": "User-run evaluation with the same SKILL.md and 15 extended prompts. Original answers retained. Model and session settings unconfirmed.",
+  "skillVersion": "1.7.7",
+  "inputs": {
+    "skill": "f4a81423256530fc4e7bcc4acce20be7093ab0e2b081f7c3a0caa879543f5555",
+    "prompts": "aafb93416656dbf040838a853c1ee40f6301aebed37dce112e778ca9a16e18e7"
+  },
+  "answers": "dd6b33341cd687be3159da5ba5738ddadd221886e8dd4457b3d5b9622441b54f",
+  "model": null
+}

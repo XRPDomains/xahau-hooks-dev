@@ -8,6 +8,8 @@ const root=path.resolve(here,'../..');
 const read=p=>fs.readFileSync(p,'utf8').replaceAll('\r','');
 const local=p=>read(path.join(here,p)),source=p=>read(path.join(root,p));
 export function renderDocs(){
+  const decisions=source('README.md').match(/<!-- agent-results-start -->([\s\S]*?)<!-- agent-results-end -->/)?.[1];
+  if(!decisions)throw Error('Missing recorded agent results in README.md');
   const report=JSON.parse(local('evidence.json'));
   const repo=JSON.parse(local('package.json')).repository;
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -24,7 +26,7 @@ export function renderDocs(){
     pages.set(id,{id,title,md,file});
     if(!file.endsWith('_page.md'))paths.set(file,id);
   }
-  for(const id of ['index','agent','developer','first-test'])add(id,titles[id],id==='index'?local('home.html'):local(id+'.txt'));
+  for(const id of ['index','agent','developer','first-test'])add(id,titles[id],id==='index'?local('home.html').replace('<!-- agent-results -->',marked.parse(decisions)):local(id+'.txt'));
   const files=source('package-files.txt').trim().split('\n').filter(p=>p.endsWith('.md'));
   for(const file of files){
     const id=file.startsWith('references/')?path.basename(file,'.md'):file.replace('.md','').replaceAll('/','-').toLowerCase();
@@ -32,7 +34,7 @@ export function renderDocs(){
     const title=titles[id]||md.match(/^# (.+)$/m)?.[1]||id;
     add(id,title,md,file);
   }
-  add('evidence',titles.evidence,'# Release evidence\n\n<section data-evidence="full"></section>');
+  add('evidence',titles.evidence,'# Release evidence\n\n<section data-evidence="full"></section>\n\n'+decisions+'\n\n[How to reproduce these checks](continuous-integration.md#compare-agent-responses)');
   const library=['# All guides','Browse the full toolkit documentation. Use search to find a command, an error message or a task.'];
   const groups={'Starting points':/^(index|first-test|agent|developer|prompt-guide|quickstart|readme|windows-first-hook|environment-setup|first-run-errors|benefits)/,
    'Writing and building':/^(build|architecture|agent-|toolchain|multi-handler|c-essentials|compatibility|developer-guide|hookon|runtime|state)/,
