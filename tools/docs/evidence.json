@@ -1,11 +1,11 @@
 {
-  "version": "1.7.6",
-  "commit": "aba3d22ebb690747907ce825cf972058f47ccd72",
+  "version": "1.7.7",
+  "commit": "c0fbd2cf43c119db6c7c6454803eaed9e017d02b",
   "host": "Ubuntu x86_64 under WSL, Node 22.16.0",
   "trials": [
     {
       "name": "cold",
-      "seconds": 87.466,
+      "seconds": 72.025,
       "cacheHits": 0,
       "ledger": {
         "cases": 27,
@@ -21,7 +21,7 @@
     },
     {
       "name": "offline",
-      "seconds": 24.453,
+      "seconds": 39.54,
       "cacheHits": 2,
       "ledger": {
         "cases": 27,
@@ -37,7 +37,7 @@
     },
     {
       "name": "discovery",
-      "seconds": 15.22,
+      "seconds": 23.596,
       "cacheHits": 0,
       "ledger": {
         "cases": 4,
@@ -53,18 +53,18 @@
     }
   ],
   "githubActions": {
-    "url": "https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50753869058",
+    "url": "https://github.com/XRPDomains/xahau-hooks-dev/actions/runs/50988566522",
     "source": {
-      "tests": 191,
-      "pass": 131,
+      "tests": 193,
+      "pass": 133,
       "fail": 0,
       "cancelled": 0,
       "skipped": 60,
       "todo": 0
     },
     "installed": {
-      "tests": 205,
-      "pass": 205,
+      "tests": 207,
+      "pass": 207,
       "fail": 0,
       "cancelled": 0,
       "skipped": 0,
@@ -170,6 +170,46 @@
       "rollbacks": 63,
       "settledChildren": 13,
       "lintReview": 105
-    }
+    },
+    "agents": [
+      {
+        "agent": "Codex",
+        "scenarios": 15,
+        "passed": 71,
+        "total": 71,
+        "model": null
+      },
+      {
+        "agent": "Antigravity",
+        "scenarios": 15,
+        "passed": 71,
+        "total": 71,
+        "model": null
+      },
+      {
+        "agent": "Claude Code",
+        "scenarios": 15,
+        "passed": 71,
+        "total": 71,
+        "model": null
+      }
+    ],
+    "agentScope": "One recorded response per client, scored on required fields. No live model calls during CI.",
+    "devcontainer": [
+      {
+        "mode": "online",
+        "projectCases": 6,
+        "ledgerCases": 30,
+        "guard": "PASS",
+        "node": "STOPPED"
+      },
+      {
+        "mode": "offline",
+        "projectCases": 6,
+        "ledgerCases": 30,
+        "guard": "PASS",
+        "node": "STOPPED"
+      }
+    ]
   }
 }
