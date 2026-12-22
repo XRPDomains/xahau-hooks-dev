@@ -8,6 +8,7 @@ Use the toolkit directly from a terminal. No AI account or agent is required. St
 |---|---|
 | Linux x86_64 | Node.js 20.12+, npm, Python 3 and g++ with C++17 support |
 | Windows x86_64 | Node.js 20.12+ and npm on Windows. Install Ubuntu under WSL with Python 3 and g++ |
+| macOS or Windows without WSL | Use an [x86_64 Linux workspace](environment-setup.md#optional-linux-workspace) for the full ledger test. |
 | Restricted workspace | Use source review and prebuilt examples until the full toolchain is available |
 
 Follow the [repository README](REPO_URL) to choose a stable release or a development checkout. Run these commands from the directory containing SKILL.md. Check [environment setup](environment-setup.md) for installation steps.
@@ -16,7 +17,10 @@ Follow the [repository README](REPO_URL) to choose a stable release or a develop
 node scripts/doctor.mjs --source-only
 ```
 
-This lightweight check does not exercise the compiler or ledger. For a full preview run the [first local test](first-test.html).
+This checks Node only. For local ledger tools, run `node scripts/doctor.mjs` in Linux or `node scripts/doctor.mjs --wsl Ubuntu` in Windows PowerShell. Find `ledgerHost` in the report.
+
+- **HOST_INCOMPLETE** · Read the missing tools and the suggested next step. You can still review source files.
+- **HOST_TOOLS_OBSERVED** · Try the [first local test](first-test.html). Only a real run confirms compilation, Guard and ledger behavior.
 
 ## Start with a real C project
 

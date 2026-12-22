@@ -10,7 +10,7 @@ Just exploring? [Try the numbers in your browser](index.html#demo). No installat
 
 For the real local test, check these first.
 
-- **Computer** · Linux x86_64 or Windows x86_64 with [Ubuntu WSL](https://learn.microsoft.com/en-us/windows/wsl/install). WSL lets Windows run Linux tools.
+- **Computer** · Linux x86_64 or Windows x86_64 with [Ubuntu WSL](https://learn.microsoft.com/en-us/windows/wsl/install). WSL lets Windows run Linux tools. On a Mac or without WSL, [use a Linux workspace](environment-setup.md#optional-linux-workspace).
 - **Tools** · [Node.js](https://nodejs.org/en/download) 20.12+ runs the scripts. npm installs their dependencies. Python 3 and g++ with C++17 support help prepare the checks. On Windows, run Node on Windows and install Python and g++ in Ubuntu.
 - **Internet** · The first run downloads the compiler tools and a local node. Preview below to see what's needed. [Setup help](environment-setup.md) · [Windows guide](windows-first-hook.md)
 

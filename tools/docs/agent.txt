@@ -39,7 +39,8 @@ If your agent cannot access GitHub, open the [Xahau Hooks Dev repository](REPO_U
 ```text
 Read SKILL.md. Check whether this computer can run the local demo.
 Explain any missing tools, how much you need to download and where
-you would put the new project. Don't install or change anything yet.
+you would put the new project. If you can run the full doctor check, explain the ledgerHost result.
+Don't install or change anything yet.
 ```
 
 **Check the installation yourself.** Ask the agent to open the installed folder in your file explorer. A path is just a folder address. From your workspace, follow the [folder list below](#use-the-skill-in-an-existing-project). If folders starting with a dot are hidden, turn on “Show hidden files”. Open `SKILL.md` and check that the name is `xahau-hooks-dev` and the version matches the release you chose. Look for `scripts/test-project.mjs` beside the other tools. This confirms the files are present. The next test checks that they actually run.
